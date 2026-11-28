@@ -27,7 +27,23 @@
             "binding": "REDDIT_CACHE",
             "id": "ae6ead97d687423d86e7c4dc65bbf72c"
         }
-    ]
+    ],
+    // Előnézetek (wrangler preview / nem éles ágak): nem öröklik az éles kötéseket, ezért itt kell megismételni őket.
+    // A Durable Object előnézetenként külön tárhelyet kap (a migráció fent marad). A KV itt az élessel azonos névteret használ:
+    // ha az előnézet ne írjon az éles gyorsítótárba, hozz létre külön KV-névteret (wrangler kv namespace create), és ide azt írd.
+    "previews": {
+        "kv_namespaces": [
+            {
+                "binding": "REDDIT_CACHE",
+                "id": "ae6ead97d687423d86e7c4dc65bbf72c"
+            }
+        ],
+        "durable_objects": {
+            "bindings": [
+                { "name": "STATS", "class_name": "Stats" }
+            ]
+        }
+    }
     // A használati statisztika megtekintéséhez titok kell: wrangler secret put STATS_TOKEN
     // A Devvit-fogadáshoz titok kell (nem ide, hanem: wrangler secret put DEVVIT_SECRET). Lásd: docs/DEVVIT.md
 }

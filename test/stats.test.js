@@ -226,6 +226,11 @@ test('a Worker és a wrangler-konfiguráció bekötése', () => {
     assert.match(w, /"binding"|"name": "STATS"/);
     assert.match(w, /"class_name": "Stats"/);
     assert.match(w, /"new_sqlite_classes": \["Stats"\]/);
+    // az előnézetek (wrangler preview) nem öröklik a kötéseket: a KV-t és a Durable Objectet is meg kell ismételni
+    const cfg = JSON.parse(w.replace(/^\s*\/\/.*$/gm, ''));
+    assert.ok(cfg.previews, 'previews blokk');
+    assert.deepEqual(cfg.previews.kv_namespaces.map(k => k.binding), cfg.kv_namespaces.map(k => k.binding));
+    assert.deepEqual(cfg.previews.durable_objects.bindings, cfg.durable_objects.bindings);
 });
 
 // ---------- kliensoldal ----------

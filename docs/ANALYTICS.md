@@ -9,6 +9,8 @@ Két, egymástól független rész: **(1) használati analitika** (mit használn
 3. Opcionális: `npx wrangler secret put STATS_SALT` (a kérésszám-korlát napi kivonatának sója; nincs rá szükség).
 4. Megnézni: `/stats` oldal (a „Használati statisztika” blokkba a `STATS_TOKEN` értékét kell beírni).
 
+**Előnézetek:** a `wrangler preview` / nem éles ágak buildje nem örökli az éles kötéseket, ezért a `wrangler.jsonc` `previews` blokkja megismétli a KV-t és a `STATS` Durable Objectet. A Durable Object előnézetenként külön tárhelyet kap (az éles adatot nem látja); a KV az élessel azonos névtér, mert a build hibaüzenete is ezt kérte (külön névtér: `wrangler kv namespace create`). Új kötés felvételekor a `previews` blokkba is be kell írni.
+
 Helyi próbához a `wrangler dev` elég (a Durable Object helyben szimulált).
 
 ## Használati analitika (`public/analytics.js`)
