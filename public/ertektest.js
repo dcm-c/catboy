@@ -90,6 +90,9 @@
     // ---------- Kirajzolás ----------
     // Külső modulok (pl. femtest.js) saját fázisokat regisztrálhatnak a kit.register-rel
     var PHASES = {};
+    // Horgok a külön modulokhoz (ertektest-stats.js): fázisváltás és eredményoldal. Hiba esetén sem törhetik el a tesztet.
+    var HOOKS = { phase: [], result: [], track: [] };
+    function hook(name, a, b) { HOOKS[name].forEach(function (fn) { try { fn(a, b); } catch (e) { /* nem baj */ } }); }
     function render() {
         clear(stage);
         if (st.phase === 'intro') renderIntro();
@@ -98,6 +101,7 @@
         else if (st.phase === 'hated') renderRound();
         else if (PHASES[st.phase]) PHASES[st.phase]();
         else renderResult();
+        hook('phase', st.phase, st);
     }
 
     function progress(now, total, label) {
@@ -120,6 +124,7 @@
     function startMode(mode) {
         if (mode === 'fem') { if (window.MFSZErtek.femUI) window.MFSZErtek.femUI.start(); return; }
         var M = MODES[mode];
+        hook('track', 'ertek', 'start-' + mode);
         st.mode = mode; st.ans = {}; st.stars = {}; st.rk = {}; st.j = 0; st.picks = []; st.result = null; st.bDone = false; st.cDone = false; st.shared = false;
         st.part = M.a.length ? 'a' : 'b';
         st.list = M.a.length ? M.a : M.b;
@@ -566,6 +571,7 @@
         if (st.mode === 'hlong') st.result = C.summarizeHated(st.ans);
         else st.result = C.summarizeValues(st.mode, st.ans, { b: st.bDone, c: st.cDone, picks: st.picks.slice(0, np), mirror: st.picks.slice(np), stars: st.stars });
         st.shared = false;
+        hook('track', 'ertek', 'kesz-' + st.mode);
         setPhase('result');
     }
 
@@ -925,6 +931,7 @@
         return t + '. Te mit kapnál?';
     }
     function download(cv, name) {
+        hook('track', 'ertek', 'kep-letoltes');
         cv.toBlob(function (blob) {
             if (!blob) { toast('A kép mentése nem sikerült.'); return; }
             var a = document.createElement('a');
@@ -1115,6 +1122,7 @@
             box.appendChild(lab); box.appendChild(wrap);
             sb.appendChild(box);
             share.addEventListener('click', function () {
+                hook('track', 'ertek', 'megosztas');
                 var url = shareUrl(r);
                 box.hidden = false;
                 inp.value = url;
@@ -1131,6 +1139,7 @@
             again.addEventListener('click', function () { st.result = null; setPhase('intro'); });
         }
 
+        hook('result', { kind: r.s ? 'values' : 'hated', r: r, shared: st.shared, mode: st.mode });
         stage.appendChild(el('p', 'et-hint text-center mt-4', 'Szórakoztató teszt, nem tudományos mérés: sem pártot, sem világnézetet nem ajánl. Ha nem értesz egyet az eredménnyel, az a teszt hibája. 🧭'));
         stage.appendChild(el('p', 'et-ver text-center', 'Teszt-verzió: ' + verLabel(r.ver || D.VERSION)));
     }
@@ -1164,6 +1173,9 @@
         stage: stage, el: el, clear: clear, btn: btn, card: card, axisRow: axisRow, progress: progress, toast: toast, copyText: copyText, download: download,
         pageBase: pageBase, answers: ANSWERS,
         register: function (phase, fn) { PHASES[phase] = fn; },
+        hook: function (name, fn) { if (HOOKS[name]) HOOKS[name].push(fn); },
+        track: function (name, label) { hook('track', name, label); },
+        runHook: hook,
         setPhase: setPhase,
         home: function () {
             if (window.history && history.replaceState && location.hash) history.replaceState(null, '', pageBase());

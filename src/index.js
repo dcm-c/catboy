@@ -2,6 +2,7 @@
 // SZERVER OLDAL (Cloudflare Worker - src/index.js)
 //
 // A /api/reddit végpont a galéria Reddit-képeit szolgálja ki.
+// A /api/reddit/featured a főoldal kézzel kiválasztott posztjait adja (public/data/featured_posts.json), a teljes lista helyett.
 //
 // Adatforrások (ebben a sorrendben egyesítve, azonos id esetén az előbbi nyer):
 //   1. Devvit által betolt posztok (KV)  -> POST /api/reddit/ingest   (lásd: docs/DEVVIT.md)
@@ -14,6 +15,8 @@
 // A Worker semmit nem kér le a Redditről: a Reddit 2026-ban a nyilvános lekéréseket
 // blokkolja, ezért az adatot a Reddit saját platformján (Devvit) futó app küldi be.
 // =========================================================
+
+import { Stats, handleStats } from './stats.js';
 
 const ARCHIVE_KEY = 'devvit_archive_v1';
 const ARCHIVE_LIMIT = 300;            // legfeljebb ennyi Devvit-poszt marad a KV-ben
@@ -242,7 +245,8 @@ function json(body, status = 200, headers = {}) {
     });
 }
 
-async function handleGet(env) {
+// A backup és a Devvit-archívum egyesítve, a tiltottak nélkül, legfrissebb elöl.
+async function loadMergedPosts(env) {
     const [backupRaw, blocked, archive] = await Promise.all([
         loadAssetJson(env, '/data/reddit_backup.json'),
         loadBlocklist(env),
@@ -259,10 +263,62 @@ async function handleGet(env) {
     const posts = [...merged.values()]
         .filter((post) => !hidden.has(post.id) && post.images.length > 0)
         .sort((a, b) => b.created - a.created);
+    return { posts, archivePosts: archive.posts.length };
+}
 
+async function handleGet(env) {
+    const { posts, archivePosts } = await loadMergedPosts(env);
     return json(posts, 200, {
         'Cache-Control': 'public, max-age=120, stale-while-revalidate=300',
-        'X-Reddit-Source': archive.posts.length ? 'devvit+backup' : 'backup',
+        'X-Reddit-Source': archivePosts ? 'devvit+backup' : 'backup',
+    });
+}
+
+// ---------------------------------------------------------
+// Főoldali kiemelés: GET /api/reddit/featured
+// ---------------------------------------------------------
+// A public/data/featured_posts.json mondja meg, mely posztok kiemeltek. Formátuma:
+//   { "show": 1, "ids": ["1xwvejr", "https://www.reddit.com/r/MagyarFemboyCommunity/comments/1xcoksb/…"] }
+// (vagy egyszerűen egy id-lista). Az "ids" elemei poszt-azonosítók vagy teljes Reddit-linkek lehetnek;
+// a "show" azt adja meg, hány (véletlenszerűen választott) posztot mutasson a főoldal. A végpont csak a
+// kiválasztottakat adja vissza, a képekből is csak az elsőt (a többi darabszáma az imageCount mezőben van),
+// így a főoldalnak nem kell a teljes listát letöltenie. A kiválasztott posztokra is érvényes a tiltólista és
+// az NSFW-szűrés. Ha nincs (érvényes) kiemelés, a legfrissebb képes poszt a tartalék.
+const FEATURED_MAX_IDS = 100;
+const FEATURED_MAX_SHOW = 6;
+
+function extractPostId(entry) {
+    const text = String(entry == null ? '' : entry).trim();
+    const m = text.match(/\/comments\/([a-z0-9]{3,12})/i);
+    return normalizeId(m ? m[1] : text);
+}
+
+function parseFeaturedConfig(raw) {
+    const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.ids) ? raw.ids : []);
+    const ids = [...new Set(list.map(extractPostId).filter(Boolean))].slice(0, FEATURED_MAX_IDS);
+    const wanted = raw && !Array.isArray(raw) ? Math.round(Number(raw.show)) : 1;
+    const show = Number.isFinite(wanted) ? Math.min(FEATURED_MAX_SHOW, Math.max(1, wanted)) : 1;
+    return { ids, show };
+}
+
+async function handleFeatured(env) {
+    const [config, { posts }] = await Promise.all([loadAssetJson(env, '/data/featured_posts.json'), loadMergedPosts(env)]);
+    const { ids, show } = parseFeaturedConfig(config);
+    const byId = new Map(posts.map((post) => [post.id, post]));
+    let picked = ids.map((id) => byId.get(id)).filter(Boolean);
+    const curated = picked.length > 0;
+    if (!curated) picked = posts.slice(0, 1);
+    const slim = picked.map((post) => ({
+        id: post.id,
+        title: post.title,
+        author: post.author,
+        url: post.url,
+        created: post.created,
+        imageCount: post.images.length,
+        images: post.images.slice(0, 1),
+    }));
+    return json({ show, curated, posts: slim }, 200, {
+        'Cache-Control': 'public, max-age=300, stale-while-revalidate=600',
     });
 }
 
@@ -354,11 +410,31 @@ export default {
             }
             return handleGet(env);
         }
+        if (url.pathname === '/api/reddit/featured') {
+            if (request.method !== 'GET' && request.method !== 'HEAD') {
+                return json({ error: 'Csak GET engedélyezett.' }, 405, { Allow: 'GET, HEAD' });
+            }
+            return handleFeatured(env);
+        }
         if (url.pathname === '/api/reddit/ingest') {
             if (request.method !== 'POST') return json({ error: 'Csak POST engedélyezett.' }, 405, { Allow: 'POST' });
             return handleIngest(request, env);
         }
 
+        try {
+            const stats = await handleStats(request, env, url);
+            if (stats) return stats;
+        } catch (e) {
+            // A statisztika hibája (pl. a Durable Object nem érhető el) ne dobjon el nyers hálózati hibát: a kliens értelmes választ kap
+            console.error('stats hiba', e && e.stack ? e.stack : e);
+            if (url.pathname.startsWith('/api/')) {
+                return json({ error: 'A statisztika háttere most nem érhető el.', detail: String((e && e.message) || e).slice(0, 160) }, 503);
+            }
+        }
+
         return env.ASSETS.fetch(request);
     },
 };
+
+// A Durable Object osztályt a Worker belépési pontjából kell exportálni (lásd wrangler.jsonc: durable_objects, migrations)
+export { Stats };

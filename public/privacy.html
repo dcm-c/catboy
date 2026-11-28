@@ -7,7 +7,7 @@
     <script src="uwu.js"></script>
     <script src="theme.js"></script>
     <title>Adatkezelési tájékoztató | Magyar Femboy Szakszervezet</title>
-    <meta name="description" content="A Magyar Femboy Szakszervezet adatkezelési tájékoztatója: saját sütit nem használunk, személyes adatot csak az űrlapok kezeléséhez kérünk.">
+    <meta name="description" content="A Magyar Femboy Szakszervezet adatkezelési tájékoztatója: saját sütit nem használunk, a névtelen statisztika kikapcsolható, személyes adatot csak az űrlapok kezeléséhez kérünk.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://femboy.hu/privacy">
     <link rel="icon" href="/favicon.ico" sizes="any">
@@ -17,13 +17,13 @@
     <meta property="og:locale" content="hu_HU">
     <meta property="og:url" content="https://femboy.hu/privacy">
     <meta property="og:title" content="Adatkezelési tájékoztató | Magyar Femboy Szakszervezet">
-    <meta property="og:description" content="A Magyar Femboy Szakszervezet adatkezelési tájékoztatója: saját sütit nem használunk, személyes adatot csak az űrlapok kezeléséhez kérünk.">
+    <meta property="og:description" content="A Magyar Femboy Szakszervezet adatkezelési tájékoztatója: saját sütit nem használunk, a névtelen statisztika kikapcsolható, személyes adatot csak az űrlapok kezeléséhez kérünk.">
     <meta property="og:image" content="https://femboy.hu/imgs/og-mfsz.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Adatkezelési tájékoztató | Magyar Femboy Szakszervezet">
-    <meta name="twitter:description" content="A Magyar Femboy Szakszervezet adatkezelési tájékoztatója: saját sütit nem használunk, személyes adatot csak az űrlapok kezeléséhez kérünk.">
+    <meta name="twitter:description" content="A Magyar Femboy Szakszervezet adatkezelési tájékoztatója: saját sütit nem használunk, a névtelen statisztika kikapcsolható, személyes adatot csak az űrlapok kezeléséhez kérünk.">
     <meta name="twitter:image" content="https://femboy.hu/imgs/og-mfsz.jpg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -83,8 +83,62 @@
                         </ul>
                     </div>
 
+                    <div class="custom-card p-4 mb-4" id="statisztika">
+                        <h3 class="fw-bold text-pink border-bottom pb-2 mb-3">2. Névtelen statisztika</h3>
+                        <p>Szeretnénk tudni, az oldal mely részeit használjátok és mennyi ideig, hogy azt fejlesszük, ami
+                            tényleg érdekel titeket. Ehhez két, egymástól független dolgot csinálunk. Egyikhez sem kell
+                            süti, és egyik sem ismer fel téged.</p>
+
+                        <h4 class="h6 fw-bold mt-4">a) Használati statisztika (alapból bekapcsolt, bármikor kikapcsolható)</h4>
+                        <ul>
+                            <li><strong>Mit mérünk:</strong> melyik oldalt nyitottad meg; az oldal mely szakaszait láttad és mennyi
+                                <em>aktív</em> időt töltöttél rajtuk (csak amíg az oldal van előtérben, és 30 másodpercnyi
+                                mozdulatlanság után a számláló megáll); melyik gombra vagy hivatkozásra kattintottál (csak a
+                                gomb vagy oldal neve, külső hivatkozásnál csak a domain); az eszköz típusa (telefon, tablet
+                                vagy gép, a képernyő szélessége alapján); honnan érkeztél (csak kategória: közvetlen, Reddit,
+                                Discord, kereső, közösségi oldal, egyéb; a pontos cím nem).</li>
+                            <li><strong>Mit nem:</strong> nem használunk sütit, nem tárolunk tartós vagy egyedi azonosítót, IP-címet,
+                                böngészőleírást, pontos időbélyeget; nem küldjük el, amit beírsz, az űrlapok tartalmát, és a
+                                teszt egyes válaszait sem.</li>
+                            <li><strong>Hogyan tároljuk:</strong> csak napi összesítő számlálókban (például „ma ennyien nézték meg a
+                                Szabályzatot telefonról”), amelyekből egy látogató nem azonosítható. A kérésszám-korláthoz a
+                                visszaélések ellen az IP-címedből naponta változó, egyirányú kivonatot használunk, ezt
+                                kizárólag a szerver memóriájában tartjuk rövid ideig, lemezre nem kerül.
+                                A használati számlálókat 400 nap után töröljük.</li>
+                            <li><strong>Jogalap és tiszteletben tartás:</strong> az oldal fejlesztéséhez fűződő jogos érdekünk. A böngésződ
+                                „ne kövess” (DNT) és Global Privacy Control jelzése esetén semmit nem mérünk.</li>
+                        </ul>
+                        <div class="form-check form-switch mt-3">
+                            <input class="form-check-input" type="checkbox" role="switch" id="an-toggle" data-an-toggle checked>
+                            <label class="form-check-label fw-bold" for="an-toggle">Névtelen használati statisztika ezen a böngészőn</label>
+                        </div>
+                        <p class="small text-muted mt-2 mb-0" data-an-status aria-live="polite">A névtelen használati statisztika be van kapcsolva ezen a böngészőn.</p>
+                        <p class="small mb-2">Az oldal teljes forráskódja nyilvános, így ellenőrizheted, mit mér: <a href="https://github.com/dcm-c/catboy" target="_blank" rel="noopener">github.com/dcm-c/catboy</a> (a mérő a <code>public/analytics.js</code>, a háttér a <code>src/stats.js</code>).</p>
+                        <p class="small text-muted mb-0">A kapcsoló állását a böngésződ helyi tárhelyében (<code>mfsz-an</code>) jegyezzük meg, hogy ne kelljen mindig újra beállítanod.</p>
+
+                        <h4 class="h6 fw-bold mt-4">b) Értékteszt-statisztika (önkéntes, kifejezett hozzájárulással)</h4>
+                        <ul>
+                            <li>Az Értékteszt és a femboy-típus teszt végén, az eredménynél <strong>kérésre</strong> névtelenül
+                                beküldheted az eredményed összesítését, hogy később össze lehessen hasonlítani: te hol állsz a
+                                többiekhez képest. A jelölőnégyzet alapból <strong>üres</strong>; amíg nem jelölöd be és nem nyomod meg a
+                                gombot, semmi nem megy el.</li>
+                            <li><strong>Mit küldünk:</strong> a tengelypontszámokat, a kapott típust, a megbízhatósági és őszinteségi
+                                mutatót, a teszt változatát és hosszát, a kitöltési időt (összesen) és, ha kitöltötted, az utált
+                                értékek, az előítélet-barométer és a femboy-rész összesítő pontjait. A küldés előtt a
+                                pontos tartalmat meg is nézheted.</li>
+                            <li><strong>Mit nem:</strong> nevet, e-mail címet, IP-címet, azonosítót, a kérdésenkénti válaszaidat, a
+                                megosztási kódodat, a megjelölt fontos kérdéseidet.</li>
+                            <li><strong>Hogyan jelenik meg:</strong> csak összesítve, a <a href="/stats">Statisztika</a> oldalon, és csak
+                                akkor, ha elég (legalább 20) beküldés gyűlt össze. Ritka típusoknál (5 alatt) a darabszámot sem
+                                mutatjuk.</li>
+                            <li><strong>Törlés:</strong> mivel a beküldés névtelen, utólag nem tudjuk megmondani, melyik a tiéd, ezért
+                                egyenként törölni sem tudjuk. Gondold meg beküldés előtt. Legfeljebb a legutóbbi 50 000 beküldést
+                                őrizzük.</li>
+                        </ul>
+                    </div>
+
                     <div class="custom-card p-4 mb-4">
-                        <h3 class="fw-bold text-pink border-bottom pb-2 mb-3">2. Harmadik féltől származó szolgáltatások
+                        <h3 class="fw-bold text-pink border-bottom pb-2 mb-3">3. Harmadik féltől származó szolgáltatások
                         </h3>
                         <p>Az oldal funkcionalitásának biztosítása érdekében külső szolgáltatásokat használunk, amelyek
                             saját adatvédelmi irányelvekkel rendelkeznek:</p>
@@ -101,14 +155,15 @@
                     </div>
 
                     <div class="custom-card p-4 mb-4">
-                        <h3 class="fw-bold text-pink border-bottom pb-2 mb-3">3. Meddig őrizzük meg az adatokat?</h3>
+                        <h3 class="fw-bold text-pink border-bottom pb-2 mb-3">4. Meddig őrizzük meg az adatokat?</h3>
                         <p>A kapcsolatfelvételi űrlapon és az unban-kérelemben küldött üzeneteket, neveket és e-mail címeket addig őrizzük meg, amíg az
                             ügyedet (kérdésedet, panaszodat) meg nem válaszoljuk és le nem zárjuk. Ezt követően az
                             adatokat töröljük.</p>
+                        <p>A névtelen statisztika megőrzési idejét a 2. pont írja le.</p>
                     </div>
 
                     <div class="custom-card p-4 mb-4">
-                        <h3 class="fw-bold text-pink border-bottom pb-2 mb-3">4. A Te jogaid</h3>
+                        <h3 class="fw-bold text-pink border-bottom pb-2 mb-3">5. A Te jogaid</h3>
                         <p>A GDPR (Általános Adatvédelmi Rendelet) értelmében jogod van:</p>
                         <ul>
                             <li>Kérelmezni a rólad tárolt adatokhoz való hozzáférést.</li>
@@ -127,6 +182,7 @@
     <div id="footer-placeholder"><noscript><nav aria-label="Lábléc" class="container py-3"><a href="/privacy">Adatkezelési tájékoztató</a> · <a href="/rules">Szabályzat</a></nav></noscript></div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="analytics.js"></script>
     <script src="script.js"></script>
 </body>
 
