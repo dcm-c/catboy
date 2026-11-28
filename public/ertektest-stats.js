@@ -100,6 +100,21 @@
 
     var t0 = null, durAtResult = 0, sent = {};
 
+    // Értelmes hibaüzenet: a szerver JSON-hibája, a HTTP-állapot, vagy hálózati hiba (blokkoló, VPN, megszakadt kapcsolat)
+    function netMessage(e) {
+        if (e && e.apiMessage) return e.apiMessage;
+        return 'Nem sikerült elérni a szervert (hálózati hiba). Ellenőrizd a kapcsolatot; ha tartalomblokkoló vagy VPN fut, kapcsold ki ehhez az oldalhoz, és próbáld újra.';
+    }
+    function apiFail(res, fallback) {
+        return res.text().then(function (t) {
+            var m = null;
+            try { var j = JSON.parse(t); m = j && j.error ? j.error + (j.detail ? ' (' + j.detail + ')' : '') : null; } catch (e) { /* nem JSON */ }
+            var err = new Error('http ' + res.status);
+            err.apiMessage = (m || fallback) + ' [' + res.status + ']';
+            throw err;
+        }, function () { var err = new Error('http ' + res.status); err.apiMessage = fallback + ' [' + res.status + ']'; throw err; });
+    }
+
     function track(name, label) { try { if (root.MFSZAn) root.MFSZAn.event(name, label); } catch (e) { /* nem baj */ } }
 
     K.hook('track', function (name, label) { track(name, label); });
@@ -159,13 +174,13 @@
             go.addEventListener('click', function () {
                 if (!cb.checked) return;
                 go.disabled = true; msg.textContent = 'Küldés…';
-                fetch(SUBMIT_URL, { method: 'POST', body: key, headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, credentials: 'omit' })
+                fetch(SUBMIT_URL, { method: 'POST', body: key, headers: { 'Content-Type': 'text/plain;charset=UTF-8' } })
                     .then(function (res) {
-                        if (res.status === 429) throw new Error('Túl sok beküldés érkezett erről a hálózatról, próbáld később.');
-                        if (!res.ok) throw new Error('A beküldés most nem sikerült (' + res.status + ').');
+                        if (res.status === 429) { var er = new Error('429'); er.apiMessage = 'Túl sok beküldés érkezett erről a hálózatról, próbáld később.'; throw er; }
+                        if (!res.ok) return apiFail(res, 'A beküldés most nem sikerült.');
                         sent[key] = true; renderForm(); loadCompare();
                     })
-                    .catch(function (e) { go.disabled = !cb.checked; msg.textContent = e && e.message ? e.message : 'A beküldés nem sikerült.'; });
+                    .catch(function (e) { go.disabled = !cb.checked; msg.textContent = netMessage(e); });
             });
         }
         renderForm();
@@ -184,10 +199,10 @@
         function loadCompare() {
             while (out.firstChild) out.removeChild(out.firstChild);
             out.appendChild(el('p', 'et-hint', 'Betöltés…'));
-            fetch(TEST_URL, { credentials: 'omit' })
-                .then(function (res) { if (!res.ok) throw new Error('status ' + res.status); return res.json(); })
+            fetch(TEST_URL)
+                .then(function (res) { return res.ok ? res.json() : apiFail(res, 'A közösségi összesítő most nem érhető el.'); })
                 .then(function (agg) { renderCompare(out, kind, payload, agg); })
-                .catch(function () { while (out.firstChild) out.removeChild(out.firstChild); out.appendChild(el('p', 'et-hint', 'A közösségi összesítő most nem érhető el. Próbáld később.')); });
+                .catch(function (e) { while (out.firstChild) out.removeChild(out.firstChild); out.appendChild(el('p', 'et-hint', netMessage(e))); });
         }
         cmpBtn.addEventListener('click', loadCompare);
     }

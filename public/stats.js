@@ -190,10 +190,18 @@
     // ---------- betöltés ----------
     var community = doc.getElementById('st-community');
     if (community) {
-        fetch('/api/stats/test', { credentials: 'omit' })
+        fetch('/api/stats/test')
             .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
             .then(function (a) { renderCommunity(community, a); })
             .catch(function () { clear(community); community.appendChild(el('p', 'text-muted', 'A közösségi összesítő most nem érhető el.')); });
+    }
+
+    var health = doc.getElementById('st-health');
+    if (health) {
+        fetch('/api/stats/health')
+            .then(function (r) { return r.text().then(function (t) { return 'HTTP ' + r.status + '\n' + t; }); })
+            .catch(function (e) { return 'Hálózati hiba: ' + (e && e.message ? e.message : e); })
+            .then(function (t) { health.textContent = t; });
     }
 
     var login = doc.getElementById('st-login'), usage = doc.getElementById('st-usage'), tokenInput = doc.getElementById('st-token'), daysSel = doc.getElementById('st-days');
@@ -201,7 +209,7 @@
         var token = tokenInput.value || '';
         if (!token) return;
         clear(usage); usage.appendChild(el('p', 'text-muted', 'Betöltés…'));
-        fetch('/api/stats/usage?days=' + encodeURIComponent(daysSel.value), { headers: { Authorization: 'Bearer ' + token }, credentials: 'omit' })
+        fetch('/api/stats/usage?days=' + encodeURIComponent(daysSel.value), { headers: { Authorization: 'Bearer ' + token } })
             .then(function (r) {
                 if (r.status === 401) throw new Error('Hibás kulcs.');
                 if (r.status === 503) throw new Error('A használati statisztika nincs bekapcsolva (hiányzik a STATS_TOKEN titok).');

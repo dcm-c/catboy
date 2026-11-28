@@ -14,6 +14,7 @@ export const ROUTES = {
     submit: '/api/submit',
     test: '/api/stats/test',
     usage: '/api/stats/usage',
+    health: '/api/stats/health',
 };
 
 export const LIMITS = {
@@ -382,6 +383,10 @@ export class Stats {
                 this.recordSubmission(c, now);
                 return json({ ok: true });
             }
+            if (url.pathname === ROUTES.health && request.method === 'GET') {
+                const c = this.q('SELECT COUNT(*) AS n FROM submissions')[0];
+                return json({ ok: true, sqlite: true, submissions: c ? c.n : 0 });
+            }
             if (url.pathname === ROUTES.test && request.method === 'GET') {
                 return json(aggregateTest(this.testRows()), 200, { 'Cache-Control': 'public, max-age=300' });
             }
@@ -415,6 +420,17 @@ export function sameOrigin(request, url) {
 export async function handleStats(request, env, url) {
     const path = url.pathname;
     if (!Object.values(ROUTES).includes(path)) return null;
+    // Állapotjelzés hibakereséshez: a Worker él-e, megvan-e a kötés és a titok, válaszol-e a Durable Object (semmi érzékeny nem látszik)
+    if (path === ROUTES.health) {
+        const out = { worker: true, binding: !!env.STATS, token: !!env.STATS_TOKEN, durable: null };
+        if (env.STATS) {
+            try {
+                const r = await env.STATS.get(env.STATS.idFromName('global')).fetch(request);
+                out.durable = r.ok ? 'ok' : 'HTTP ' + r.status;
+            } catch (e) { out.durable = 'hiba: ' + String((e && e.message) || e).slice(0, 160); }
+        }
+        return json(out);
+    }
     if (!env.STATS) return json({ error: 'A statisztika nincs beállítva.' }, 503);
     const stub = () => env.STATS.get(env.STATS.idFromName('global'));
 

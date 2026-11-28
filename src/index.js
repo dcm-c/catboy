@@ -361,8 +361,16 @@ export default {
             return handleIngest(request, env);
         }
 
-        const stats = await handleStats(request, env, url);
-        if (stats) return stats;
+        try {
+            const stats = await handleStats(request, env, url);
+            if (stats) return stats;
+        } catch (e) {
+            // A statisztika hibája (pl. a Durable Object nem érhető el) ne dobjon el nyers hálózati hibát: a kliens értelmes választ kap
+            console.error('stats hiba', e && e.stack ? e.stack : e);
+            if (url.pathname.startsWith('/api/')) {
+                return json({ error: 'A statisztika háttere most nem érhető el.', detail: String((e && e.message) || e).slice(0, 160) }, 503);
+            }
+        }
 
         return env.ASSETS.fetch(request);
     },

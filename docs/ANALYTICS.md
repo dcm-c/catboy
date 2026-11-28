@@ -57,3 +57,9 @@ Korlátok: a törzs legfeljebb 4 KB; napi legfeljebb 3000 új szakasz/esemény s
 - Új mérendő elem: `data-an` / `data-an-section`, vagy `MFSZAn.event`.
 - Az adatvédelmi tájékoztatót (`public/privacy.html`, 2. pont) akkor is frissíteni kell, ha új adatot kezdünk mérni.
 - Ez a leírás nem jogi tanács: éles használat előtt érdemes jogilag is átnézetni a tájékoztatót és a hozzájárulási szövegeket.
+
+## Hibakeresés
+
+- `/stats` → „Állapot és hibakeresés”, vagy közvetlenül `GET /api/stats/health`: megmutatja, él-e a Worker, megvan-e a `STATS` kötés és a `STATS_TOKEN`, válaszol-e a Durable Object. A Worker a Durable Object hibáját is értelmes JSON-válaszként (503) adja vissza.
+- A kliens szándékosan **nem** használ `credentials: 'omit'`-ot: a `workers.dev` előnézeti címek Cloudflare Access mögött lehetnek, ahol a süti nélküli kérés átirányítást kap, amit a böngésző „Failed to fetch”-ként jelez. Az oldal saját sütit nem állít be, így éles címen semmilyen süti nem megy el.
+- Tartalomblokkolók és VPN-ek elvileg blokkolhatják a `/api/an`, `/api/stats/*` címeket; ilyenkor a beküldő kártya hálózati hibát jelez.
