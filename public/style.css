@@ -1817,3 +1817,20 @@ footer {
 @media (min-width: 992px) and (max-width: 1199.98px) {
     .navbar-nav .nav-link { padding: 8px 11px !important; }
 }
+
+/* Névtelen statisztika: tájékoztató sáv (analytics.js hozza létre) */
+.an-notice {
+    position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 1080;
+    max-width: 760px; margin: 0 auto; padding: 12px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; justify-content: space-between;
+    background: var(--card-fill, #fff); color: var(--dark, #4a4a4a);
+    border: 2px solid var(--pink); border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+    font-size: .9rem;
+}
+.an-notice p { margin: 0; flex: 1 1 320px; }
+.an-notice a { color: inherit; font-weight: 700; }
+.an-notice-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.an-notice .btn-pink { background: var(--pink); border: 0; color: #4a1d2a; font-weight: 700; border-radius: 999px; padding: 4px 16px; }
+.an-notice .btn-outline-secondary { border-radius: 999px; }
+[data-bs-theme="dark"] .an-notice, [data-theme="buzi"] .an-notice { background: #231b33; color: #eee; }
+@media (max-width: 520px) { .an-notice { left: 8px; right: 8px; bottom: 8px; } .an-notice-actions { width: 100%; } .an-notice-actions .btn { flex: 1; } }

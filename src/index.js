@@ -15,6 +15,8 @@
 // blokkolja, ezért az adatot a Reddit saját platformján (Devvit) futó app küldi be.
 // =========================================================
 
+import { Stats, handleStats } from './stats.js';
+
 const ARCHIVE_KEY = 'devvit_archive_v1';
 const ARCHIVE_LIMIT = 300;            // legfeljebb ennyi Devvit-poszt marad a KV-ben
 const MAX_BODY_BYTES = 256 * 1024;
@@ -359,6 +361,12 @@ export default {
             return handleIngest(request, env);
         }
 
+        const stats = await handleStats(request, env, url);
+        if (stats) return stats;
+
         return env.ASSETS.fetch(request);
     },
 };
+
+// A Durable Object osztályt a Worker belépési pontjából kell exportálni (lásd wrangler.jsonc: durable_objects, migrations)
+export { Stats };

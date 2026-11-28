@@ -13,11 +13,21 @@
     "compatibility_flags": [
         "nodejs_compat"
     ],
+    // Névtelen statisztika (docs/ANALYTICS.md): SQLite-alapú Durable Object, az első telepítéskor magától létrejön.
+    "durable_objects": {
+        "bindings": [
+            { "name": "STATS", "class_name": "Stats" }
+        ]
+    },
+    "migrations": [
+        { "tag": "v1", "new_sqlite_classes": ["Stats"] }
+    ],
     "kv_namespaces": [
         {
             "binding": "REDDIT_CACHE",
             "id": "ae6ead97d687423d86e7c4dc65bbf72c"
         }
     ]
+    // A használati statisztika megtekintéséhez titok kell: wrangler secret put STATS_TOKEN
     // A Devvit-fogadáshoz titok kell (nem ide, hanem: wrangler secret put DEVVIT_SECRET). Lásd: docs/DEVVIT.md
 }

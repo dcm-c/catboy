@@ -7,7 +7,8 @@ Ezen a repón található a femboy.hu weboldal teljes forráskódja (Cloudflare 
 | Hely | Mi van benne |
 |---|---|
 | `public/` | A statikus oldal (HTML, CSS, JS, képek, adatfájlok) |
-| `src/index.js` | A Worker: `/api/reddit` (galéria-adat) és `/api/reddit/ingest` (Devvit-fogadás) |
+| `src/index.js` | A Worker: `/api/reddit` (galéria-adat) és `/api/reddit/ingest` (Devvit-fogadás), valamint a statisztika végpontjai |
+| `src/stats.js`, `public/analytics.js`, `ertektest-stats.js`, `stats.html` | Névtelen használati analitika és az Értékteszt önkéntes, névtelen eredmény-beküldése (Durable Object, süti nélkül, DNT-t tiszteletben tartva). Részletek: `docs/ANALYTICS.md` |
 | `devvit/` | A Reddit-on futó Devvit-app: posztok → Worker, új posztok → Discord-kártya (lásd `devvit/README.md`) |
 | `public/theme.js`, `themes.css`, `uwu.js` | Téma: világos / sötét / **buzi mód** (szivárvány + UwU szövegmód; a buzi módot csak a lábléc UwU gombja kapcsolja). Az UwU-átalakítás (`uwu.js`) tiszta, tesztelt függvény |
 | `public/privacy-gate.js`, `faq.js` | Űrlapkapu (a küldés előtt el kell olvasni az adatkezelési tájékoztatót) és a GYIK-hivatkozások kinyitása |
@@ -24,6 +25,9 @@ npx wrangler dev      # helyi futtatás
 npx wrangler deploy   # éles feltöltés
 node --test "test/*.test.js"          # minden teszt: Életút (szabályok, kaszinó, grafika, események képei, játékmenetek), UwU-átalakító, oldalszerkezet
 ```
+
+## Statisztika
+A `docs/ANALYTICS.md` írja le: mit mér az oldal (oldal, szakasz, aktív idő, kattintás), hogyan védi a látogatókat (nincs süti/azonosító, DNT, kikapcsolás, k-anonimitás), és hogyan kell üzembe helyezni (`wrangler secret put STATS_TOKEN`). A látogatóknak szóló tájékoztató a `/privacy#statisztika` pontban, a közösségi számok a `/stats` oldalon vannak.
 
 ## Témák
 

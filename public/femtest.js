@@ -17,6 +17,7 @@
     // ---------- Kitöltés ----------
     function start() {
         fs = { i: 0, ans: F.ITEMS.map(function () { return undefined; }), result: null, shared: false };
+        if (K().track) K().track('ertek', 'start-fem');
         K().setPhase('fem');
     }
 
@@ -25,6 +26,7 @@
         if (fs.i + 1 < F.ITEMS.length) { fs.i++; K().setPhase('fem'); return; }
         fs.result = F.evaluate(fs.ans.map(function (x) { return x === undefined ? null : x; }));
         fs.shared = false;
+        if (K().track) K().track('ertek', 'kesz-fem');
         K().setPhase('femres');
     }
     function back() {
@@ -214,6 +216,7 @@
 
         sections(r);
         shareCard(r, shareUrl(r), true);
+        if (k.runHook) k.runHook('result', { kind: 'fem', r: r, shared: fs.shared, mode: 'fem' });
         stage.appendChild(el('p', 'et-hint text-center mt-4', 'Szórakoztató teszt, nem tudományos mérés: ha nem értesz egyet az eredménnyel, az a teszt hibája. 🎀'));
         stage.appendChild(el('p', 'et-ver text-center', 'Femboy-típus teszt · v' + F.VERSION + ' · ' + F.DATE));
     }
