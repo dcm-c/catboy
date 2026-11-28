@@ -370,7 +370,7 @@
                 var fw = Math.max(barH, barW * x.score / 100);
                 var grad = x.score >= 58 ? hGrad(ctx, barX, fw, '#fb923c', C.bad)
                     : x.score <= 42 ? hGrad(ctx, barX, fw, '#38bdf8', C.blue)
-                    : hGrad(ctx, barX, fw, '#fbbf24', C.mid);
+                        : hGrad(ctx, barX, fw, '#fbbf24', C.mid);
                 fillRR(ctx, barX, midY - barH / 2, fw, barH, barH / 2, grad);
 
                 // Kis függőleges 50-es rovátka a sávon
@@ -402,7 +402,7 @@
         var fw = Math.max(16, barW * score / 100);
         var grad = score >= 58 ? hGrad(ctx, leftX, fw, '#fb923c', C.bad)
             : score <= 42 ? hGrad(ctx, leftX, fw, '#38bdf8', C.blue)
-            : hGrad(ctx, leftX, fw, '#fbbf24', C.mid);
+                : hGrad(ctx, leftX, fw, '#fbbf24', C.mid);
         fillRR(ctx, leftX, y + 28, fw, 16, 8, grad);
         ctx.fillStyle = '#9aa2ba';
         ctx.fillRect(leftX + barW / 2 - 1, y + 24, 2, 24);
