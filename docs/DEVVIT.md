@@ -136,3 +136,24 @@ A `X-Reddit-Source` válaszfejléc megmutatja, honnan jön az adat: `backup` vag
 A `public/data/reddit_backup.json` a Reddit nyers `Listing` formátuma (`kind: "Listing"`). Cseréje után a Worker
 automatikusan kiszűri belőle az `over_18`, `spoiler`, `hidden` és eltávolított posztokat, a böngészős tartalék
 útvonal (`script.js`) pedig ugyanezt teszi.
+
+
+## Főoldali kiemelt poszt: `GET /api/reddit/featured`
+
+A főoldal nem a teljes listát tölti le, hanem csak a kézzel kiválasztott posztokat a `public/data/featured_posts.json` alapján:
+
+```json
+{
+  "show": 1,
+  "ids": [
+    "1xwvejr",
+    "https://www.reddit.com/r/MagyarFemboyCommunity/comments/1xcoksb/kell_valami/"
+  ]
+}
+```
+
+- `ids`: poszt-azonosítók, `t3_` előtaggal vagy teljes Reddit-linkkel is (a link másolható a böngészőből). Legfeljebb 100.
+- `show`: hány posztot mutasson a főoldal egyszerre (1–6, alapértelmezés: 1). A böngésző oldalbetöltésenként véletlenszerűen választ a megadottak közül.
+- A választ a Worker állítja össze: csak a kiemelt posztok, mindegyikből az első kép és a képek darabszáma (`imageCount`). Így a válasz pár KB a teljes lista helyett. A tiltólista és az NSFW/spoiler szűrés a kiemelt posztokra is érvényes; a Devvit által beküldött posztok is kiemelhetők.
+- Ha egyik azonosító sem érvényes (vagy nincs lista), a legfrissebb képes poszt a tartalék.
+- Ha a lap Worker nélkül fut (statikus szerver), a böngésző a helyi `featured_posts.json`-t és a backupot használja ugyanerre.
