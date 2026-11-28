@@ -47,38 +47,38 @@
         { id: 'bkk', text: 'A BKK-bérlet legyen ingyenes mindenkinek, akkor is, ha ezért emelkedik az adó.', joke: 'A kalauz hiányát úgyis csak a nagyik érzik.', w: { e: 1 } },
         { id: 'palinka', text: 'A házipálinka-főzést teljesen szabaddá kellene tenni.', joke: 'Pista bácsi kazánja nem bűncselekmény, hanem örökség.', w: { l: -1 } },
         { id: 'hatar', text: 'A határon túli magyarok szavazati joga természetes.', w: { n: 1 } },
-        { id: 'csalad', text: 'A hagyományos családmodell (anya, apa, gyerek) a társadalom alapja.', w: { t: 1 , k: 0.5} },
-        { id: 'politikus', text: 'A politikusok többsége elsősorban a saját zsebét nézi.', joke: 'Az enyémet ugyan senki.', w: { c: 1 } },
+        { id: 'csalad', text: 'A hagyományos családmodell (anya, apa, gyerek) a társadalom alapja.', w: { t: 1, k: 0.5 } },
+        { id: 'politikus', text: 'A közéletbe szinte senki nem lép be őszinte jobbító szándékkal: előbb-utóbb mindenkiből a hatalomvágy beszél.', joke: 'A kampányígéret egyetlen szavatossági ideje a szavazófülke függönyéig tart.', w: { c: 1 } },
         { id: 'piac', text: 'A piac a legjobb döntéshozó: ami nem éri meg, az szűnjön meg, ne támogassuk.', w: { e: -1 } },
-        { id: 'sorkaton', text: 'Legyen újra kötelező a sorkatonaság: ennyi fiatal, és senki sem tud rendesen ágyat húzni.', w: { l: 1, t: 0.5 , m: 0.4} },
+        { id: 'sorkaton', text: 'A kötelező sorkatonaság visszahozása jót tenne az országnak: fegyelmet, tartást és közös védelmi képességet adna.', w: { l: 1, t: 0.5, m: 0.4 } },
         { id: 'euro', text: 'Jó lenne bevezetni az eurót, és végre elbúcsúzni a forintszámolgatástól.', joke: 'A nyaralás előtti átváltás is kevesebb fejtörés lenne.', w: { n: -1 } },
         { id: 'hazassag', text: 'Az azonos neműek házassága legyen ugyanúgy elismert, mint bárki másé.', w: { t: -1 } },
         { id: 'szavazat', text: 'A választáson egy szavazat is számít: érdemes elmenni.', w: { c: -1 } },
-        { id: 'tanar', text: 'A tanárok és az ápolók fizetése legyen az első, amit emelünk: minden más várhat.', w: { e: 1 } },
+        { id: 'tanar', text: 'Inkább fizetnék érezhetően magasabb adót, ha abból valóban megdupláznák a tanárok és az ápolók bérét.', w: { e: 1 } },
         { id: 'kamera', text: 'Az a társadalom biztonságosabb, ahol több a kamera és az ellenőrzés.', w: { l: 1 } },
         { id: 'nyelv', text: 'A magyar nyelvet óvni kell az angol szavak áradatától (jó fej, vagy inkább „cool”?).', w: { n: 1, t: 0.5 } },
         { id: 'smink', text: 'Egy fiú szabadon hordhat szoknyát vagy sminket, ha attól jól érzi magát.', w: { t: -1 } },
         { id: 'haver', text: 'Az igazi ügyek mindig a háttérben, haverok között dőlnek el.', joke: 'A „Majd szólok egy ismerősnek” is ide tartozik.', w: { c: 1 } },
         { id: 'privat', text: 'A nagy állami cégeket (pl. MÁV, posta) jobb lenne magáncégeknek eladni.', w: { e: -1 } },
-        { id: 'tuntetes', text: 'A tüntetés joga szent: akkor is, ha torlódik tőle a Nagykörút.', w: { l: -1 , d: 0.3} },
+        { id: 'tuntetes', text: 'A tüntetés joga szent: akkor is, ha torlódik tőle a Nagykörút.', w: { l: -1, d: 0.3 } },
         { id: 'eu', text: 'Magyarország legyen az EU erős, aktív tagja, ne a kakukk a fészekben.', w: { n: -1 } },
-        { id: 'vallas', text: 'A vallásnak fontos szerepe lehet a közösségek életében.', w: { t: 1 , s: 0.4} },
-        { id: 'hivatal', text: 'A hivatalok ma már tényleg ügyfélbarátok. Tényleg.', joke: 'Ezt a mondatot legalább háromszor el kell olvasni.', w: { c: -1 } },
-        { id: 'strand', text: 'A Balaton partján mindenkinek legyen szabad bejárása, strandbelépő nélkül.', w: { e: 1 , g: 0.3} },
+        { id: 'vallas', text: 'A vallásnak fontos szerepe lehet a közösségek életében.', w: { t: 1, s: 0.4 } },
+        { id: 'hivatal', text: 'A bíróságok és az állami hivatalok összességében a szabályok szerint, korrektül működnek.', joke: 'Ha három különböző ablakból ugyanazt mondják, érdemes lottót venni.', w: { c: -1 } },
+        { id: 'strand', text: 'A Balaton partján mindenkinek legyen szabad bejárása, strandbelépő nélkül.', w: { e: 1, g: 0.3 } },
         { id: 'halal', text: 'A legsúlyosabb bűnökért vissza kellene állítani a halálbüntetést.', w: { l: 1 } },
-        { id: 'termek', text: 'A boltokban a magyar termékeket kellene előnyben részesíteni, még ha drágábbak is.', w: { n: 1, e: 0.5 , g: 0.3} },
-        { id: 'ai', text: 'A rutinfeladatokat bátran rá lehetne bízni a mesterséges intelligenciára és az automatizálásra.', w: { t: -1 , s: -0.3} },
+        { id: 'termek', text: 'A boltokban a magyar termékeket kellene előnyben részesíteni, még ha drágábbak is.', w: { n: 1, e: 0.5, g: 0.3 } },
+        { id: 'ai', text: 'A rutinfeladatokat bátran rá lehetne bízni a mesterséges intelligenciára és az automatizálásra.', w: { t: -1, s: -0.3 } },
         { id: 'hirek', text: 'A híreket mindig fenntartással olvasom: mindenkinek van valami érdeke.', w: { c: 1 } },
-        { id: 'vallalkozo', text: 'A vállalkozókat inkább békén kellene hagyni: kevesebb adó, kevesebb papír, több lendület.', w: { e: -1 } },
+        { id: 'vallalkozo', text: 'A cégek és vállalkozások adóterheit általánosan csökkenteni kellene: minél több pénz marad a gazdaságban, annál jobban jár mindenki.', w: { e: -1 } },
         { id: 'allam', text: 'Az állam ne szóljon bele, mit eszem, iszom vagy mit csinálok a négy fal között.', w: { l: -1 } },
         { id: 'unnep', text: 'A nemzeti ünnepek hangulatát (kokárda, himnusz) meg kell őrizni, nem csak a hosszú hétvégét.', w: { n: 1, t: 0.7 } },
-        { id: 'kakaos', text: 'Régen minden jobb volt: a kakaós csiga is nagyobb volt.', joke: 'A nosztalgia a legerősebb magyar hungarikum.', w: { t: 1, c: 0.5 } },
-        { id: 'civil', text: 'A civil szervezetek és az önkéntesek többet tesznek a közért, mint a pártok.', w: { c: 0.5, e: 0.3, k: 0.4} },
+        { id: 'kakaos', text: 'A régi világ kiszámíthatóbb és élhetőbb volt: a mai állandó rohanás és újítás többet vett el, mint amennyit adott.', joke: 'Ráadásul régen a kakaós csigában tényleg volt kakaó, nem csak barna remény.', w: { t: 1, c: 0.5 } },
+        { id: 'civil', text: 'A civil szervezetek és az önkéntesek többet tesznek a közért, mint a pártok.', w: { c: 0.5, e: 0.3, k: 0.4 } },
         { id: 'albi', text: 'Az albérletárakat szabályozni kellene: a lakhatás nem luxus.', w: { e: 1 } },
         { id: 'fegyelem', text: 'Az iskolában legyen fegyelem és egyenruha, a rend a félsiker.', w: { l: 1, t: 0.5 } },
         { id: 'bevandor', text: 'Magyarországra csak szigorú feltételekkel érkezhessen letelepedni külföldi.', w: { n: 1, l: 0.5 } },
         { id: 'nyugdij', text: 'A nyugdíjra mindenki maga tegyen félre: ne az államra számítson.', w: { e: -1 } },
-        { id: 'projekt', text: 'Az iskolában kevesebb magolás, több projektmunka kellene.', w: { t: -1 } },
+        { id: 'projekt', text: 'Az iskolában a klasszikus lexikális magolás és szigorú számonkérés helyett sokkal nagyobb teret kellene adni a kísérletező, szabadabb tanulásnak.', w: { t: -1 } },
         { id: 'masodik', text: 'Aki hibázik, annak érdemes második esélyt adni.', w: { l: -1, c: -0.5 } },
         { id: 'sajat', text: 'Előbb a saját országunk gondjait kellene megoldani, a világ bajai várhatnak.', w: { n: 1 } },
         { id: 'panasz', text: 'Egy jól megírt panaszlevélre a hivatal tényleg válaszol.', w: { c: -1 } },
@@ -88,68 +88,108 @@
 
     // Tréfás típusok: a középpont az öt tengelyen -1..1 között van.
     var ARCHETYPES = [
-        { id: 'vitorlazo', emoji: '⛵', title: 'A Hétvégi Vitorlázó Liberális', v: { e: -0.7, l: -0.6, n: -0.5, t: -0.6, c: 0.1, g: 0, m: -0.3, d: -0.2, k: -0.7, s: -0.4 },
-          desc: 'Szerinted az állam akkor jó, ha nem látszik. A Balatonon a saját vitorlásodat részesíted előnyben, a kormányzást pedig a szezonális szél mintájára képzeled el: ha fúj, jó, ha nem, nem avatkozunk bele.',
-          sunday: 'Vasárnapi ebéden te vagy, aki azt mondja: „De mi lenne, ha kevesebb szabály lenne?”, majd elhal a beszélgetés.' },
-        { id: 'kavehaz', emoji: '☕', title: 'A Kávéházi Világjavító', v: { e: 0.5, l: -0.7, n: -0.6, t: -0.7, c: 0.2, g: 0.5, m: -0.6, d: -0.1, k: -0.1, s: -0.3 },
-          desc: 'Minden problémára van egy kávé, egy tanulmány és egy hosszú Facebook-hozzászólás. A világot jobbá teszed, de előbb még elmondod, hogy az előző kávéház jobb volt.',
-          sunday: 'Ebéden az első húsleves után már a harmadik reformot vázolod egy szalvétán.' },
-        { id: 'nagyapa', emoji: '🌻', title: 'A Kiskerti Nagypapa', v: { e: 0.1, l: 0.6, n: 0.7, t: 0.8, c: 0.3, g: 0.4, m: 0.4, d: 0.5, k: 0.6, s: 0.5 },
-          desc: 'Tudod, hogyan kell paradicsomot nevelni, és azt is, hogy mi romlott el a világban. Szerinted a rend, a hagyomány és a jó hazai szilva a három pillér, a többi csak divat.',
-          sunday: 'Vasárnap te vagy, aki a kertből hoz fel egy szatyor zöldséget, és közben kikér egy véleményt a hírekről.' },
-        { id: 'palinka', emoji: '🍑', title: 'A Szabad Pálinkafőző', v: { e: -0.5, l: -0.8, n: 0.5, t: 0.5, c: 0.4, g: -0.1, m: 0.1, d: 0.6, k: 0.2, s: 0.4 },
-          desc: 'Büszke vagy a magyar hagyományokra, de utálod, ha valaki megmondja, hogyan kell csinálni. A kazán a tiéd, a recept a tiéd, a hatóság pedig maradjon a hivatalban.',
-          sunday: 'Ebéden megkínálsz mindenkit, és közben kifejted az államtalanítás elméletét.' },
-        { id: 'szakszi', emoji: '🛠️', title: 'A Szakszervezeti Veterán', v: { e: 0.8, l: 0.2, n: 0.3, t: 0.4, c: 0.1, g: 0, m: 0.1, d: 0.4, k: 0.7, s: -0.1 },
-          desc: 'Szerinted a munkának tisztelete van, a bérnek minimuma, az ebédszünetnek pedig szent hossza. Minden vitából a kollektív szerződés felé tereled a témát.',
-          sunday: 'Ebédnél felállsz, és megkérdezed, ki fizeti a túlórát. Senki sem válaszol.' },
-        { id: 'hazmester', emoji: '🔑', title: 'A Határozott Házmester', v: { e: 0.1, l: 0.9, n: 0.5, t: 0.6, c: 0.1, g: 0.2, m: 0.5, d: 0.2, k: 0.4, s: -0.2 },
-          desc: 'A lépcsőház tiszta, a kapukód titkos, a szabály az szabály. Szerinted a világ azért bonyolult, mert túl kevés benne a házirend.',
-          sunday: 'Vasárnap te vagy, aki a tányért is rendben visszaviszi, és megjegyzi, ki hagyta nyitva az ajtót.' },
-        { id: 'nomad', emoji: '💻', title: 'A Digitális Nomád Kakaóscsiga-Hiányban', v: { e: -0.6, l: -0.4, n: -0.8, t: -0.8, c: 0.3, g: 0.2, m: -0.6, d: -0.4, k: -0.8, s: -0.2 },
-          desc: 'Ma Lisszabon, holnap valahol laptoppal. A hazádat szereted, csak éppen a wifi jobb máshol. Szerinted a határok rossz ötletek, a távmunka pedig emberi jog.',
-          sunday: 'Ebéden felhívod a családot videón, mert épp nem vagy otthon. Sosem vagy.' },
-        { id: 'cinikus', emoji: '🙄', title: 'Az Örök Cinikus (Mindenki Lop)', v: { e: 0, l: 0, n: 0, t: 0, c: 0.95, g: 0, m: 0, d: 0.5, k: -0.3, s: 0.1 },
-          desc: 'Nem hiszel senkinek, semmiben, de legalább elég szórakoztatóan. Szerinted minden ígéret kampányszöveg, minden kampányszöveg ígéret, és a kettő között nincs különbség.',
-          sunday: 'Ebédnél csak mosolyogsz: „Hát persze. Majd pont ezek.”' },
-        { id: 'bekes', emoji: '🕊️', title: 'A Békés Kompromisszum-Barát', v: { e: 0.1, l: -0.1, n: -0.1, t: -0.1, c: -0.7, g: 0.3, m: -0.8, d: -0.2, k: 0.3, s: 0 },
-          desc: 'Hiszel a párbeszédben, a jó szándékban és abban, hogy a vitából valami jó is kisülhet. Néha túl naiv vagy, de legalább te nem veszel részt a kommentháborúkban.',
-          sunday: 'Ebéden te vagy az, aki közli: „Mindenkinek igaza van egy kicsit”, majd elosztja a sütit.' },
-        { id: 'hazafias', emoji: '🚩', title: 'A Hazafias Újító', v: { e: 0.2, l: 0.0, n: 0.7, t: -0.5, c: -0.2, g: 0.1, m: 0.6, d: 0.3, k: 0.4, s: 0.2 },
-          desc: 'Szereted az országod, és éppen ezért akarod megújítani. Zászló, közösség, de modern: a himnuszra is lehet remix, ha a szívből jön.',
-          sunday: 'Ebéden elmeséled, hogy a falunapot ezúttal digitalizálnátok, és senki sem tudja eldönteni, hogy ez jó ötlet-e.' },
-        { id: 'piacos', emoji: '🥕', title: 'A Falusi Piacos Realista', v: { e: -0.3, l: 0.3, n: 0.6, t: 0.5, c: 0.0, g: 0.3, m: 0.2, d: 0.4, k: 0.4, s: 0.3 },
-          desc: 'Alaposan megnézed az árat, a termelőt és az időjárást. Szerinted a józan ész a legjobb közgazdaságtan, a magyar termék pedig mindig frissebb.',
-          sunday: 'Ebéden megmondod, mennyibe került a krumpli, és hogy a tavalyi ennél olcsóbb volt.' },
-        { id: 'szabadelvu', emoji: '📜', title: 'A Szabadelvű Hagyományőrző', v: { e: -0.7, l: -0.3, n: 0.4, t: 0.6, c: 0.1, g: -0.3, m: 0.3, d: -0.2, k: -0.2, s: 0 },
-          desc: 'Tisztelettel nézed a múltat, de nem szereted, ha az állam bármit előír. Szerinted a hagyomány a család és a közösség dolga, nem a hivataloké.',
-          sunday: 'Ebéden felsorolod a családfát, aztán az adókulcsot, és mindkét téma ugyanúgy végződik: „kevesebb beleszólás”.' },
-        { id: 'merleg', bias: 1.25, emoji: '⚖️', title: 'A Mérsékelt Mérleg', v: { e: 0, l: 0, n: 0, t: 0, c: 0, g: 0, m: 0, d: 0, k: 0, s: 0 },
-          desc: 'Mindenhol középen állsz, mintha a kiegyensúlyozottság hungarikum lenne. Meghallgatsz minden érvet, és valahogy mindegyikben van igazság. Ez néha bölcsesség, néha csak nem vettél részt a vitában.',
-          sunday: 'Ebéden megkérdezed: „Mindkét oldalnak vannak jó pontjai”, mire három ember egyszerre sóhajt.' },
-        { id: 'technokrata', emoji: '📊', title: 'A Táblázatkezelő Technokrata', v: { e: 0.3, l: 0.5, n: -0.3, t: -0.7, c: -0.3, g: 0.2, m: 0.1, d: -0.9, k: -0.1, s: -0.9 },
-          desc: 'Minden problémára van egy Excel-tábla, és minden Excel-tábla megoldás is. Szerinted a politika annyira működik, amennyire mérni lehet, és ahol nem mérhető, ott még dolgozni kell.',
-          sunday: 'Ebédnél diagramon mutatod meg, hogy a rántott hús és a pörkölt valójában ugyanolyan hatékony.' },
-        { id: 'civil', emoji: '🧤', title: 'A Civil Önkéntes', v: { e: 0.7, l: -0.5, n: -0.2, t: -0.5, c: -0.4, g: 0.6, m: -0.4, d: 0.2, k: 0.6, s: -0.1 },
-          desc: 'Ha baj van, nem vársz: összeszeded a szomszédokat, és megoldjátok. Hiszel a közösségben, a segítségben és abban, hogy a jó ügyekért érdemes időt áldozni.',
-          sunday: 'Ebéden te vagy, aki bejelenti, hogy jövő szombaton szemétszedés lesz, és már mindenkit beírt.' },
-        
-        { id: 'zold', emoji: '🚲', title: 'A Biciklis Természetbarát', v: { e: 0.4, l: -0.3, n: -0.5, t: -0.5, c: -0.1, g: 0.95, m: -0.5, d: 0, k: 0.3, s: -0.2 },
-          desc: 'A kerékpár nálad nem eszköz, hanem világnézet. Szerinted a bolygó nem a következő kormány ügye, hanem a tiéd, és ezt ki is mondod, lehetőleg a dugóban álló autósoknak, tisztelettel.',
-          sunday: 'Ebéden megkérdezed, honnan származik a hús, és ki szállította. Senki nem tudja, ezért mindenki a krumplit eszi.' },
-        { id: 'orszem', emoji: '🛡️', title: 'Az Éber Őrszem', v: { e: 0.1, l: 0.6, n: 0.6, t: 0.4, c: 0.2, g: 0, m: 0.9, d: 0.2, k: 0.3, s: -0.1 },
-          desc: 'Szerinted a béke nem ajándék, hanem szolgálat. Mindig van valaki, akinek résen kell lennie, és te szívesen vagy az. A zárat kétszer ellenőrzöd, a térképet háromszor.',
-          sunday: 'Ebédnél te állsz a leghátul, látod az ajtót, és tudod, hol van a tartalék sütemény.' },
-        { id: 'kocsma', emoji: '🍺', title: 'A Kocsmaasztali Népbölcs', v: { e: 0.2, l: -0.2, n: 0.4, t: 0.3, c: 0.5, g: -0.1, m: 0.2, d: 0.9, k: 0.3, s: 0.5 },
-          desc: 'Nem járt egyetemre, de az élet iskoláját kitűnőre végezte. Szerinted a szakértők a térképet ismerik, te viszont a terepet. Egy korsó mellett az egész világ megoldható, legalábbis a következő körig.',
-          sunday: 'Ebéden te vagy, aki kijelenti: „Nem kell ahhoz tanulmány, hogy ezt lássa az ember.” Mindenki bólint, mert megkapta a levest.' },
-        { id: 'jos', emoji: '🔮', title: 'A Csillagjós Intuíció-Mester', v: { e: 0, l: -0.4, n: -0.2, t: 0.2, c: -0.2, g: 0.4, m: -0.5, d: 0.2, k: 0.2, s: 0.95 },
-          desc: 'A horoszkópod szerint ma jó napod lesz, és te hiszel is neki. Az érzéseid többet számítanak, mint a táblázatok, a jelek pedig mindenhol ott vannak: a lift szintjében, a buszszámban, a kávé habjában.',
-          sunday: 'Ebéden megkérdezed mindenki csillagjegyét, majd az asztalnál ülők helyét átrendezed a „rezgések” miatt.' },
-        { id: 'remete', emoji: '🏔️', title: 'A Független Remete', v: { e: -0.4, l: -0.6, n: -0.2, t: -0.2, c: 0.3, g: 0.2, m: -0.2, d: -0.1, k: -0.95, s: 0 },
-          desc: 'A legjobb társaság a saját társaságod, a legjobb találkozó pedig az, amelyik elmarad. Szerinted mindenki járja a maga útját, és ha lehet, ne ugyanazon a szűk ösvényen.',
-          sunday: 'Vasárnap „megnézed” az ebédet, vagyis küldesz egy képet a tányérodról, és már indulsz is vissza a csendbe.' }
-    
+        {
+            id: 'vitorlazo', emoji: '⛵', title: 'A Hétvégi Vitorlázó Liberális', v: { e: -0.7, l: -0.6, n: -0.5, t: -0.6, c: 0.1, g: 0, m: -0.3, d: -0.2, k: -0.7, s: -0.4 },
+            desc: 'Szerinted az állam akkor jó, ha nem látszik. A Balatonon a saját vitorlásodat részesíted előnyben, a kormányzást pedig a szezonális szél mintájára képzeled el: ha fúj, jó, ha nem, nem avatkozunk bele.',
+            sunday: 'Vasárnapi ebéden te vagy, aki azt mondja: „De mi lenne, ha kevesebb szabály lenne?”, majd elhal a beszélgetés.'
+        },
+        {
+            id: 'kavehaz', emoji: '☕', title: 'A Kávéházi Világjavító', v: { e: 0.5, l: -0.7, n: -0.6, t: -0.7, c: 0.2, g: 0.5, m: -0.6, d: -0.1, k: -0.1, s: -0.3 },
+            desc: 'Minden problémára van egy kávé, egy tanulmány és egy hosszú Facebook-hozzászólás. A világot jobbá teszed, de előbb még elmondod, hogy az előző kávéház jobb volt.',
+            sunday: 'Ebéden az első húsleves után már a harmadik reformot vázolod egy szalvétán.'
+        },
+        {
+            id: 'nagyapa', emoji: '🌻', title: 'A Kiskerti Nagypapa', v: { e: 0.1, l: 0.6, n: 0.7, t: 0.8, c: 0.3, g: 0.4, m: 0.4, d: 0.5, k: 0.6, s: 0.5 },
+            desc: 'Tudod, hogyan kell paradicsomot nevelni, és azt is, hogy mi romlott el a világban. Szerinted a rend, a hagyomány és a jó hazai szilva a három pillér, a többi csak divat.',
+            sunday: 'Vasárnap te vagy, aki a kertből hoz fel egy szatyor zöldséget, és közben kikér egy véleményt a hírekről.'
+        },
+        {
+            id: 'palinka', emoji: '🍑', title: 'A Szabad Pálinkafőző', v: { e: -0.5, l: -0.8, n: 0.5, t: 0.5, c: 0.4, g: -0.1, m: 0.1, d: 0.6, k: 0.2, s: 0.4 },
+            desc: 'Büszke vagy a magyar hagyományokra, de utálod, ha valaki megmondja, hogyan kell csinálni. A kazán a tiéd, a recept a tiéd, a hatóság pedig maradjon a hivatalban.',
+            sunday: 'Ebéden megkínálsz mindenkit, és közben kifejted az államtalanítás elméletét.'
+        },
+        {
+            id: 'szakszi', emoji: '🛠️', title: 'A Szakszervezeti Veterán', v: { e: 0.8, l: 0.2, n: 0.3, t: 0.4, c: 0.1, g: 0, m: 0.1, d: 0.4, k: 0.7, s: -0.1 },
+            desc: 'Szerinted a munkának tisztelete van, a bérnek minimuma, az ebédszünetnek pedig szent hossza. Minden vitából a kollektív szerződés felé tereled a témát.',
+            sunday: 'Ebédnél felállsz, és megkérdezed, ki fizeti a túlórát. Senki sem válaszol.'
+        },
+        {
+            id: 'hazmester', emoji: '🔑', title: 'A Határozott Házmester', v: { e: 0.1, l: 0.9, n: 0.5, t: 0.6, c: 0.1, g: 0.2, m: 0.5, d: 0.2, k: 0.4, s: -0.2 },
+            desc: 'A lépcsőház tiszta, a kapukód titkos, a szabály az szabály. Szerinted a világ azért bonyolult, mert túl kevés benne a házirend.',
+            sunday: 'Vasárnap te vagy, aki a tányért is rendben visszaviszi, és megjegyzi, ki hagyta nyitva az ajtót.'
+        },
+        {
+            id: 'nomad', emoji: '💻', title: 'A Digitális Nomád Kakaóscsiga-Hiányban', v: { e: -0.6, l: -0.4, n: -0.8, t: -0.8, c: 0.3, g: 0.2, m: -0.6, d: -0.4, k: -0.8, s: -0.2 },
+            desc: 'Ma Lisszabon, holnap valahol laptoppal. A hazádat szereted, csak éppen a wifi jobb máshol. Szerinted a határok rossz ötletek, a távmunka pedig emberi jog.',
+            sunday: 'Ebéden felhívod a családot videón, mert épp nem vagy otthon. Sosem vagy.'
+        },
+        {
+            id: 'cinikus', emoji: '🙄', title: 'Az Örök Cinikus (Mindenki Lop)', v: { e: 0, l: 0, n: 0, t: 0, c: 0.95, g: 0, m: 0, d: 0.5, k: -0.3, s: 0.1 },
+            desc: 'Nem hiszel senkinek, semmiben, de legalább elég szórakoztatóan. Szerinted minden ígéret kampányszöveg, minden kampányszöveg ígéret, és a kettő között nincs különbség.',
+            sunday: 'Ebédnél csak mosolyogsz: „Hát persze. Majd pont ezek.”'
+        },
+        {
+            id: 'bekes', emoji: '🕊️', title: 'A Békés Kompromisszum-Barát', v: { e: 0.1, l: -0.1, n: -0.1, t: -0.1, c: -0.7, g: 0.3, m: -0.8, d: -0.2, k: 0.3, s: 0 },
+            desc: 'Hiszel a párbeszédben, a jó szándékban és abban, hogy a vitából valami jó is kisülhet. Néha túl naiv vagy, de legalább te nem veszel részt a kommentháborúkban.',
+            sunday: 'Ebéden te vagy az, aki közli: „Mindenkinek igaza van egy kicsit”, majd elosztja a sütit.'
+        },
+        {
+            id: 'hazafias', emoji: '🚩', title: 'A Hazafias Újító', v: { e: 0.2, l: 0.0, n: 0.7, t: -0.5, c: -0.2, g: 0.1, m: 0.6, d: 0.3, k: 0.4, s: 0.2 },
+            desc: 'Szereted az országod, és éppen ezért akarod megújítani. Zászló, közösség, de modern: a himnuszra is lehet remix, ha a szívből jön.',
+            sunday: 'Ebéden elmeséled, hogy a falunapot ezúttal digitalizálnátok, és senki sem tudja eldönteni, hogy ez jó ötlet-e.'
+        },
+        {
+            id: 'piacos', emoji: '🥕', title: 'A Falusi Piacos Realista', v: { e: -0.3, l: 0.3, n: 0.6, t: 0.5, c: 0.0, g: 0.3, m: 0.2, d: 0.4, k: 0.4, s: 0.3 },
+            desc: 'Alaposan megnézed az árat, a termelőt és az időjárást. Szerinted a józan ész a legjobb közgazdaságtan, a magyar termék pedig mindig frissebb.',
+            sunday: 'Ebéden megmondod, mennyibe került a krumpli, és hogy a tavalyi ennél olcsóbb volt.'
+        },
+        {
+            id: 'szabadelvu', emoji: '📜', title: 'A Szabadelvű Hagyományőrző', v: { e: -0.7, l: -0.3, n: 0.4, t: 0.6, c: 0.1, g: -0.3, m: 0.3, d: -0.2, k: -0.2, s: 0 },
+            desc: 'Tisztelettel nézed a múltat, de nem szereted, ha az állam bármit előír. Szerinted a hagyomány a család és a közösség dolga, nem a hivataloké.',
+            sunday: 'Ebéden felsorolod a családfát, aztán az adókulcsot, és mindkét téma ugyanúgy végződik: „kevesebb beleszólás”.'
+        },
+        {
+            id: 'merleg', bias: 1.25, emoji: '⚖️', title: 'A Mérsékelt Mérleg', v: { e: 0, l: 0, n: 0, t: 0, c: 0, g: 0, m: 0, d: 0, k: 0, s: 0 },
+            desc: 'Mindenhol középen állsz, mintha a kiegyensúlyozottság hungarikum lenne. Meghallgatsz minden érvet, és valahogy mindegyikben van igazság. Ez néha bölcsesség, néha csak nem vettél részt a vitában.',
+            sunday: 'Ebéden megkérdezed: „Mindkét oldalnak vannak jó pontjai”, mire három ember egyszerre sóhajt.'
+        },
+        {
+            id: 'technokrata', emoji: '📊', title: 'A Táblázatkezelő Technokrata', v: { e: 0.3, l: 0.5, n: -0.3, t: -0.7, c: -0.3, g: 0.2, m: 0.1, d: -0.9, k: -0.1, s: -0.9 },
+            desc: 'Minden problémára van egy Excel-tábla, és minden Excel-tábla megoldás is. Szerinted a politika annyira működik, amennyire mérni lehet, és ahol nem mérhető, ott még dolgozni kell.',
+            sunday: 'Ebédnél diagramon mutatod meg, hogy a rántott hús és a pörkölt valójában ugyanolyan hatékony.'
+        },
+        {
+            id: 'civil', emoji: '🧤', title: 'A Civil Önkéntes', v: { e: 0.7, l: -0.5, n: -0.2, t: -0.5, c: -0.4, g: 0.6, m: -0.4, d: 0.2, k: 0.6, s: -0.1 },
+            desc: 'Ha baj van, nem vársz: összeszeded a szomszédokat, és megoldjátok. Hiszel a közösségben, a segítségben és abban, hogy a jó ügyekért érdemes időt áldozni.',
+            sunday: 'Ebéden te vagy, aki bejelenti, hogy jövő szombaton szemétszedés lesz, és már mindenkit beírt.'
+        },
+
+        {
+            id: 'zold', emoji: '🚲', title: 'A Biciklis Természetbarát', v: { e: 0.4, l: -0.3, n: -0.5, t: -0.5, c: -0.1, g: 0.95, m: -0.5, d: 0, k: 0.3, s: -0.2 },
+            desc: 'A kerékpár nálad nem eszköz, hanem világnézet. Szerinted a bolygó nem a következő kormány ügye, hanem a tiéd, és ezt ki is mondod, lehetőleg a dugóban álló autósoknak, tisztelettel.',
+            sunday: 'Ebéden megkérdezed, honnan származik a hús, és ki szállította. Senki nem tudja, ezért mindenki a krumplit eszi.'
+        },
+        {
+            id: 'orszem', emoji: '🛡️', title: 'Az Éber Őrszem', v: { e: 0.1, l: 0.6, n: 0.6, t: 0.4, c: 0.2, g: 0, m: 0.9, d: 0.2, k: 0.3, s: -0.1 },
+            desc: 'Szerinted a béke nem ajándék, hanem szolgálat. Mindig van valaki, akinek résen kell lennie, és te szívesen vagy az. A zárat kétszer ellenőrzöd, a térképet háromszor.',
+            sunday: 'Ebédnél te állsz a leghátul, látod az ajtót, és tudod, hol van a tartalék sütemény.'
+        },
+        {
+            id: 'kocsma', emoji: '🍺', title: 'A Kocsmaasztali Népbölcs', v: { e: 0.2, l: -0.2, n: 0.4, t: 0.3, c: 0.5, g: -0.1, m: 0.2, d: 0.9, k: 0.3, s: 0.5 },
+            desc: 'Nem járt egyetemre, de az élet iskoláját kitűnőre végezte. Szerinted a szakértők a térképet ismerik, te viszont a terepet. Egy korsó mellett az egész világ megoldható, legalábbis a következő körig.',
+            sunday: 'Ebéden te vagy, aki kijelenti: „Nem kell ahhoz tanulmány, hogy ezt lássa az ember.” Mindenki bólint, mert megkapta a levest.'
+        },
+        {
+            id: 'jos', emoji: '🔮', title: 'A Csillagjós Intuíció-Mester', v: { e: 0, l: -0.4, n: -0.2, t: 0.2, c: -0.2, g: 0.4, m: -0.5, d: 0.2, k: 0.2, s: 0.95 },
+            desc: 'A horoszkópod szerint ma jó napod lesz, és te hiszel is neki. Az érzéseid többet számítanak, mint a táblázatok, a jelek pedig mindenhol ott vannak: a lift szintjében, a buszszámban, a kávé habjában.',
+            sunday: 'Ebéden megkérdezed mindenki csillagjegyét, majd az asztalnál ülők helyét átrendezed a „rezgések” miatt.'
+        },
+        {
+            id: 'remete', emoji: '🏔️', title: 'A Független Remete', v: { e: -0.4, l: -0.6, n: -0.2, t: -0.2, c: 0.3, g: 0.2, m: -0.2, d: -0.1, k: -0.95, s: 0 },
+            desc: 'A legjobb társaság a saját társaságod, a legjobb találkozó pedig az, amelyik elmarad. Szerinted mindenki járja a maga útját, és ha lehet, ne ugyanazon a szűk ösvényen.',
+            sunday: 'Vasárnap „megnézed” az ebédet, vagyis küldesz egy képet a tányérodról, és már indulsz is vissza a csendbe.'
+        }
+
     ];
 
     // "Utált értékek": társadalmi bosszantó dolgok. Párokban kell dönteni, melyik zavar jobban. A pontszám = hányszor választottad.
@@ -199,7 +239,7 @@
         { id: 'szavazat2', text: 'Egy szavazaton úgysem múlik semmi, felesleges elmenni a választásra.', w: { c: 1 }, h: { figyelem: -0.3 } },
         { id: 'palinka2', text: 'A házi párlat készítését szigorúan engedélyhez és ellenőrzéshez kellene kötni.', w: { l: 1 }, h: { anarchia: 0.4 } },
         { id: 'bkk2', text: 'A tömegközlekedés legyen fizetős: aki használja, az fizessen érte.', w: { e: -1 }, h: { potyazo: 0.4 } },
-        { id: 'adoemel', text: 'A nagyvállalatok adóját jelentősen emelni kellene, hogy jusson a közösre.', w: { e: 1 }, h: { tolvaj: 0.3 } },
+        { id: 'adoemel', text: 'A cégek és vállalkozások adóterheit inkább emelni kellene, hogy több pénz jusson közszolgáltatásokra és újraelosztásra.', w: { e: 1 }, h: { tolvaj: 0.3 } },
         { id: 'kemeny', text: 'Aki hibázik, viselje a következményeit: második esély nélkül.', joke: 'A „hiba nélküli ember” még nem született meg.', w: { l: 1 }, h: { tolvaj: 0.4, rongalas: 0.3 } },
         { id: 'szemet', text: 'Aki a közterületen szemetel, azt pénzbírsággal kellene sújtani.', joke: 'A kukától három méterre eldobott csikk is számít.', w: { l: 1 }, h: { kornyezet: 0.8 } },
         { id: 'moderal', text: 'A közösségi oldalakon a károsnak ítélt tartalmat gyorsan le kell venni, még ha néha tévedésből is.', w: { l: 1, c: 0.3 }, h: { tragar: 0.4 } },
@@ -216,13 +256,13 @@
     //   expect 'no':  „soha / mindig” állítás, amit gyakorlatilag senki nem mondhat el magáról igazán: a bólintás gyanús.
     //   expect 'yes': szinte mindenkivel megtörtént, hétköznapi tény: a tagadás gyanús.
     var LIES = [
-        { id: 'l_hazug', text: 'Életemben soha egyetlen hazugságot sem mondtam.', joke: 'Ez a mondat maga is próbálkozás.' },
-        { id: 'l_eperc', text: 'Soha nem mondtam, hogy „öt perc, és ott vagyok”, miközben még el sem indultam.', joke: 'A cipő nem számít, az még a lépcsőházban van.' },
-        { id: 'l_feltetel', text: 'Mindig elolvasom a felhasználási feltételeket, mielőtt az „Elfogadom” gombra kattintok.', joke: 'Mind a 94 oldalt.' },
-        { id: 'l_telefon', text: 'Sosem fordult elő velem, hogy „csak egy percre” megnéztem a telefonom, és eltelt egy óra.', joke: 'Ezt éppen a telefonodon olvasod.' },
-        { id: 'l_kulcs', expect: 'yes', text: 'Életemben legalább egyszer elfelejtettem, hová tettem a kulcsomat, a telefonomat vagy a szemüvegemet.', joke: 'Gyanús, hogy most is a kezedben van.' },
-        { id: 'l_bolint', expect: 'yes', text: 'Előfordult már, hogy bólogattam valamire, pedig nem értettem teljesen.', joke: 'A bólogatás a legrégebbi beleegyezés-szimulátor.' },
-        { id: 'l_nev', expect: 'yes', text: 'Legalább egyszer megfeledkeztem valaki nevéről, miközben beszélgettem vele.', joke: 'A „na, te” teljesen jogos megszólítás.' }
+        { id: 'l_hazug', text: 'Életemben még egyetlen apró kegyes hazugságot sem mondtam, még egy rosszul sikerült ajándékra sem.', joke: 'A zokni a fa alatt tényleg mindig „pont erre vágytam” volt, ugye?' },
+        { id: 'l_eperc', text: 'Soha nem írtam még azt, hogy „mindjárt ott vagyok”, miközben még csak a zoknimat kerestem otthon.', joke: 'A magyar „öt perc” relativisztikus időegység.' },
+        { id: 'l_feltetel', text: 'Minden appnál és weboldalnál elejétől a végéig elolvasom az ÁSZF-et, mielőtt az Elfogadomra kattintok.', joke: 'A 47. oldalon egyébként eladtad a lelked és két hétvégi sütést.' },
+        { id: 'l_telefon', text: 'Sosem fordult elő velem, hogy este „csak két percre” feloldottam a telefonom, és hirtelen hajnali kettő lett.', joke: 'A görgetés az egyetlen működő időgép.' },
+        { id: 'l_kulcs', expect: 'yes', text: 'Legalább egyszer már kerestem pánikolva a kulcsomat, a telefonomat vagy a szemüvegemet, ami végül nevetséges helyen volt.', joke: 'Külön bónuszpont, ha épp a saját kezedben szorongattad.' },
+        { id: 'l_bolint', expect: 'yes', text: 'Előfordult már, hogy udvariasan bólogattam és nevettem egy mondatra, pedig egy szót sem értettem belőle.', joke: 'A harmadik „tessék?” után már csak a mosoly és a jóisten segít.' },
+        { id: 'l_nev', expect: 'yes', text: 'Volt már olyan, hogy valaki bemutatkozott, és három másodperccel később fogalmam sem volt a nevéről.', joke: 'Innentől az univerzális magyar megszólítás: „szia, figyelj csak!”.' }
     ];
 
     // =========================================================
@@ -232,14 +272,22 @@
     // Az 50 a semleges; a magasabb érték nagyobb fenntartást jelent. Szórakoztató teszt, nem pszichológiai mérés.
     // =========================================================
     var TOPICS = [
-        { id: 'nem', name: 'Nemek', icon: '👫', up: 'Nőkkel szembeni fenntartás', dn: 'Férfiakkal szembeni fenntartás',
-          minSide: 'A nők lenézése', majSide: 'A férfiak lenézése' },
-        { id: 'kulf', name: 'Külföldiek és hazafiak', icon: '🌍', up: 'Külföldiekkel szembeni fenntartás', dn: 'Hazafiakkal szembeni fenntartás',
-          minSide: 'A bevándorlók lenézése', majSide: 'A hazájukat szeretők lenézése' },
-        { id: 'lgbt', name: 'Szerelem és család', icon: '🏳️‍🌈', up: 'LMBTQ+ emberekkel szembeni fenntartás', dn: 'Hagyományos családmodellt védőkkel szembeni fenntartás',
-          minSide: 'A meleg és transz emberek lenézése', majSide: 'A hagyományos család védőinek lenézése' },
-        { id: 'vall', name: 'Hit és hitetlenség', icon: '🕯️', up: 'Más hitűekkel szembeni fenntartás', dn: 'Vallásosokkal szembeni fenntartás',
-          minSide: 'A kisebbségi vallások híveinek lenézése', majSide: 'A vallásosak lenézése' }
+        {
+            id: 'nem', name: 'Nemek', icon: '👫', up: 'Nőkkel szembeni fenntartás', dn: 'Férfiakkal szembeni fenntartás',
+            minSide: 'A nők lenézése', majSide: 'A férfiak lenézése'
+        },
+        {
+            id: 'kulf', name: 'Külföldiek és hazafiak', icon: '🌍', up: 'Külföldiekkel szembeni fenntartás', dn: 'Hazafiakkal szembeni fenntartás',
+            minSide: 'A bevándorlók lenézése', majSide: 'A hazájukat szeretők lenézése'
+        },
+        {
+            id: 'lgbt', name: 'Szerelem és család', icon: '🏳️‍🌈', up: 'LMBTQ+ emberekkel szembeni fenntartás', dn: 'Hagyományos családmodellt védőkkel szembeni fenntartás',
+            minSide: 'A meleg és transz emberek lenézése', majSide: 'A hagyományos család védőinek lenézése'
+        },
+        {
+            id: 'vall', name: 'Hit és hitetlenség', icon: '🕯️', up: 'Más hitűekkel szembeni fenntartás', dn: 'Vallásosokkal szembeni fenntartás',
+            minSide: 'A kisebbségi vallások híveinek lenézése', majSide: 'A vallásosak lenézése'
+        }
     ];
     var PREJ = [];
     TOPICS.forEach(function (t) {
@@ -275,7 +323,7 @@
         euro: 'A forint lecserélése euróra: igen vagy nem. Nincs időpont, csak a szándék.',
         hazassag: 'Jogi egyenlőség: ugyanaz a házasság azonos nemű és különnemű pároknak.',
         szavazat: 'Szerinted számít-e egyetlen szavazat, és érdemes-e emiatt elmenni.',
-        tanar: 'Ha egyetlen dologra jutna pénz, ez legyen az első, és minden más várhat.',
+        tanar: 'Valódi árat kérdezünk: hajlandó lennél-e többet adózni az állami közszolgáltatások magasabb béreiért.',
         nyelv: 'Védjük-e a magyar nyelvet az idegen szavaktól, vagy hagyjuk, hogy természetesen változzon.',
         smink: 'Egyéni szabadság kérdése: nem azt kérdezzük, mit gondolsz, hanem hogy szabad-e.',
         haver: 'Szerinted a fontos döntések valójában nem hivatalos úton, ismeretségek útján születnek-e.',
@@ -283,13 +331,13 @@
         tuntetes: 'A gyülekezési jog akkor is erős-e, ha ezzel másokat zavarunk.',
         eu: 'Mekkora szerepet szánsz Magyarországnak az EU-ban: aktív tag vagy távolságtartó.',
         vallas: 'Nem a hitről kérdezünk, hanem arról, van-e hasznos szerepe a közösségekben.',
-        hivatal: 'Személyes tapasztalatod: gyors, érthető és barátságos-e ma az ügyintézés. (Ez egy szándékosan csúsztatott kérdés.)',
+        hivatal: 'Intézményi bizalom: alapvetően szabályszerűnek és korrektnek tartod-e a hivatalok és bíróságok működését.',
         halal: 'A legsúlyosabb bűncselekményekre gondolunk, igen vagy nem.',
         ai: 'Ismétlődő, unalmas munkák: bízhatók-e gépre.',
-        vallalkozo: 'Azt kérdezzük, jobb-e a vállalkozóknak kevesebb szabály és adó.',
+        vallalkozo: 'Általános adócsökkentés a vállalkozásoknak. (Ennek a pontos ellentéte a vállalkozások adójának emeléséről szóló iker-kérdés.)',
         allam: 'Személyes szabadság: az állam ne avatkozzon bele a magánéletbe és az étkezésbe.',
         unnep: 'A nemzeti ünnep hangulata: számít-e a szertartás, vagy elég a szabadnap.',
-        kakaos: 'Nosztalgia-kérdés. A válasz azt mutatja, mennyire hiszel a „régen jobb volt” érzésben.',
+        kakaos: 'Nem a péksütemény méretéről szól, hanem arról: összességében élhetőbbnek tartod-e a régi rendet a mai világnál.',
         albi: 'Szabályozzon-e az állam albérlet-árakat, vagy hagyjuk a piacra.',
         fegyelem: 'Iskolai rend: egyenruha, szigorú szabályok kontra szabadabb légkör.',
         bevandor: 'Szigorú feltételekhez kötött letelepedés: egyetértesz-e a szigorú irányvonallal.',
@@ -311,7 +359,7 @@
         szavazat2: 'Az előző szavazásos kérdés ellentéte: úgysem számít, ezért nem kell elmenni.',
         palinka2: 'A pálinkás kérdés ellentéte: engedélyhez és ellenőrzéshez kötött házi főzés.',
         bkk2: 'A bérletes kérdés ellentéte: ne az adófizetők állják a közlekedést, hanem az utas.',
-        adoemel: 'A vállalkozói kérdés ellentéte: a nagy cégeket terhelje több adó.',
+        adoemel: 'A vállalkozói adócsökkentés tükörképe: a cégek adóinak emelése a közös kassza javára.',
         kemeny: 'A második esélyes kérdés ellentéte: következmények, kíméletlenül.',
         szemet: 'Közterületi szemetelés: mennyire tartod szükségesnek a pénzbírságot.',
         moderal: 'Közösségi oldalakon a gyors tartalomszűrés: elfogadod-e, hogy néha tévedésből is töröl.',

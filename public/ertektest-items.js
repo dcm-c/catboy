@@ -17,8 +17,8 @@
         { id: 'g_fogyaszt', tier: 1, text: 'Kevesebbet kellene vásárolnunk: kevesebb ruhát, kevesebb műszaki cikket, kevesebb csomagolást.', w: { g: 1 }, help: 'A mértékletes fogyasztás szükségességéről kérdezünk, nem egy konkrét termékről.', joke: 'A szekrény alján úgyis ott lapul az az egy kabát.' },
         { id: 'g_tech', tier: 1, text: 'A technológia majd megoldja a klímaproblémát, nem kell hozzá lemondanunk semmiről.', w: { g: -1 }, help: 'Hiszel-e abban, hogy az újítások életmódváltás nélkül is elegendők.', joke: 'A jövő autója úgyis repül. Vagy legalább elektromos.' },
         { id: 'g_szelektiv', tier: 1, text: 'A szelektív hulladékgyűjtés legyen mindenkinek kötelező, mulasztás esetén bírsággal.', w: { g: 1 }, h: { kornyezet: 0.4 }, help: 'Kötelező szétválogatás: ráhagyás helyett szabály és bírság.', joke: 'A sárga kuka nem dekoráció.' },
-        { id: 'g_hus', tier: 2, text: 'A húsfogyasztást csökkenteni kellene a környezet érdekében.', w: { g: 1 }, help: 'Étkezési szokások és klíma: helyes-e, ha mérsékeljük a húst.', joke: 'A vasárnapi rántott hús persze hungarikum, azt senki sem bántja.' },
-        { id: 'g_klima', tier: 2, text: 'A klímaváltozás miatti aggodalom jórészt eltúlzott.', w: { g: -1 }, help: 'A klímaaggodalom mértékéről kérdezünk: reális-e, vagy felfújt.' },
+        { id: 'g_hus', tier: 2, text: 'A klímavédelem érdekében akkor is korlátoznám vagy különadóztatnám a nagyipari hústermelést, ha ettől drágább lenne a vasárnapi rántott hús.', w: { g: 1 }, help: 'Hajlandó vagy-e az étkezési árak emelkedését is vállalni a környezeti terhelés csökkentéséért.', joke: 'A vasárnapi rántott hús szent, de a bolygónak nincs másik serpenyője.' },
+        { id: 'g_klima', tier: 2, text: 'A klímaváltozás körüli pánikkeltés és túlszabályozás ma már nagyobb gazdasági kárt okoz, mint maga a felmelegedés.', w: { g: -1 }, help: 'Szerinted a klímapolitika túllőtt-e a célon a gazdasági károkhoz képest.' },
         { id: 'g_erdo', tier: 2, text: 'Az erdőt és a patakpartot akkor is meg kell védeni, ha ott lehetne építeni.', w: { g: 1 }, h: { kornyezet: 0.3 }, help: 'Építési érdek kontra természeti terület: kinek van elsőbbsége.' },
         { id: 'g_muanyag', tier: 2, text: 'Az eldobható műanyag poharakat és zacskókat be kellene tiltani.', w: { g: 1 }, h: { kornyezet: 0.3 }, help: 'Tiltás igen vagy nem. (A következő iker-kérdés az ellenkezőjét kérdezi.)' },
         { id: 'g_muanyag2', tier: 2, text: 'Az eldobható műanyag tilalma felesleges: a vásárló döntse el, mit használ.', w: { g: -1 }, help: 'Az előző kérdés ellentéte: a tilalom helyett az egyéni döntés.' },
@@ -26,11 +26,11 @@
         { id: 'g_arkep', tier: 3, text: 'A zöld termék csak akkor jó, ha nem kerül többe, mint a hagyományos.', w: { g: -1 }, help: 'Ár és fenntarthatóság: mennyit ér a „zöld” jelző a pénztárnál.' },
         { id: 'g_fizet', tier: 3, text: 'Szívesen fizetek többet a fenntarthatóbb, helyi termékért.', w: { g: 1 }, help: 'Hajlandóság arra, hogy a környezetbarát változat többe kerüljön.' },
         { id: 'g_foldek', tier: 3, text: 'A termőföldet szabadon át lehetne minősíteni építési telekké, ha van rá igény.', w: { g: -1, e: -0.3 }, h: { kornyezet: -0.3 }, help: 'Földhasználat: a mezőgazdasági terület védelme vagy az építési igény.' },
-        { id: 'g_lombfuvo', tier: 3, text: 'A zajos és szennyező kerti gépeket (lombfúvó, benzines fűnyíró) korlátozni kellene.', w: { g: 1 }, h: { zaj: 0.4 }, help: 'Kerti gépek szabályozása: zaj és kipufogó kontra kényelem.', joke: 'A szombat délelőtti csend a legritkább magyar hungarikum.' },
+        { id: 'g_lombfuvo', tier: 3, text: 'A benzines kerti gépeket és a régi dízeleket szigorúan ki kellene szorítani a lakóövezetekből, még ha ez sokaknak drága csere is.', w: { g: 1 }, h: { zaj: 0.4 }, help: 'Környezeti és egészségügyi szigorítás kontra az átállás anyagi terhe.', joke: 'A szombat reggel hétkor indított lombfúvó külön genfi egyezményt érdemelne.' },
 
         // ---- Biztonság (m): − békepárti ... + erőpárti ----
         { id: 'm_hadsereg', tier: 1, text: 'Az országnak erős hadseregre van szüksége, még ha ez sokba kerül is.', w: { m: 1 }, help: 'Védelmi kiadások kontra más kiadások: mennyire tartod fontosnak az erőt.', joke: 'A hadsereg is csak annyira erős, amennyire a szakaszvezető jókedvű.' },
-        { id: 'm_diplomacia', tier: 1, text: 'A konfliktusokat mindig tárgyalással kell rendezni, nem fenyegetéssel.', w: { m: -1 }, help: 'Diplomácia kontra nyomásgyakorlás.' },
+        { id: 'm_diplomacia', tier: 1, text: 'Még egy agresszív konfliktusban is a tárgyalásos kompromisszum a jobb út, akkor is, ha fájó engedményekkel jár.', w: { m: -1 }, help: 'A békés rendezést választod-e akkor is, ha komoly árat kell fizetni érte.' },
         { id: 'm_vedelem', tier: 1, text: 'Aki megtámad egy országot, azzal szemben a világnak erővel is fel kell lépnie.', w: { m: 1 }, help: 'Háborús helyzet: az erőteljes válaszról kérdezünk, nem egy konkrét országról.' },
         { id: 'm_fegyver', tier: 1, text: 'Háborús területre fegyvert szállítani inkább olaj a tűzre, mint segítség.', w: { m: -1 }, help: 'Fegyverszállítás konfliktusban: segítség vagy a konfliktus fokozása.' },
         { id: 'm_bekeero', tier: 1, text: 'A békét az tartja fenn, aki kész megvédeni magát.', w: { m: 1 }, help: 'Az elrettentés elve: a béke az erőn is múlik-e.', joke: 'A házőrző kutya is azért van, hogy ne kelljen harapnia.' },
@@ -43,7 +43,7 @@
         { id: 'm_haboru2', tier: 3, text: 'Vannak helyzetek, amikor a háború az egyetlen igazságos válasz.', w: { m: 1 }, help: 'Az előző kérdés ellentéte: van-e igazságos háború.' },
         { id: 'm_diszszemle', tier: 3, text: 'A katonai díszszemle és a haditechnikai bemutató jó ünnepi program.', w: { m: 1, t: 0.3 }, help: 'A katonai hagyományok és ünnepségek megítélése.', joke: 'A gyerekek legalább a tankokat szeretik.' },
         { id: 'm_polgari', tier: 3, text: 'A katonai szolgálat helyett inkább polgári szolgálatot (mentő, tűzoltó, szociális munka) kellene választhatóvá tenni.', w: { m: -1, l: -0.3 }, help: 'Katonai vagy polgári szolgálat: melyiknek van nagyobb értéke.' },
-        { id: 'm_nato', tier: 3, text: 'A katonai szövetségben (például a NATO-ban) való tagság elengedhetetlen az ország biztonságához.', w: { m: 1 }, help: 'Szövetségi tagság: nélkülözhetetlen-e a biztonsághoz.' },
+        { id: 'm_nato', tier: 3, text: 'Egy kis ország biztonságát nem a diplomáciai mosolyok, hanem a szövetséges katonai erő és az elrettentés garantálja.', w: { m: 1 }, help: 'A katonai elrettentés és erő szerepe a biztonságban a puszta diplomáciával szemben.' },
 
         // ---- Hatalom (d): − szakértői ... + népi ----
         { id: 'd_nepszavazas', tier: 1, text: 'A nagy országos kérdésekben mindig népszavazást kellene tartani.', w: { d: 1 }, help: 'Közvetlen demokrácia: a nagy kérdéseket a választók döntsék el.', joke: 'A „kérem, szavazzon” üzenet ritkán érkezik meg időben.' },
@@ -72,10 +72,10 @@
         { id: 'k_unnep', tier: 2, text: 'Az ünnepeket (karácsony, húsvét) a nagycsaláddal együtt kell tölteni.', w: { k: 1, t: 0.3 }, help: 'Családi ünnepek: kötelező közös program vagy szabad döntés.' },
         { id: 'k_gyerek', tier: 2, text: 'Szabad dönteni arról, hogy valaki nem szeretne családot vagy gyereket.', w: { k: -1, t: -0.3 }, help: 'Egyéni életút: a családalapítás szabad választás.' },
         { id: 'k_szulofalu', tier: 2, text: 'Hűnek kell maradni a szülőfaluhoz, a szülővároshoz.', w: { k: 1, n: 0.3 }, help: 'A szülőföldhöz való kötődés: erkölcsi kötelesség-e.' },
-        { id: 'k_boldog', tier: 2, text: 'A saját boldogságom fontosabb mások elvárásainál.', w: { k: -1 }, help: 'Az egyéni boldogság és a közösségi elvárások viszonya.' },
+        { id: 'k_boldog', tier: 2, text: 'Ha a saját önmegvalósításom és a családi elvárások ütköznek, lelkiismeret-furdalás nélkül a saját utamat választom.', w: { k: -1 }, help: 'Egyéni szabadság kontra családi kötelességtudat éles helyzetben.' },
         { id: 'k_aldozat', tier: 3, text: 'A közösségért hozott áldozat többet ér az egyéni sikernél.', w: { k: 1 }, help: 'Áldozat és siker: melyik az értékesebb. (A következő iker-kérdés az ellenkezőjét kérdezi.)' },
         { id: 'k_siker', tier: 3, text: 'Az egyéni siker többet ér annál, amit a közösségért feladhatnék.', w: { k: -1 }, help: 'Az előző kérdés ellentéte: az egyéni siker fontosabb-e az áldozatnál.' },
-        { id: 'k_segit', tier: 3, text: 'Aki tehet, annak segítenie kell a környezetében élőket.', w: { k: 1, e: 0.2 }, help: 'Kötelesség-e segíteni a környezetünkben élőknek.' },
+        { id: 'k_segit', tier: 3, text: 'A családom vagy a helyi közösségem érdekében akkor is félretenném a saját terveimet, ha ez nekem komoly lemondással jár.', w: { k: 1, e: 0.2 }, help: 'Mennyire helyezed a közösségi kötelességet a saját kényelmed és céljaid elé.' },
         { id: 'k_vasarnap', tier: 3, text: 'A vasárnapi ebéd a család kötelező közös programja.', w: { k: 1, t: 0.4 }, help: 'A közös családi étkezés hagyománya: kötelező vagy választható.', joke: 'A rántott hús nem hiányozhat, és a hozzászólás sem.' },
         { id: 'k_csapat', tier: 3, text: 'A munkahelyi csapatépítő inkább kötelező szenvedés, mint közösségi élmény.', w: { k: -1 }, help: 'Kötelező közös programok: élmény vagy teher.', joke: 'A közös kötéllabirintus mindig a legfurcsább főnököt hozza ki az emberből.' },
 
@@ -83,17 +83,17 @@
         { id: 's_bizonyitek', tier: 1, text: 'Csak azt hiszem el, amit tudományos bizonyíték támaszt alá.', w: { s: -1 }, help: 'A hit és a bizonyíték viszonya: mennyire fogadsz el valamit bizonyíték nélkül.' },
         { id: 's_megerzes', tier: 1, text: 'A megérzéseimre többször hallgatok, mint a statisztikákra.', w: { s: 1 }, help: 'Megérzés kontra adat a mindennapi döntésekben.' },
         { id: 's_horoszkop', tier: 1, text: 'A horoszkóp szórakoztató, de nincs benne semmi igazság.', w: { s: -1 }, help: 'A horoszkóp megítélése: tréfa vagy valódi útmutatás.', joke: 'A Rák szerint ma jó napom lesz. Egyelőre egyik napom sem volt rák.' },
-        { id: 's_nagyi', tier: 1, text: 'A nagyi házi praktikái (méz, hagymás tea, meleg borogatás) sokszor beválnak.', w: { s: 1, t: 0.3 }, help: 'A hagyományos házi praktikákba vetett hit.', joke: 'A „fújjuk el, hogy ne fájjon” ma is a legjobb fájdalomcsillapító.' },
+        { id: 's_nagyi', tier: 1, text: 'A népi csodaszerekben, gyógyító kristályokban vagy kézrátételben sokszor több erő van, mint amit a modern orvostudomány elismer.', w: { s: 1, t: 0.3 }, help: 'Mennyire hiszel a tudományosan nem igazolt, hagyományos vagy spirituális gyógymódokban.', joke: 'A merkúr retrográdja közben az ametiszt legalább jól mutat a polcon.' },
         { id: 's_adat', tier: 1, text: 'Egy vitát az dönt el, akinek jobb adatai vannak.', w: { s: -1 }, help: 'Vitában mi dönt: adat vagy meggyőződés.' },
         { id: 's_jel', tier: 2, text: 'Van olyan, amit nem lehet megmagyarázni, és nem is kell.', w: { s: 1 }, help: 'Az észszerűen megmagyarázhatatlan dolgokhoz való viszony.' },
         { id: 's_babona', tier: 2, text: 'A babonáknak nincs valós alapja: a péntek 13. is csak egy nap.', w: { s: -1 }, help: 'Babonák megítélése: hiszel-e bennük.' },
         { id: 's_szerencse', tier: 2, text: 'A szerencsehozó tárgyaknak (patkó, lóhere, szerencsepénz) tényleg van hatásuk.', w: { s: 1 }, help: 'Szerencsehozó tárgyakba vetett hit.' },
         { id: 's_konszenzus', tier: 2, text: 'A tudományos konszenzus meggyőzőbb, mint a saját tapasztalatom.', w: { s: -1 }, help: 'Ha a tudomány és a saját tapasztalat ütközik, melyiket hiszed.' },
-        { id: 's_elso', tier: 2, text: 'Az első benyomás általában pontos.', w: { s: 1 }, help: 'Az első benyomásba és a megérzésbe vetett bizalom.' },
+        { id: 's_elso', tier: 2, text: 'Emberekről és helyzetekről az első zsigeri megérzésem általában pontosabb, mint a hideg adatok vagy a háttérelemzés.', w: { s: 1 }, help: 'Mennyire bízol az ösztönös megérzésben az elemzéssel szemben.' },
         { id: 's_dont_esz', tier: 3, text: 'Fontos döntéseket mindig az észérvek, nem az érzéseim alapján hozok.', w: { s: -1 }, help: 'Döntéshozatal: ész vagy érzés. (A következő iker-kérdés az ellenkezőjét kérdezi.)' },
         { id: 's_dont_erzes', tier: 3, text: 'A legfontosabb döntéseket végül mindig a megérzésem dönti el.', w: { s: 1 }, help: 'Az előző kérdés ellentéte: a megérzés a végső döntőbíró.' },
         { id: 's_sors', tier: 3, text: 'A sors vagy valamilyen „jel” szerepet játszik az életemben.', w: { s: 1 }, help: 'Sors, jelek és véletlenek: a hit mértéke.' },
-        { id: 's_term', tier: 3, text: 'Az iskolában több természettudományi órát kellene tartani.', w: { s: -1, t: -0.3 }, help: 'Oktatás: a természettudományok súlya.' },
+        { id: 's_term', tier: 3, text: 'Az iskolában a hagyomány- és hitalapú magyarázatok helyett sokkal nagyobb hangsúlyt kellene adni a kritikai, természettudományos gondolkodásnak.', w: { s: -1, t: -0.3 }, help: 'Az oktatás súlypontja: bizonyítékalapú gondolkodás kontra hagyományos világnézet.' },
         { id: 's_nephagyo', tier: 3, text: 'A néphagyományok (népmesék, szokások, népi mondák) megőrzése fontosabb, mint hogy igaz-e bennük bármi.', w: { s: 1, t: 0.4 }, help: 'Hagyomány kontra igazságtartalom.' },
 
         // ---- Új tételek a régi tengelyekhez ----
@@ -117,14 +117,14 @@
         { id: 't_uj', tier: 2, text: 'A 21. században a régi szabályok sokszor akadályt jelentenek, nem értéket.', w: { t: -1 }, help: 'A régi szabályok és szokások megítélése a mai világban.' },
         { id: 't_neptanc', tier: 3, text: 'Az iskolákban kötelező lenne a néptánc és a hagyományőrzés.', w: { t: 1, n: 0.3 }, help: 'Hagyományőrzés az oktatásban.' },
         { id: 't_tisztelet', tier: 3, text: 'A fiataloknak jobban kellene tisztelniük az idősebbeket.', w: { t: 1 }, help: 'Tisztelet és generációk: elvárható-e az idősek előtti tisztelet.' },
-        { id: 't_kiserlet', tier: 3, text: 'Szabad kísérletezni új családformákkal és életstílusokkal.', w: { t: -1 }, help: 'Új életformák elfogadása.' },
+        { id: 't_kiserlet', tier: 3, text: 'Teljesen rendben van, ha valaki felnőttként szakít a klasszikus élettervvel (házasság, saját ház, két gyerek), és szokatlan életformát választ.', w: { t: -1 }, help: 'Új, nem hagyományos életutak és családformák elfogadása.' },
         { id: 't_divat', tier: 3, text: 'A ruházat, a frizura és az életmód mindenkinek magánügye, akármilyen szokatlan.', w: { t: -1, l: -0.3 }, help: 'Egyéni stílus és a társadalmi elvárások viszonya.' },
         { id: 't_kozerkolcs', tier: 3, text: 'A közerkölcs védelme a társadalom feladata is, nem csak a magánügyé.', w: { t: 1, l: 0.3 }, help: 'Erkölcs és közösség: a társadalom szerepe.' },
         // Bizalom (c)
         { id: 'c_ceg', tier: 2, text: 'A nagy cégek és a nagy pártok a háttérben végül úgyis összejátszanak.', w: { c: 1 }, help: 'Bizalom a hatalmi szereplők közti verseny valódiságában.' },
         { id: 'c_ig', tier: 3, text: 'Aki sokat ígér, az keveset tart be.', w: { c: 1 }, help: 'Ígéretek és teljesítés: a szavak hitele.', joke: 'A kampányplakáton minden mosolyogva ígér.' },
         { id: 'c_titok', tier: 3, text: 'A fontos ügyekről a nyilvánosság ritkán tud meg valódi tényeket.', w: { c: 1 }, help: 'Átláthatóság: mennyit tudhat meg a közönség.' },
-        { id: 'c_jo', tier: 3, text: 'Az emberek többsége alapvetően jó szándékú.', w: { c: -1 }, help: 'Általános bizalom az emberekben.' },
+        { id: 'c_jo', tier: 3, text: 'Egy vadidegennel szemben alapból megelőlegezem a bizalmat, egészen addig, amíg az ellenkezőjét nem bizonyítja.', w: { c: -1 }, help: 'Alapvető bizalom kontra óvatos gyanakvás ismeretlen emberekkel szemben.' },
         { id: 'c_penztarca', tier: 3, text: 'Ha elhagyom a pénztárcámat, nagy eséllyel visszakapom.', w: { c: -1 }, help: 'Mennyire bízol idegenek tisztességében.', joke: 'A benne lévő bonuszkártyákat úgyis csak én becsülöm.' },
         { id: 'c_segit', tier: 3, text: 'Ha bajba kerülnék az utcán, valaki biztosan segítene.', w: { c: -1 }, help: 'Bizalom a segítőkészségben.' }
     ];
@@ -133,43 +133,43 @@
     // Az X tételek az utált értékek körében haladnak (a HATED_PAIRS sorrendjében): az első érték +0,5-öt, a második −0,5-öt kap.
     var HATED_B = [
         // Rongálás
-        { id: 'z_ron1', role: 'D', tier: 1, text: 'Idegesít, ha valaki összefirkálja vagy megrongálja a közös dolgokat: a padot, a buszmegállót, a lépcsőházat.', h: { rongalas: 1 }, joke: 'A filctoll nem művészeti eszköz, ha nem a sajátodon használod.' },
+        { id: 'z_ron1', role: 'D', tier: 1, text: 'Felmegy bennem a pumpa, amikor összefirkált buszmegállót, letört padot vagy szétvert közteret látok.', h: { rongalas: 1 }, joke: 'A fekete alkoholos filc nem street art, hanem vandalizmus kezdőszett.' },
         { id: 'z_ron_r', role: 'R', tier: 1, text: 'A falfirka sokszor inkább színt visz a városba, mint kárt okoz.', h: { rongalas: -1 }, joke: 'Néha a szürke fal is hálás a figyelemért.' },
         { id: 'z_ron_s', role: 'S', tier: 2, text: 'A rongálás akkor is zavar, ha az elkövető dühös vagy fiatal: a kárt ettől még másnak kell kifizetnie.', h: { rongalas: 1 } },
         // Környezetszennyezés
-        { id: 'z_kor1', role: 'D', tier: 1, text: 'Idegesít, ha valaki az erdőben, a parkban vagy az út mentén hagyja a szemetét.', h: { kornyezet: 1 }, joke: 'A csokipapír nem lebomló, csak „kicsit” lebomló.' },
+        { id: 'z_kor1', role: 'D', tier: 1, text: 'Képtelen vagyok elnézni, ha valaki az erdőben, a parkban vagy az autó ablakából szórja el a szemetét.', h: { kornyezet: 1 }, joke: 'Az erdei csokipapír nem komposztálódik el attól, hogy senki nem látta.' },
         { id: 'z_kor_r', role: 'R', tier: 1, text: 'Egy elhajított csikk vagy papír nem akkora tragédia, nem érdemes belőle ügyet csinálni.', h: { kornyezet: -1 }, joke: 'A szemétgyűjtő kutya úgyis megoldja.' },
         { id: 'z_kor_s', role: 'S', tier: 2, text: 'A szemetelés akkor is zavar, ha a kuka tele van: a bokor ettől még nem hulladékgyűjtő.', h: { kornyezet: 1 } },
         // Figyelmetlenség
-        { id: 'z_fig1', role: 'D', tier: 1, text: 'Idegesít, ha beszélgetés közben a másik a telefonját nézi.', h: { figyelem: 1 }, joke: 'A „folytasd, hallgatlak” mondat a legnagyobb hazugság, ha közben görgetnek.' },
+        { id: 'z_fig1', role: 'D', tier: 1, text: 'Mérhetetlenül zavar, ha komolyan beszélek valakihez, ő meg közben fél szemmel a telefonját görgeti.', h: { figyelem: 1 }, joke: 'A „persze, hallgatlak, mondjad” közben küldött három emoji már árulás.' },
         { id: 'z_fig_r', role: 'R', tier: 1, text: 'Nem zavar, ha a társaságban mindenki a telefonját nyomkodja: ez már a mai világ.', h: { figyelem: -1 }, joke: 'A legjobb beszélgetések gyakran a Wi-Fi-jelszó körül indulnak.' },
         { id: 'z_fig_s', role: 'S', tier: 2, text: 'Akkor is zavar a telefonozás, ha valaki „csak egy percre” néz rá, miközben fontosat mondok neki.', h: { figyelem: 1 } },
         // Trágárság
-        { id: 'z_tra2', role: 'D', tier: 1, text: 'Zavar, ha a vita érvek helyett sértésekbe és csúnya szavakba megy át.', h: { tragar: 1 }, joke: 'Aki először káromkodik, az már vesztett. Vagy legalább kifogyott az érvekből.' },
+        { id: 'z_tra2', role: 'D', tier: 1, text: 'Kellemetlenül érzem magam, ha egy beszélgetés vagy vita érvek helyett trágárkodásba és mocskolódásba fordul.', h: { tragar: 1 }, joke: 'Ha minden második szó kötőszóként káromkodás, a mondanivaló már régen kiszállt.' },
         { id: 'z_tra_r', role: 'R', tier: 1, text: 'A jó káromkodás néha őszintébb és kifejezőbb, mint a kimért udvariasság.', h: { tragar: -1 }, joke: 'Egy jól időzített káromkodás a szókincs rendkívüli esete.' },
         { id: 'z_tra_s', role: 'S', tier: 2, text: 'A trágárság akkor is zavar, ha „csak vicc”, és mindenki más nevet rajta.', h: { tragar: 1 } },
         // Szexizmus
-        { id: 'z_szx1', role: 'D', tier: 1, text: 'Idegesít, ha valakit a neme miatt néznek le vagy kezelnek másképp.', h: { szexizmus: 1 }, joke: 'A „ez férfi dolog” mondat általában ott hangzik el, ahol a mosogatás kezdődik.' },
+        { id: 'z_szx1', role: 'D', tier: 1, text: 'Kiakaszt, amikor valakit pusztán a neme miatt néznek le, skatulyáznak be vagy vesznek kevésbé komolyan.', h: { szexizmus: 1 }, joke: 'A „hagyjad, ez férfi/női dolog” mondat többnyire ott hangzik el, ahol lustaság van.' },
         { id: 'z_szx_r', role: 'R', tier: 1, text: 'Egy kis nemi alapú tréfa ártalmatlan, nem kell belőle ügyet csinálni.', h: { szexizmus: -1 } },
         { id: 'z_szx_s', role: 'S', tier: 2, text: 'Az is zavar, ha a vitát azzal zárják le, hogy „a férfiak (vagy a nők) úgyis ilyenek”, mintha mindenki egyformán gondolkodna.', h: { szexizmus: 1 } },
         // Szabálytalan zűrzavar
-        { id: 'z_ana1', role: 'D', tier: 1, text: 'Idegesít, ha valaki a szabályokat (piros lámpa, házirend) csak ajánlásnak tekinti.', h: { anarchia: 1 }, joke: 'A zebrán a gyalogos mindig „csak most” siet.' },
+        { id: 'z_ana1', role: 'D', tier: 1, text: 'Kifejezetten felbosszant, ha valaki a közös szabályokat (piros lámpa, házirend, KRESZ) csak udvarias javaslatnak veszi.', h: { anarchia: 1 }, joke: 'A vészvillogó nem teszi parkolóhellyé a biciklisávot.' },
         { id: 'z_ana_r', role: 'R', tier: 1, text: 'Néha a szabályszegés a jobb döntés: nem minden szabály ésszerű.', h: { anarchia: -1 }, joke: 'A tilosban parkolás legalább közösségi élmény: mindenki ott áll.' },
         { id: 'z_ana_s', role: 'S', tier: 2, text: 'A „szabad ország” érve nem mentség arra, hogy valaki mások nyugalmát vagy biztonságát felborítsa.', h: { anarchia: 1 } },
         // Lopás és csalás
-        { id: 'z_tol1', role: 'D', tier: 1, text: 'Idegesít, ha valaki a közös hűtőből viszi el más ebédjét.', h: { tolvaj: 1 }, joke: 'A lopott joghurt nem „maradék”, hanem bizonyíték.' },
+        { id: 'z_tol1', role: 'D', tier: 1, text: 'Nálam vörös vonal, ha valaki más pénzét, munkáját vagy akár csak a közös hűtőből az ebédjét nyúlja le.', h: { tolvaj: 1 }, joke: 'A munkahelyi hűtőből eltűnt joghurt miatt már buktak meg barátságok.' },
         { id: 'z_tol_r', role: 'R', tier: 1, text: 'A „mindenki csal egy kicsit” miatt a kisebb csalást nem érdemes komolyan venni.', h: { tolvaj: -1 } },
         { id: 'z_tol_s', role: 'S', tier: 2, text: 'A kisebb lopás vagy csalás akkor is zavar, ha a kár kicsi, és az elkövető „csak kipróbálta”.', h: { tolvaj: 1 } },
         // Hangoskodás
-        { id: 'z_zaj1', role: 'D', tier: 1, text: 'Idegesít, ha a szomszéd éjjel fúr, zenél vagy ordít.', h: { zaj: 1 }, joke: 'A „csak egy kis zene” este tízkor már házibuli.' },
+        { id: 'z_zaj1', role: 'D', tier: 1, text: 'Az őrületbe kerget, ha este vagy hétvégén hajnalban a szomszéd ütvefúróval, bömbölő zenével vagy ordibálással teszi tönkre a pihenést.', h: { zaj: 1 }, joke: 'Minden panelházban él egy szomszéd, aki öt éve ugyanazt az egy polcot fúrja fel.' },
         { id: 'z_zaj_r', role: 'R', tier: 1, text: 'A zaj az élet része: aki városban lakik, számítson rá, és ne panaszkodjon.', h: { zaj: -1 } },
         { id: 'z_zaj_s', role: 'S', tier: 2, text: 'Az éjszakai hangoskodás akkor is zavar, ha ünnep van: a szomszéd ettől még aludni szeretne.', h: { zaj: 1 } },
         // Pletyka és hátbatámadás
-        { id: 'z_ple1', role: 'D', tier: 1, text: 'Idegesít, ha valaki a háttérben pletykál, szemben meg mosolyog.', h: { pletyka: 1 }, joke: 'A „nem mondom el senkinek” a legnagyobb magyar hazugság.' },
+        { id: 'z_ple1', role: 'D', tier: 1, text: 'Undorodom attól, ha valaki a szemembe mosolyog, a hátam mögött meg kibeszél és pletykát gyárt rólam.', h: { pletyka: 1 }, joke: 'A „ne mondd el senkinek, de...” mondat garantáltan gyorsabb a 5G-nél.' },
         { id: 'z_ple_r', role: 'R', tier: 1, text: 'A pletyka a közösség velejárója, és legtöbbször ártalmatlan.', h: { pletyka: -1 }, joke: 'A lépcsőházi hírügynökség néha gyorsabb, mint a hírek.' },
         { id: 'z_ple_s', role: 'S', tier: 2, text: 'A pletykát akkor is rossz néven veszem, ha „csak jó szándékból” mondják tovább.', h: { pletyka: 1 } },
         // Lógás és potyázás
-        { id: 'z_pot1', role: 'D', tier: 1, text: 'Idegesít, ha a csoportmunkában valaki semmit nem csinál, de a jegyet elfogadja.', h: { potyazo: 1 }, joke: 'A „én is ott voltam” nem munka.' },
+        { id: 'z_pot1', role: 'D', tier: 1, text: 'Vérnyomásnövelő, amikor közös munkában valaki végiglógja az egészet, a végén meg büszkén bezsebeli a sikert.', h: { potyazo: 1 }, joke: 'A csoportmunkában mindig van egy ember, akinek a hozzájárulása a betűtípus átállítása.' },
         { id: 'z_pot_r', role: 'R', tier: 1, text: 'Nem baj, ha valaki néha lazít, míg a többiek dolgoznak: a közösség ezt elbírja.', h: { potyazo: -1 } },
         { id: 'z_pot_s', role: 'S', tier: 2, text: 'A lógás akkor is zavar, ha az illető kedves ember: a munkát ettől még más végzi el.', h: { potyazo: 1 } },
         // X: összehasonlítások a körben (az első érték +0,5, a második −0,5)
@@ -185,35 +185,35 @@
         { id: 'x_tol_ron', role: 'X', tier: 1, text: 'A lopás rosszabb, mint a rongálás: legalább ott nem visznek el semmit.', h: { tolvaj: 0.5, rongalas: -0.5 } },
         // ---- v4: további irritáló dolgok ----
         // Késés és megbízhatatlanság
-        { id: 'z_kes1', role: 'D', tier: 1, text: 'Idegesít, ha valaki rendszeresen elkésik, és közben azt írja: „már úton vagyok”.', h: { keses: 1 }, joke: 'Az „úton vagyok” gyakran a lakás előszobáját jelenti.' },
+        { id: 'z_kes1', role: 'D', tier: 1, text: 'Instant idegbaj, amikor valaki krónikusan elkésik, és közben negyedórája azt hazudja, hogy „már a sarkon vagyok”.', h: { keses: 1 }, joke: 'A „már úton vagyok” általában a fürdőszoba és a cipősszekrény közti utat jelenti.' },
         { id: 'z_kes_r', role: 'R', tier: 1, text: 'A késés nem nagy ügy: a megbeszélt időpont inkább irányadó, mint kötelező.', h: { keses: -1 }, joke: 'A „negyed óra csúszás” nálunk akadémiai negyed.' },
         { id: 'z_kes_s', role: 'S', tier: 2, text: 'A késés akkor is zavar, ha az illető kedves és elnézést kér: az én időm ettől még elment.', h: { keses: 1 } },
         // Sorbaállás és előzés
-        { id: 'z_sor1', role: 'D', tier: 1, text: 'Idegesít, ha valaki a sorban vagy a forgalomban kikerüli a többieket, és előrefurakszik.', h: { sorban: 1 }, joke: 'A „csak egy kérdésem lenne” a sorban általában tizenöt perc.' },
+        { id: 'z_sor1', role: 'D', tier: 1, text: 'Ki nem állhatom, amikor valaki a sorban vagy a dugóban pofátlanul kikerüli a többieket, és bevág előre.', h: { sorban: 1 }, joke: 'A pénztárnál elhangzó „csak egy gyors kérdésem lenne” ritkán rövidebb egy évadnál.' },
         { id: 'z_sor_r', role: 'R', tier: 1, text: 'Ha valakinek tényleg sietnie kell, nem baj, ha egy kicsit előrébb megy a sorban.', h: { sorban: -1 } },
         { id: 'z_sor_s', role: 'S', tier: 2, text: 'A sorban tolakodás akkor is zavar, ha az illető udvariasan kér: a többiek is dolgozni mennének.', h: { sorban: 1 } },
         // Fölényeskedés és közbevágás
-        { id: 'z_oko1', role: 'D', tier: 1, text: 'Idegesít, ha valaki közbevág, vagy mindenbe belemagyarázza, hogy ő jobban tudja.', h: { okos: 1 }, joke: 'A „ezt én is tudom” az okoskodás belépőkártyája.' },
+        { id: 'z_oko1', role: 'D', tier: 1, text: 'Felforr az agyvizem, ha valaki rendszeresen a szavamba vág, és fölényesen elmagyarázza, miért tud mindent jobban.', h: { okos: 1 }, joke: 'A „hát ez egyértelmű, figyelj, elmagyarázom” a beszélgetések természetes gyilkosa.' },
         { id: 'z_oko_r', role: 'R', tier: 1, text: 'A közbevágás a lelkes beszélgetés jele: aki szenvedélyesen vitázik, az nem udvariatlan.', h: { okos: -1 } },
         { id: 'z_oko_s', role: 'S', tier: 2, text: 'A közbevágás akkor is zavar, ha az illetőnek igaza van: a mondatomat ettől még be akarom fejezni.', h: { okos: 1 } },
         // Üres ígéret
-        { id: 'z_ige1', role: 'D', tier: 1, text: 'Idegesít, ha valaki megígér valamit, aztán szó nélkül elfelejti, vagy kibújik alóla.', h: { igeret: 1 }, joke: 'Az „írok még” a legnagyobb magyar udvariassági hazugság.' },
+        { id: 'z_ige1', role: 'D', tier: 1, text: 'Nagyon nehéz megbocsátanom, ha valaki lazán megígér valamit, aztán szó nélkül felszívódik vagy elfelejti.', h: { igeret: 1 }, joke: 'A „majd mindenképp összefutunk jövő héten” a magyar naptár legnagyobb fikciója.' },
         { id: 'z_ige_r', role: 'R', tier: 1, text: 'Egy elfelejtett kisebb ígéret nem számít: mindenkivel előfordul, nem érdemes számon kérni.', h: { igeret: -1 } },
         { id: 'z_ige_s', role: 'S', tier: 2, text: 'Az üres ígéret akkor is zavar, ha az illető jó szándékú volt: a megbízhatóság nem hangulat kérdése.', h: { igeret: 1 } },
         // Gazdátlan kutyapiszok
-        { id: 'z_kut1', role: 'D', tier: 1, text: 'Idegesít, ha a kutyás nem szedi fel a kutyája után, amit a járdán vagy a parkban otthagyott.', h: { kutya: 1 }, joke: 'A járdán lévő „meglepetés” nem lakberendezés, hanem bűnjel.' },
+        { id: 'z_kut1', role: 'D', tier: 1, text: 'Felháborít, amikor a kutyás úgy sétál tovább a járdán hagyott kupac mellől, mintha semmi köze nem lenne hozzá.', h: { kutya: 1 }, joke: 'A sötétben járdán sétálás így már nem séta, hanem élő Aknakereső.' },
         { id: 'z_kut_r', role: 'R', tier: 1, text: 'A kutyapiszok a városi élet velejárója: nem érdemes ezen felháborodni.', h: { kutya: -1 } },
         { id: 'z_kut_s', role: 'S', tier: 2, text: 'A kutyapiszok akkor is zavar, ha a kutya édes, és a gazdi „éppen sietett”: a járdát ettől még mindenki használja.', h: { kutya: 1 } },
         // Rendetlenség a közös térben
-        { id: 'z_ren1', role: 'D', tier: 1, text: 'Idegesít, ha valaki a közös konyhában vagy a mosdóban hagyja a koszát, és másnak kell elpakolnia.', h: { rendetlen: 1 }, joke: 'A „majd később elmosogatok” a mosatlan edény legfontosabb fűszere.' },
+        { id: 'z_ren1', role: 'D', tier: 1, text: 'Kiborít, ha valaki a közös konyhában vagy mosdóban maga után hagyja a csatateret, mondván, majd valaki eltakarítja.', h: { rendetlen: 1 }, joke: 'A mosogatóban „beáztatva” hagyott serpenyő harmadik napra már önálló ökoszisztéma.' },
         { id: 'z_ren_r', role: 'R', tier: 1, text: 'Egy kis rendetlenség a közös térben nem nagy baj: a lakótársak úgyis kiegyenlítik egymást.', h: { rendetlen: -1 } },
         { id: 'z_ren_s', role: 'S', tier: 2, text: 'A rendetlenség akkor is zavar, ha az illető kedves, és mindig megígéri, hogy rendet rak.', h: { rendetlen: 1 } },
         // Spoilerezés
-        { id: 'z_spo1', role: 'D', tier: 1, text: 'Idegesít, ha valaki elmondja egy film vagy sorozat fordulatát, mielőtt megnézhettem volna.', h: { spoiler: 1 }, joke: 'A „nem spoilerezek, csak annyit, hogy a végén...” maga a spoiler.' },
+        { id: 'z_spo1', role: 'D', tier: 1, text: 'Komolyan haragszom arra, aki figyelmeztetés nélkül lelövi egy film, játék vagy sorozat csavarját, mielőtt láttam volna.', h: { spoiler: 1 }, joke: 'A „nem spoilerezek, de készíts zsepit a végére” pontosan ugyanakkora bűn.' },
         { id: 'z_spo_r', role: 'R', tier: 1, text: 'Az, hogy ismerem a végét, nem rontja el a történetet: a lényeg a hogyan, nem a mi.', h: { spoiler: -1 } },
         { id: 'z_spo_s', role: 'S', tier: 2, text: 'A spoilerezés akkor is zavar, ha „már mindenki látta”: aki még nem, annak ez ugyanúgy elveszi az élményt.', h: { spoiler: 1 } },
         // Hencegés és fényezés
-        { id: 'z_hen1', role: 'D', tier: 1, text: 'Idegesít, ha valaki folyton azzal dicsekszik, mije van, hol járt vagy mit ért el.', h: { henceg: 1 }, joke: 'A „csak megemlítem” a hencegés legszerényebb formája.' },
+        { id: 'z_hen1', role: 'D', tier: 1, text: 'Elmegy a kedvem a társaságtól, ha valaki minden beszélgetést visszakanyarít arra, mennyit keres, hol nyaralt vagy milyen zseniális.', h: { henceg: 1 }, joke: 'A szerény „amúgy semmi extra, csak megint előléptettek” sosem a szerénységről szól.' },
         { id: 'z_hen_r', role: 'R', tier: 1, text: 'A dicsekvés ártalmatlan: aki büszke valamire, az az örömét osztja meg.', h: { henceg: -1 } },
         { id: 'z_hen_s', role: 'S', tier: 2, text: 'A hencegés akkor is zavar, ha minden szava igaz: a tény ettől még nem lesz szimpatikusabb.', h: { henceg: 1 } },
         // X: összehasonlítások az új értékek körében
@@ -276,51 +276,61 @@
     // A helyezésből tételenkénti válasz lesz: 1. hely = +2, 2. = +1, 3. = 0, 4. = −1, 5. = −2 (lásd RANK_VALUES az ertektest-data.js-ben).
     // Minden lehetőség más tengelyt mozgat, így a sorrend tengelyek közti fontossági sorrendet is jelent.
     var RANK = [
-        { id: 'r_koltseg', tier: 1, text: 'Rangsorold, mire költene legszívesebben az állam a következő költségvetésből: elsőnek arra, ami neked a legfontosabb, utoljára arra, ami a legkevésbé.',
-          help: 'Koppints sorban a lehetőségekre: az első a legfontosabb, az ötödik a legkevésbé fontos. Az utolsót magunk kitöltjük.',
-          opts: [
-              { id: 'r_koltseg_a', text: 'Egészségügy és szociális ellátás', w: { e: 0.9 } },
-              { id: 'r_koltseg_b', text: 'Hadsereg és határvédelem', w: { m: 0.9 } },
-              { id: 'r_koltseg_c', text: 'Kutatás, egyetemek, innováció', w: { s: -0.9 } },
-              { id: 'r_koltseg_d', text: 'Zöld átállás és természetvédelem', w: { g: 0.9 } },
-              { id: 'r_koltseg_e', text: 'Rendőrség és közbiztonság', w: { l: 0.9 } }
-          ] },
-        { id: 'r_ero', tier: 2, text: 'Rangsorold, mitől lesz erős egy ország: elsőnek az, ami szerinted a legfontosabb.',
-          help: 'Koppints sorban a lehetőségekre: az első a legfontosabb, az ötödik a legkevésbé fontos. Az utolsót magunk kitöltjük.',
-          opts: [
-              { id: 'r_ero_a', text: 'Erős közösségek: családok, falvak, civil körök', w: { k: 0.9 } },
-              { id: 'r_ero_b', text: 'Szabad piac és vállalkozói kedv', w: { e: -0.9 } },
-              { id: 'r_ero_c', text: 'Hagyományok és közös ünnepek', w: { t: 0.9 } },
-              { id: 'r_ero_d', text: 'Nyitottság a világra: egyetemek, utazás, külföldi ötletek', w: { n: -0.9 } },
-              { id: 'r_ero_e', text: 'Szakértők által vezetett, hatékony államapparátus', w: { d: -0.9 } }
-          ] },
-        { id: 'r_polgarmester', tier: 2, text: 'Rangsorold, mire költenél először, ha egy kisváros polgármestere lennél.',
-          help: 'Koppints sorban a lehetőségekre: az első a legfontosabb, az ötödik a legkevésbé fontos. Az utolsót magunk kitöltjük.',
-          opts: [
-              { id: 'r_polgarmester_a', text: 'Közös programok: fesztivál, kultúrház, falunap', w: { k: 0.9 } },
-              { id: 'r_polgarmester_b', text: 'Parkok, fásítás, zöld területek', w: { g: 0.9 } },
-              { id: 'r_polgarmester_c', text: 'Kamerák és közterület-felügyelet', w: { l: 0.9 } },
-              { id: 'r_polgarmester_d', text: 'Népszavazás a nagy helyi kérdésekről', w: { d: 0.9 } },
-              { id: 'r_polgarmester_e', text: 'Adókedvezmény a helyi vállalkozóknak', w: { e: -0.9 } }
-          ] },
-        { id: 'r_veszely', tier: 3, text: 'Rangsorold, mi a legnagyobb veszély a mai világban: elsőnek az, ami szerinted a legsúlyosabb.',
-          help: 'Koppints sorban a lehetőségekre: az első a legsúlyosabb, az ötödik a legkevésbé súlyos. Az utolsót magunk kitöltjük.',
-          opts: [
-              { id: 'r_veszely_a', text: 'Háborúk és hatalmi konfliktusok, amelyekre erős védelem kell', w: { m: 0.9 } },
-              { id: 'r_veszely_b', text: 'A klímaváltozás és a természet pusztulása', w: { g: 0.9 } },
-              { id: 'r_veszely_c', text: 'A hagyományos családi és közösségi értékek eltűnése', w: { t: 0.9 } },
-              { id: 'r_veszely_d', text: 'A nemzeti önállóság és kultúra elvesztése', w: { n: 0.9 } },
-              { id: 'r_veszely_e', text: 'Hogy az emberek már semmiben és senkiben nem bíznak', w: { c: -0.9 } }
-          ] },
-        { id: 'r_atad', tier: 3, text: 'Rangsorold, mit adnál át legszívesebben a gyerekeidnek vagy a fiatalabbaknak: elsőnek azt, ami neked a legfontosabb.',
-          help: 'Koppints sorban a lehetőségekre: az első a legfontosabb, az ötödik a legkevésbé fontos. Az utolsót magunk kitöltjük.',
-          opts: [
-              { id: 'r_atad_a', text: 'Kíváncsiságot és tudományos gondolkodást', w: { s: -0.9 } },
-              { id: 'r_atad_b', text: 'Hagyományokat, ünnepeket, családi történeteket', w: { t: 0.9 } },
-              { id: 'r_atad_c', text: 'Önállóságot: járja a saját útját', w: { k: -0.9 } },
-              { id: 'r_atad_d', text: 'Bizalmat az emberekben', w: { c: -0.9 } },
-              { id: 'r_atad_e', text: 'Szabadságszeretetet: ne hagyja magát irányítani', w: { l: -0.9 } }
-          ] }
+        {
+            id: 'r_koltseg', tier: 1, text: 'Váratlanul találtál 1000 milliárd forintot az államkassza kanapéja mögött (stadionra most nem költhető). Milyen sorrendben szórnád szét?',
+            help: 'Koppints sorban a lehetőségekre: az első kapja a legtöbbet, az ötödik csak aprót. Az utolsót magunk kitöltjük.',
+            opts: [
+                { id: 'r_koltseg_a', text: 'Kórházak, rendelők és szociális védőháló', w: { e: 0.9 } },
+                { id: 'r_koltseg_b', text: 'Modern hadsereg és megerősített határvédelem', w: { m: 0.9 } },
+                { id: 'r_koltseg_c', text: 'Egyetemek, laborok és űr- vagy MI-kutatás', w: { s: -0.9 } },
+                { id: 'r_koltseg_d', text: 'Erdőtelepítés, napelemek és klímavédelem', w: { g: 0.9 } },
+                { id: 'r_koltseg_e', text: 'Több rendőr, jobb közbiztonság és gyorsabb igazságszolgáltatás', w: { l: 0.9 } }
+            ]
+        },
+        {
+            id: 'r_ero', tier: 2, text: 'Ha egy stratégiai játékban saját országot építenél a nulláról, melyik statra pakolnád az első pontokat?',
+            help: 'Koppints sorban a lehetőségekre: az első a legfontosabb alap, az ötödik ráér később.',
+            opts: [
+                { id: 'r_ero_a', text: 'Összetartó helyi közösségek, erős családok és civil körök', w: { k: 0.9 } },
+                { id: 'r_ero_b', text: 'Alacsony adók, szabad piac és pörgő vállalkozói kedv', w: { e: -0.9 } },
+                { id: 'r_ero_c', text: 'Közös hagyományok, erős gyökerek és megőrzött szokások', w: { t: 0.9 } },
+                { id: 'r_ero_d', text: 'Nyitott határok, nemzetközi egyetemek és világlátott polgárok', w: { n: -0.9 } },
+                { id: 'r_ero_e', text: 'Profi szakértők által irányított, hibátlan államapparátus', w: { d: -0.9 } }
+            ]
+        },
+        {
+            id: 'r_polgarmester', tier: 2, text: 'Véletlenül megválasztottak egy magyar kisváros polgármesterének. Mi az első, amivel a ciklusodat kezded?',
+            help: 'Koppints sorban a lehetőségekre: az első kerül a hétfő reggeli napirendre, az ötödik a fiók mélyére.',
+            opts: [
+                { id: 'r_polgarmester_a', text: 'Felújított művház, közösségi terek és városi fesztiválok', w: { k: 0.9 } },
+                { id: 'r_polgarmester_b', text: 'Fásítás, árnyékos parkok és bringaút minden utcába', w: { g: 0.9 } },
+                { id: 'r_polgarmester_c', text: 'Térfigyelő kamerák, közterület-felügyelet és szigorú rend', w: { l: 0.9 } },
+                { id: 'r_polgarmester_d', text: 'Helyi népszavazás és lakossági vétójog minden nagy ügyben', w: { d: 0.9 } },
+                { id: 'r_polgarmester_e', text: 'Adókedvezmény és zéró bürokrácia a helyi vállalkozóknak', w: { e: -0.9 } }
+            ]
+        },
+        {
+            id: 'r_veszely', tier: 3, text: 'Ha csak egyetlen globális vészféket húzhatnál meg ma este, melyik fenyegetést állítanád meg először?',
+            help: 'Koppints sorban a lehetőségekre: az első a legsúlyosabb vészhelyzet, az ötödik a legkevésbé sürgős.',
+            opts: [
+                { id: 'r_veszely_a', text: 'Háborúk és nagyhatalmi konfliktusok, amikre erős haderő nélkül esélyünk sincs', w: { m: 0.9 } },
+                { id: 'r_veszely_b', text: 'A klímakatasztrófa és a természeti környezet felélése', w: { g: 0.9 } },
+                { id: 'r_veszely_c', text: 'A hagyományos családi és erkölcsi kapaszkodók szétesése', w: { t: 0.9 } },
+                { id: 'r_veszely_d', text: 'A nemzeti önállóság és a saját kulturális identitás elvesztése', w: { n: 0.9 } },
+                { id: 'r_veszely_e', text: 'Az általános bizalmatlanság, amikor már senki nem hisz senkinek', w: { c: -0.9 } }
+            ]
+        },
+        {
+            id: 'r_atad', tier: 3, text: 'Időkapszulát zársz le a következő generációnak egy rövid használati útmutatóval az élethez. Mi kerüljön az első sorba?',
+            help: 'Koppints sorban a lehetőségekre: az első a legfontosabb útravaló, az ötödik a legkevésbé fontos.',
+            opts: [
+                { id: 'r_atad_a', text: 'Kérdezz, kísérletezz és ellenőrizd a tényeket!', w: { s: -0.9 } },
+                { id: 'r_atad_b', text: 'Őrizd meg a gyökereidet, az ünnepeket és a családi történeteket!', w: { t: 0.9 } },
+                { id: 'r_atad_c', text: 'Állj a saját lábadra, és ne mások elvárásai szerint élj!', w: { k: -0.9 } },
+                { id: 'r_atad_d', text: 'Merj bízni az emberekben, a világ nem csak ellenségekből áll!', w: { c: -0.9 } },
+                { id: 'r_atad_e', text: 'Ne engedd, hogy bárki megmondja, hogyan élj vagy mit gondolj!', w: { l: -0.9 } }
+            ]
+        }
     ];
 
     // =========================================================
@@ -331,7 +341,6 @@
     var THEME = {
         VALUE: {
             // ---- szöveg is változik ----
-            t_kiserlet: { text: 'A „fiús” és „lányos” polc a ruhaboltban csak szokás: egy közös polc is elég lenne.', help: 'A ruhaboltok nemek szerinti polcai: szerinted elavult beosztás-e.', joke: 'Egy közös polcon a pasztell hoodie legalább nem kérdezi, hogy fiúnak vagy lánynak szól.' },
             t_divat: { text: 'A ruházat (akár szoknya a fiúnak), a frizura és az életmód mindenkinek magánügye, akármilyen szokatlan.', help: 'Egyéni stílus (ruha, haj, életmód) és a társadalmi elvárások viszonya.', joke: 'A hajszín és a körömlakk magánügy, a nagyi véleménye viszont ingyen jár hozzá.' },
             moderal: { text: 'A közösségi oldalakon és a Discord-szervereken a károsnak ítélt tartalmat gyorsan le kell venni, még ha néha tévedésből is.', help: 'Gyors tartalomszűrés közösségi felületeken: elfogadod-e, hogy néha tévedésből is töröl.', joke: 'A moderátor a Discord-szerver rendőre: néha túlbuzgó, de nélküle a #általános felrobban.' },
             haver: { text: 'Az igazi ügyek mindig a háttérben, haverok között vagy privát csoportchaten dőlnek el.', help: 'Szerinted a fontos döntések nem hivatalos úton, ismeretségek és privát csoportok között születnek-e.', joke: 'A mai háttér a privát Discord-csatorna: ott dől el, ki hozza a sütit.' },
@@ -341,58 +350,59 @@
             allam: { text: 'Az állam ne szóljon bele, mit eszem, iszom, mit veszek fel, vagy mit csinálok a négy fal között.', help: 'Személyes szabadság: az állam ne avatkozzon bele az étkezésbe, az öltözködésbe és a magánéletbe.', joke: 'A négy fal között nálam a legveszélyesebb dolog a harmadik macskafül-fejpánt.' },
 
             // ---- csak a poén ----
-            bkk: { joke: 'Az ingyen BKK mellé már csak az ingyen térdzokni hiányzik, és kész a pasztell szocializmus.' },
-            hatar: { joke: 'A Discord-szerver sem kérdezi az útleveledet: a közösség határon is átér.' },
+            t_kiserlet: { joke: 'A nagyi szerint a CSOK és a két gyerek az alapértelmezett gyári beállítás, minden más egyéni mod.' },
+            bkk: { joke: 'Ingyen BKK mellett legalább senki nem sprintelne a 4-es 6-os után úgy, mintha az élete múlna rajta. Vagy mégis.' },
+            hatar: { joke: 'A közös Discord-szerver sem kér útlevelet, csak egy normális bemutatkozást.' },
             csalad: { joke: 'A nagyi szerint a család alapja a leves; hogy ki mit vesz fel hozzá, az már a kiegészítő.' },
-            piac: { joke: 'A piac láthatatlan keze a rózsaszín hoodie árát is eltalálja, a leárazást viszont soha.' },
-            sorkaton: { joke: 'A gyakorlóruha az egyetlen outfit, amire a divatrendőrség sem tud mit mondani.' },
-            euro: { joke: 'Euróval legalább előre tudnád, mennyibe kerül a külföldről rendelt térdzokni vámmal együtt.' },
+            piac: { joke: 'A piac láthatatlan keze valahogy mindig akkor csap le, amikor épp fizetésnap előtt vagyok három nappal.' },
+            sorkaton: { joke: 'Az egyetlen állami program, ahol a dress code garantáltan nem pasztell.' },
+            euro: { joke: 'Euróval végre nem kellene fejben 400-zal szorozni minden külföldi webshopos kosárnál.' },
             hazassag: { joke: 'Az esküvői torta szerint a lényeg a krém, nem a nem.' },
-            tanar: { joke: 'A tanár fizetése olyan, mint a térdzokni: mindenki szerint fontos, de senki nem akar rá költeni.' },
-            kamera: { joke: 'A kamera mindent lát, csak azt nem érti, hogy a kapucni divat, nem álca.' },
-            nyelv: { joke: 'A „cuki” magyar szó, az „uwu” már hang, nem nyelv: nem kell óvni.' },
-            privat: { joke: 'A MÁV késése legalább egyenletes: közben befejezhetsz egy animeévadot.' },
-            eu: { joke: 'Az EU-nak hála a macskafül-LED és a telefon végre ugyanazt a töltőt eszi.' },
+            tanar: { joke: 'Az „elhivatottság” remek dolog, csak a sarki pékségben még mindig forintot kérnek érte.' },
+            kamera: { joke: 'A térfigyelő kamera felbontása valahogy mindig pont a legfontosabb pillanatban vált át Minecraft-módba.' },
+            nyelv: { joke: 'A „cuki” már hivatalosan is beépült, az „uwu” pedig amúgy is hanghatás, nem jövevényszó.' },
+            privat: { joke: 'Ha a MÁV késéseit összeadjuk, egy év alatt kényelmesen ki lehet olvasni a teljes Háború és békét.' },
+            eu: { joke: 'Az EU egyik legkézzelfoghatóbb vívmánya, hogy végre nem kell hat különböző kábelt vinni egy hétvégére.' },
             vallas: { joke: 'A templom és a Discord-szerver között az a különbség, hogy az előbbiben csend van, ha belépsz.' },
             ai: { joke: 'Az MI legalább nem ítélkezik, ha hajnali háromkor megkérdezem, melyik szoknya passzol a hoodie-hoz.' },
-            albi: { joke: 'A lakbéremelés után a rózsaszín LED-szalag az egyetlen dolog, ami még megérte.' },
+            albi: { joke: 'Budapesten a „hangulatos garzon” fordítása: a hűtőajtó csak akkor nyílik ki, ha kinyitod a bejárati ajtót.' },
             nyelv2: { joke: 'Mindenki a japánt választaná, hogy végre felirat nélkül értse, mit sír a főszereplő az animében.' },
             sorkaton2: { joke: 'Az önkéntes jelentkezés az egyetlen alakulat, ahol a „nem” is érvényes válasz.' },
             euro2: { joke: 'A forint ingadozása teszi izgalmassá minden külföldi térdzokni-rendelést.' },
-            szavazat2: { joke: 'Egy szavazat olyan, mint a mosógép zoknija: csak akkor számít, ha megvan a párja.' },
-            adoemel: { joke: 'A cégek szivárványlogója mindig júniusban kerül elő, az adó viszont soha.' },
+            szavazat2: { joke: 'Ha egymillió ember gondolja egyszerre, hogy egy szavazat nem számít, abból már egész szép meglepetés szokott lenni.' },
+            adoemel: { joke: 'A cégek júniusban szívesen tesznek szivárványt a logóra, az adóbevallásnál viszont hirtelen nagyon konzervatívak lesznek.' },
             smink: { joke: 'A szoknya nem lázadás, csak szellőzés: a skótok már régen megmondták.' },
-            g_novekedes: { joke: 'A gazdasági növekedés olyan, mint a túlméretezett hoodie: kényelmes, amíg el nem nyel.' },
-            g_klima: { joke: 'A felmelegedés legalább egyet elért: nyáron a szellős szoknya már nem stílus, hanem túlélés.' },
+            g_novekedes: { joke: 'A végtelen növekedés egy véges bolygón pont úgy működik, mint a „még öt percet alszom” hétfő reggel.' },
+            g_klima: { joke: 'Negyven fokban a betonon a szellős szoknya már nem divatdöntés, hanem mérnöki túlélési stratégia.' },
             g_erdo: { joke: 'Az erdő a legjobb háttér a fotóhoz, az építési terület csak a hirdetésen szép.' },
             g_muanyag2: { joke: 'Szívószál nélkül a boba gyöngyei a pohár aljában maradnak: ez már nem környezetvédelem, hanem kínzás.' },
             g_repulo: { joke: 'A bőrönd fele úgyis térdzokni, a másik fele töltő.' },
-            g_arkep: { joke: 'A zöld termék ára olyan, mint a márkás szoknyáé: szép ötlet, amíg meg nem látod a cédulát.' },
+            g_arkep: { joke: 'A „bio” felirat a csomagoláson sokszor annyit jelent, hogy a pénztárcád is gyorsabban lebomlik.' },
             g_fizet: { joke: 'A helyi termelő legalább tudja a nevemet, a webshop csak a rendelésszámomat.' },
             g_foldek: { joke: 'A kukorica nem ír panaszlevelet, amikor építkeznek.' },
-            m_diplomacia: { joke: 'A diplomácia olyan, mint a Discord-vita: a nyertes az, aki előbb némítja a másikat.' },
+            m_diplomacia: { joke: 'A jó diplomácia művészete: úgy mondani, hogy „kizárt”, hogy a másik még meg is köszönje a kávét.' },
             m_vedelem: { joke: 'A kapuőr nem gonosz, csak azt mondja, hogy „ide ne”.' },
             m_fegyver: { joke: 'A „kérek egy teát” mondat még soha nem vezetett háborúhoz.' },
-            m_semleges: { joke: 'A semlegesség olyan, mint a svájci óra: pontos, drága, és senki sem mer hozzányúlni.' },
-            m_hadiipar: { joke: 'A hazai hadiipar olyan, mint a házi pálinka: ha saját, legalább tudod, mi van benne.' },
+            m_semleges: { joke: 'A semlegesség remekül működik, feltéve, hogy körülötted mindenki legalább olyan udvarias, mint Svájcban.' },
+            m_hadiipar: { joke: 'Ha már gyártunk valamit itthon, legalább az alkatrész ne egy másik kontinensről jöjjön hat hét alatt.' },
             m_kiadas: { joke: 'Ha a fegyverköltség fele plüssre menne, a világ legnagyobb veszélye az ölelés lenne.' },
-            m_kemeny: { joke: 'Az erős hang olyan, mint a bakancs: addig jó, amíg nem rád lépnek vele.' },
+            m_kemeny: { joke: 'Az asztalcsapkodás addig tűnik határozottnak, amíg nem neked kell összetakarítani a leborult poharakat.' },
             m_haboru: { joke: 'Háború nélkül a híradó végre unalmas lenne: ezt az unalmat kérem.' },
-            m_haboru2: { joke: 'Az igazságos háború ritka, mint a jó wifi a vonaton: sokat emlegetik, ritkán látni.' },
+            m_haboru2: { joke: 'Az „igazságos háború” olyan, mint az „őszinte reklám”: elméletben létezik, élőben ritkán látott faj.' },
             m_polgari: { joke: 'Polgári szolgálatnál a hajnali ébresztő után legalább mentő vár, nem sorakozó.' },
             m_nato: { joke: 'A NATO olyan, mint a jó Discord-szerver: ha valakit megtámadnak, mindenki beírja, hogy „mi történt?”.' },
             d_szakerto: { joke: 'A szakértő is csak ember: a Zoomon ő sem találja a némítás gombot.' },
             d_techno: { joke: 'Egy szakértői kormány legfeljebb abban hibázna, hogy mindenről diát készítene.' },
             d_visszahiv: { joke: 'A képviselő-visszahívás olyan, mint a webshop-visszaküldés: csak a postaköltség fáj.' },
             d_helyi: { joke: 'Ha a lakók szavaznának a főtéri szoborról, ott már rég macska ülne.' },
-            d_nepakarat: { joke: 'A népakarat olyan, mint a közös Spotify-lista: furcsa a végeredmény, de mindenki dúdolja.' },
-            d_nepakarat2: { joke: 'A szakmai szempont olyan, mint a térdzokni gumiszalagja: senki nem látja, mégis az tart meg mindent.' },
-            d_tapasztalat: { joke: 'Az elméleti modell a térkép, a tapasztalat az a tócsa, amibe a térdzokni belelép.' },
+            d_nepakarat: { joke: 'A közvetlen demokrácia legjobb tesztje egy húszfős csoportchat, ahol pizzát kellene rendelni.' },
+            d_nepakarat2: { joke: 'Ha a repülőn a leszállás szögéről szavazást írnának ki, hirtelen mindenki szakértőpárti lenne.' },
+            d_tapasztalat: { joke: 'Az elméleti modell szerint a MÁV pontosan indul; a tapasztalat szerint érdemes vinni egy szendvicset.' },
             d_tudas: { joke: 'Az alapismeret olyan, mint a fürdés előtti zuhany: nem kötelező, de mindenki jobban jár vele.' },
             d_kozvetlen: { joke: 'Ha az interneten szavaznánk a törvényekről, az első cikkely macskavideó lenne.' },
             d_bizottsag: { joke: 'A független jegybank olyan, mint a jó moderátor: senki nem szereti, de nélküle káosz lenne.' },
-            d_valaszto: { joke: 'A képviselő olyan, mint a szabó: a megrendelő kérése számít, nem a saját ízlése.' },
-            k_csalad: { joke: 'A karrier és a család olyan, mint a két macskafül: ha az egyik lekonyul, a másik is billeg.' },
+            d_valaszto: { joke: 'A választó és a képviselő kapcsolata néha olyan, mint a fodrász: mást kértél, de végül azt mondod, jó lesz.' },
+            k_csalad: { joke: 'A karrier legalább nem kérdezi meg minden karácsonykor, hogy mikor lesz már végre párod.' },
             k_ut: { joke: 'A saját út ott kezdődik, ahol a nagyi azt mondja: „jaj, kisfiam, hová mész így?”, és te mész.' },
             k_szulok: { joke: 'A szülők gondozása az egyetlen tartozás, amit levessel is lehet törleszteni.' },
             k_koltozes: { joke: 'A kiköltözés első tanulsága: a mosatlan nem tűnik el, ha nem nézed.' },
@@ -400,16 +410,16 @@
             k_unnep: { joke: 'A nagycsaládi ebéden a legnehezebb kérdés nem a politika, hanem hogy ki ül a nagymama mellé.' },
             k_gyerek: { joke: 'Az is felelősség, ha a macska kapja a legjobb helyet a kanapén.' },
             k_szulofalu: { joke: 'A szülőfaluban te leszel mindig „az Erzsi unokája”, bármilyen szoknyában jössz haza.' },
-            k_boldog: { joke: 'A saját boldogságom olyan, mint a rózsaszín tincs: másnak nem tetszik, nekem viszont áll.' },
+            k_boldog: { joke: 'A „mit fognak szólni a szomszédok?” kérdésre a legjobb válasz: úgyis találnak valami mást.' },
             k_aldozat: { joke: 'Az áldozat az, amikor a nagyobb szeletet másnak adod, és még mosolyogsz is.' },
-            k_siker: { joke: 'Az egyéni siker olyan, mint a tökéletes outfit-fotó: a háttérben mindenki, a fókuszban te.' },
-            k_segit: { joke: 'Segíteni olyan, mint a hoodie zsebe: mindig van benne egy csoki a szomszédnak is.' },
+            k_siker: { joke: 'Az egyéni siker szép dolog, csak nincs kivel koccintani, ha mindenkit lehagytál a rajtnál.' },
+            k_segit: { joke: 'A közösségi összefogás ott kezdődik, amikor költözésnél nem tűnik el hirtelen minden barátodnak a térerője.' },
             s_bizonyitek: { joke: 'Bizonyíték nélkül csak vélemény van: olyan, mint a Discordon az, hogy „szerintem”.' },
             s_megerzes: { joke: 'A megérzés az, ami szerint ma ez a zokni passzol: a fejem csak utólag bólint.' },
             s_adat: { joke: 'A vitát az dönti el, akinek jobb a diagramja, és szebb a színe: a pasztell mindig nyer.' },
             s_jel: { joke: 'Jel az, ha a bolt pont az utolsó pasztell hoodie-t teszi félre neked: ezt a statisztika sem magyarázza.' },
             s_babona: { joke: 'A péntek 13. is csak egy nap: a körömlakk száradási ideje az igazi horror.' },
-            s_szerencse: { joke: 'A szerencsepénz olyan, mint a macskafül: nem biztos, hogy segít, de legalább cuki.' },
+            s_szerencse: { joke: 'A négylevelű lóhere nem biztos, hogy bejön, de legalább addig is a friss levegőn hajolgat az ember.' },
             s_konszenzus: { joke: 'A saját tapasztalatom egy minta: ebből nem lesz statisztika, csak anekdota.' },
             s_elso: { joke: 'Az első benyomás pontos, a második már csak mentegetőzés.' },
             s_dont_esz: { joke: 'Fontos döntésnél Excel, vásárlásnál viszont a „de olyan cuki” szokott nyerni.' },
@@ -417,32 +427,32 @@
             s_sors: { joke: 'A sors jele az, ha ugyanaz a dal szól háromszor egymás után ugyanabban a kávézóban.' },
             s_term: { joke: 'Több természettudomány: végre tudnánk, miért lesz a kék szín a mosás után lila.' },
             s_nephagyo: { joke: 'A népmesékben a csodaszarvas senkit nem zavar: szebb, mint a valóság.' },
-            e_min: { joke: 'A minimálbér olyan, mint a pasztellfesték: szép ötlet, de nem fedi le a problémát.' },
-            e_egyenado: { joke: 'Egykulcsos adó: mint a „one size” térdzokni, valakinek mindig szorít.' },
+            e_min: { joke: 'A fizetés végére maradó hó a legrégebbi magyar csillagászati jelenség.' },
+            e_egyenado: { joke: 'Egykulcsos adónál a matek egyszerű, csak a számla vége nem mindenkinek fáj ugyanúgy.' },
             e_szakszerv: { joke: 'A legjobb szakszervezet az, ahol a gyűlésen mindenki hoz sütit, és senki sem sztrájkol az utolsó szeletért.' },
-            e_verseny: { joke: 'A verseny olyan, mint a kiárusítás: a leggyorsabb viszi a hoodie-t, a lassabb marad a hibás szabású térdzokninál.' },
-            e_alapjov: { joke: 'Étel, lakás, ellátás, és legalább egy pár tisztességes térdzokni: ez a minimum.' },
+            e_verseny: { joke: 'A szabad verseny gyönyörű, amíg a végén nem ugyanaz a két óriáscég marad a pályán.' },
+            e_alapjov: { joke: 'Lakhatás, ellátás, normális kaja — és akkor még a havi internetről nem is beszéltünk.' },
             l_szabadido: { joke: 'Amíg másnak nem árt: a szoknya, a smink és a hajnali anime is magánügy.' },
             l_titok: { joke: 'A telefonom tartalma államtitok: főleg a kétezer képernyőkép és a tizenhét sosem elküldött üzenet.' },
             n_vilag: { joke: 'A világ problémái olyan csoportmunka, ahol mindenki szerint a másik felel az utolsó diáért.' },
-            n_nyitott: { joke: 'Egy ország olyan, mint a Discord-szerver: ha nyitott, jön a tartalom, ha zárt, csak a bot.' },
+            n_nyitott: { joke: 'A zárt ajtó mögött nagy a nyugalom, csak előbb-utóbb elfogy bent a friss levegő.' },
             n_hatarok: { joke: 'A határ egyre inkább olyan, mint a „ne zavarjanak” jelzés a Discordon: csak ajánlás.' },
             n_nyelv3: { joke: 'A „cringe” már magyar, a „rizz” pedig még útlevélre vár.' },
             t_uj: { joke: 'A régi szabály olyan, mint a lyukas zokni: kényelmes, de már rég ki kellett volna dobni.' },
             t_neptanc: { joke: 'A néptánc az egyetlen óra, ahol a „pörögj még” kötelező, és senki sem kérdezi, miért.' },
             t_tisztelet: { joke: 'A tisztelet kétirányú, a Wi-Fi jelszót viszont mindig a fiatal tudja.' },
             t_kozerkolcs: { joke: 'A közerkölcs védelmének legnagyobb ellensége a hosszú Facebook-hozzászólás.' },
-            c_ceg: { joke: 'A nagy cégek és a nagy pártok olyanok, mint a szoknya és a térdzokni: elvileg külön, de a végén mindig összeérnek.' },
+            c_ceg: { joke: 'A nyilvános vita délután öt óráig tart, utána közös vacsora van a sarokasztalnál.' },
             c_titok: { joke: 'A tények ott vannak, csak olyan kisbetűvel, mint a mosási címkén.' },
-            c_jo: { joke: 'Az emberek többsége jó: a buszon hagyott pasztell hoodie-mat is visszahozták.' },
+            c_jo: { joke: 'A buszon felejtett hátizsák visszakerülése még ma is a legolcsóbb hit-erősítő terápia.' },
             c_segit: { joke: 'Ha bajba kerülsz, valaki segít: legalább megkérdezi, jól vagy-e, és közben még a kapucnidat is megigazítja.' }
         },
         RANK: {
-            r_koltseg: { joke: 'A térdzokni-támogatás sajnos nem szerepel a költségvetési sorok között.' },
-            r_ero: { joke: 'A pasztell hoodie nincs a listán, mert az nem erő, hanem páncél.' },
-            r_polgarmester: { joke: 'A lista nulladik pontja persze a macskaszobor a főtéren.' },
-            r_veszely: { joke: 'A legnagyobb veszély a lemerült telefon: az nincs a listán, mert mindenkit érint.' },
-            r_atad: { joke: 'A listán nincs, de a legfontosabb: mindig legyen nála töltő.' }
+            r_koltseg: { joke: 'A „mindenkinek ingyen kávé és klíma a 3-as metrón” opció sajnos lemaradt a szavazólapról.' },
+            r_ero: { joke: 'A pasztell hoodie nincs a listán, mert az nem nemzeti stratégia, hanem alapfelszerelés.' },
+            r_polgarmester: { joke: 'A nulladik napirendi pont persze a főtéri díszkút, amiből senki nem tudja, mikor folyik víz.' },
+            r_veszely: { joke: 'A 2%-os telefon töltő nélkül kimaradt, mert az minden ideológián felül áll.' },
+            r_atad: { joke: 'Plusz egy titkos sor az aljára: sose menj éhesen az IKEA-ba.' }
         },
         HATED: {
             z_ron_s: { joke: 'A kár nem lesz kisebb attól, hogy az elkövető szívből dühös: a padnak mindegy.' },
