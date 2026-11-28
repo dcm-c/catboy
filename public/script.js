@@ -15,6 +15,8 @@ let redditPostsPromise = null;  // A poszt-lista egyszer töltődik be, a főold
 
 const REDDIT_API_URL = '/api/reddit';
 const REDDIT_BACKUP_URL = 'data/reddit_backup.json';
+const REDDIT_FEATURED_URL = '/api/reddit/featured';
+const REDDIT_FEATURED_CONFIG_URL = 'data/featured_posts.json';
 const REDDIT_BLOCKLIST_URL = 'data/hidden_posts.json';
 const SUBREDDIT_URL = 'https://www.reddit.com/r/MagyarFemboyCommunity/';
 
@@ -433,20 +435,78 @@ async function loadRedditImages(gridElement, spinner, statusText, callback) {
 
 
 // --- 6. FŐOLDALI KÁRTYA ---
-async function initHomePage(container) {
-    const posts = await getParsedRedditData();
-    container.textContent = '';
+// A főoldal nem a teljes Reddit-listát tölti le: a /api/reddit/featured csak a kézzel kiválasztott posztokat adja
+// (public/data/featured_posts.json), ezek közül választunk véletlenszerűen.
 
-    if (posts.length === 0) {
-        const note = document.createElement('p');
-        note.className = 'text-center text-muted small mt-3';
-        note.textContent = 'Jelenleg nincs képpel rendelkező poszt.';
-        container.appendChild(note);
-        return;
+// Reddit-link vagy azonosító -> poszt-azonosító ("https://…/comments/1abc23/…" és "t3_1abc23" is jó)
+function extractPostId(entry) {
+    const text = String(entry == null ? '' : entry).trim();
+    const m = text.match(/\/comments\/([a-z0-9]{3,12})/i);
+    const id = (m ? m[1] : text).replace(/^t3_/i, '').toLowerCase();
+    return /^[a-z0-9]{3,12}$/.test(id) ? id : '';
+}
+
+// Véletlenszerűen kiválaszt legfeljebb count elemet (a lista változatlan marad)
+function pickRandom(list, count, rng) {
+    const random = rng || Math.random;
+    const pool = list.slice();
+    const out = [];
+    const n = Math.min(Math.max(0, Math.floor(count) || 0), pool.length);
+    for (let i = 0; i < n; i++) out.push(pool.splice(Math.floor(random() * pool.length), 1)[0]);
+    return out;
+}
+
+function clampShow(value) {
+    const n = Math.round(Number(value));
+    return Number.isFinite(n) ? Math.min(6, Math.max(1, n)) : 1;
+}
+
+async function loadFeaturedPosts() {
+    try {
+        const res = await fetch(REDDIT_FEATURED_URL, { headers: { 'Accept': 'application/json' } });
+        if (res.ok && (res.headers.get('content-type') || '').includes('json')) {
+            const data = await res.json();
+            if (data && Array.isArray(data.posts)) {
+                const posts = data.posts.map((raw) => {
+                    const post = normalizeRedditPost(raw, false);
+                    if (post) post.imageCount = Math.max(post.images.length, Number(raw.imageCount) || 0);
+                    return post;
+                }).filter(Boolean);
+                if (posts.length > 0) return { posts, show: clampShow(data.show) };
+            }
+        }
+    } catch (error) {
+        console.warn('⚠️ A /api/reddit/featured nem elérhető, váltás a helyi adatra:', error);
     }
 
-    const post = posts[0]; // a legfrissebb képes poszt
-    const imageCount = post.images.length;
+    // Tartalék (Worker nélküli, statikus kiszolgálás): a helyi backupból a kiválasztott posztok, ennek hiányában a legfrissebb
+    const all = await getParsedRedditData();
+    let ids = [];
+    let show = 1;
+    try {
+        const res = await fetch(REDDIT_FEATURED_CONFIG_URL);
+        if (res.ok) {
+            const cfg = await res.json();
+            const list = Array.isArray(cfg) ? cfg : (cfg && Array.isArray(cfg.ids) ? cfg.ids : []);
+            ids = list.map(extractPostId).filter(Boolean);
+            if (cfg && !Array.isArray(cfg)) show = clampShow(cfg.show);
+        }
+    } catch (e) { /* a kiemelés-lista nem kötelező */ }
+    let posts = ids.map((id) => all.find((post) => post.id === id)).filter(Boolean);
+    if (posts.length === 0) posts = all.slice(0, 1);
+    return { posts: posts.map((post) => Object.assign({}, post, { imageCount: post.images.length })), show };
+}
+
+function featuredNote(text) {
+    const note = document.createElement('p');
+    note.className = 'text-center text-muted small mt-3';
+    note.textContent = text;
+    return note;
+}
+
+function createFeaturedCard(post) {
+    const card = document.createElement('div');
+    card.className = 'reddit-featured';
 
     const imageLink = document.createElement('a');
     imageLink.href = post.url;
@@ -466,14 +526,12 @@ async function initHomePage(container) {
     img.loading = 'lazy';
     img.referrerPolicy = 'no-referrer';
     img.addEventListener('error', () => {
-        container.textContent = '';
-        const note = document.createElement('p');
-        note.className = 'text-center text-muted small mt-3';
-        note.textContent = 'A kiemelt kép épp nem tölthető be. 😴';
-        container.appendChild(note);
+        card.textContent = '';
+        card.appendChild(featuredNote('A kiemelt kép épp nem tölthető be. 😴'));
     });
 
     imageLink.append(blur, img);
+    const imageCount = post.imageCount || post.images.length;
     if (imageCount > 1) {
         const badge = document.createElement('div');
         badge.className = 'image-count-badge';
@@ -499,7 +557,24 @@ async function initHomePage(container) {
     badgeText.append(makeIcon('fab fa-reddit text-danger'), ' Kiemelt poszt');
     meta.append(author, badgeText);
 
-    container.append(imageLink, heading, meta);
+    card.append(imageLink, heading, meta);
+    return card;
+}
+
+async function initHomePage(container) {
+    const { posts, show } = await loadFeaturedPosts();
+    container.textContent = '';
+
+    if (posts.length === 0) {
+        container.appendChild(featuredNote('Jelenleg nincs képpel rendelkező poszt.'));
+        return;
+    }
+
+    pickRandom(posts, show).forEach((post, i) => {
+        const card = createFeaturedCard(post);
+        if (i > 0) card.classList.add('mt-4');
+        container.appendChild(card);
+    });
 }
 
 
