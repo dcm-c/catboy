@@ -766,37 +766,41 @@ async function initFunnyReviews() {
         const response = await fetch(selectedFile);
         if (!response.ok) throw new Error(`Hiba: ${response.statusText}`);
         const reviewsPool = await response.json();
-        const shuffled = reviewsPool.sort(() => 0.5 - Math.random());
+        // Fisher-Yates keverés (a sort(() => 0.5 - Math.random()) torzít), az eredeti lista érintetlen marad
+        const shuffled = reviewsPool.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
         const selectedReviews = shuffled.slice(0, 9);
         const chunkSize = 3;
 
+        // Minden szöveg textContent-tel kerül az oldalra (az adatfájl tartalma sosem értelmeződik HTML-ként)
+        const make = (tag, cls, text) => {
+            const node = document.createElement(tag);
+            if (cls) node.className = cls;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        };
+
         for (let i = 0; i < selectedReviews.length; i += chunkSize) {
             const chunk = selectedReviews.slice(i, i + chunkSize);
-            const slideDiv = document.createElement('div');
-            slideDiv.className = `carousel-item ${i === 0 ? 'active' : ''}`;
-            let rowHtml = '<div class="row g-4 justify-content-center">';
+            const slideDiv = make('div', `carousel-item ${i === 0 ? 'active' : ''}`.trim());
+            const row = make('div', 'row g-4 justify-content-center');
 
             chunk.forEach((review, index) => {
-                let starHtml = '';
-                for (let k = 0; k < 5; k++) {
-                    starHtml += k < review.stars ? '<i class="fas fa-star"></i>' : '<i class="far fa-star"></i>';
-                }
-                const hideClass = (index === 2) ? 'd-none d-lg-block' : '';
-                rowHtml += `
-                <div class="col-lg-4 col-md-6 col-12 ${hideClass}">
-                    <div class="review-card h-100">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="fw-bold text-pink">${review.name}</span>
-                            <small class="text-muted">${review.date}</small>
-                        </div>
-                        <div class="stars mb-2">${starHtml}</div>
-                        <h5 class="fw-bold">${review.title}</h5>
-                        <p class="text-muted mb-0">"${review.desc}"</p>
-                    </div>
-                </div>`;
+                const col = make('div', `col-lg-4 col-md-6 col-12${index === 2 ? ' d-none d-lg-block' : ''}`);
+                const card = make('div', 'review-card h-100');
+                const head = make('div', 'd-flex justify-content-between align-items-center mb-2');
+                head.append(make('span', 'fw-bold text-pink', String(review.name)), make('small', 'text-muted', String(review.date)));
+                const stars = make('div', 'stars mb-2');
+                const filled = Math.max(0, Math.min(5, Math.round(Number(review.stars) || 0)));
+                for (let k = 0; k < 5; k++) stars.appendChild(makeIcon(k < filled ? 'fas fa-star' : 'far fa-star'));
+                card.append(head, stars, make('h5', 'fw-bold', String(review.title)), make('p', 'text-muted mb-0', `"${review.desc}"`));
+                col.appendChild(card);
+                row.appendChild(col);
             });
-            rowHtml += '</div>';
-            slideDiv.innerHTML = rowHtml;
+            slideDiv.appendChild(row);
             track.appendChild(slideDiv);
         }
     } catch (error) {

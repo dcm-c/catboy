@@ -248,7 +248,7 @@ export function aggregateTest(rows) {
 function json(obj, status, headers) {
     return new Response(JSON.stringify(obj), {
         status: status || 200,
-        headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, headers || {}),
+        headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }, headers || {}),
     });
 }
 

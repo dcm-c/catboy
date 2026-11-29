@@ -332,8 +332,9 @@
                                 <p class="text-muted text-center small mb-4">Töltsd ki az alábbi mezőket, és a moderátor
                                     cica-bíróság felülbírálja az esetedet.</p>
                                 <form action="https://formspree.io/f/xbdvgyzw" method="POST" data-privacy-gate>
+                                    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" value="">
                                     <div class="mb-3">
-                                        <label class="form-label fw-bold small">Melyik platformról lettél
+                                        <label class="form-label fw-bold small" for="banPlatform">Melyik platformról lettél
                                             kitiltva?</label>
                                         <select name="platform" id="banPlatform" class="form-select rounded-pill"
                                             required>
@@ -343,23 +344,23 @@
                                     </div>
 
                                     <div class="mb-3">
-                                        <label class="form-label fw-bold small">Felhasználóneved (Discord tag vagy
+                                        <label class="form-label fw-bold small" for="banUsername">Felhasználóneved (Discord tag vagy
                                             Reddit u/ név):</label>
-                                        <input type="text" name="username" class="form-control rounded-pill"
+                                        <input type="text" id="banUsername" name="username" maxlength="80" autocomplete="off" class="form-control rounded-pill"
                                             placeholder="pl. catboy#1234 vagy u/catboy" required>
                                     </div>
 
                                     <div class="mb-3">
-                                        <label class="form-label fw-bold small">Röviden, mi volt a kitiltás oka? (Max
-                                            1-2 mondat)</label>
-                                        <input type="text" name="short_reason" class="form-control rounded-pill"
+                                        <label class="form-label fw-bold small" for="banReason">Röviden, mi volt a kitiltás oka? (Max.
+                                            1–2 mondat)</label>
+                                        <input type="text" id="banReason" name="short_reason" maxlength="300" class="form-control rounded-pill"
                                             placeholder="pl. Túl sok NSFW mémet küldtem rossz csatornába" required>
                                     </div>
 
                                     <div class="mb-3">
-                                        <label class="form-label fw-bold small">Bővebb kifejtés (Miért érdemelsz
+                                        <label class="form-label fw-bold small" for="banEssay">Bővebb kifejtés (Miért érdemelsz
                                             unbant?):</label>
-                                        <textarea name="appeal_essay" class="form-control" rows="5"
+                                        <textarea id="banEssay" name="appeal_essay" maxlength="3000" class="form-control" rows="5"
                                             placeholder="Itt írhatsz regényt arról, hogy miért bántad meg a bűneidet, és miért leszel jó cica legközelebb..."
                                             style="border-radius: 15px;" required></textarea>
                                     </div>

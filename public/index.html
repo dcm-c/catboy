@@ -84,7 +84,7 @@
                 <div class="col-lg-5 col-md-6">
                     <div class="custom-card p-4 h-100">
                         <h3 class="h4 mb-3"><i class="fab fa-discord" style="color: #5865F2;"></i> Discord Szerver</h3>
-                        <a href="https://discord.gg/ArqcMnGnsu" target="_blank"
+                        <a href="https://discord.gg/ArqcMnGnsu" target="_blank" rel="noopener"
                             class="btn-social-custom btn-discord">Csatlakozás
                             🚀</a>
 
@@ -99,7 +99,7 @@
                         <h3 class="h4 mb-3"><i class="fab fa-reddit" style="color: #FF4500;"></i> Reddit
                             Közösség
                         </h3>
-                        <a href="https://reddit.com/r/MagyarFemboyCommunity" target="_blank"
+                        <a href="https://reddit.com/r/MagyarFemboyCommunity" target="_blank" rel="noopener"
                             class="btn-social-custom btn-reddit">Irány a Subreddit 🧡</a>
                         <div id="reddit-content" class="mt-3">
                             <div class="text-center py-5">Betöltés... 🔄</div>
@@ -319,20 +319,21 @@
                             <p class="text-muted">Kérdésed van? Vagy csak beköszönnél?</p>
                         </div>
                         <form action="https://formspree.io/f/xvgeqprb" method="POST" data-privacy-gate>
+                            <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" value="">
                             <div class="mb-3">
-                                <label class="form-label fw-bold">Beceneved ✨</label>
-                                <input type="text" name="name" class="form-control" placeholder="Pl. CukiFemboy99"
-                                    required>
+                                <label class="form-label fw-bold" for="contact-name">Beceneved ✨</label>
+                                <input type="text" id="contact-name" name="name" class="form-control" placeholder="Pl. CukiFemboy99"
+                                    required maxlength="60" autocomplete="nickname">
                             </div>
                             <div class="mb-3">
-                                <label class="form-label fw-bold">Email címed 📧</label>
-                                <input type="email" name="email" class="form-control" placeholder="email@cim.hu"
-                                    required>
+                                <label class="form-label fw-bold" for="contact-email">Email címed 📧</label>
+                                <input type="email" id="contact-email" name="email" class="form-control" placeholder="email@cim.hu"
+                                    required maxlength="120" autocomplete="email">
                             </div>
                             <div class="mb-3">
-                                <label class="form-label fw-bold">Üzeneted 💬</label>
-                                <textarea name="message" class="form-control" rows="5"
-                                    placeholder="Szia! Az lenne a kérdésem..." required></textarea>
+                                <label class="form-label fw-bold" for="contact-message">Üzeneted 💬</label>
+                                <textarea id="contact-message" name="message" class="form-control" rows="5"
+                                    placeholder="Szia! Az lenne a kérdésem..." required maxlength="3000"></textarea>
                             </div>
                             <button type="submit" class="btn btn-primary-custom w-100">Küldés 🚀</button>
                         </form>
