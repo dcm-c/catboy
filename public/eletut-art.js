@@ -370,10 +370,11 @@
         var wall = WALLS[h] || WALLS.szulo, floor = FLOORS[h] || FLOORS.szulo;
         var sky = SEASON_SKY[seasonOf(v.month || 0)];
         var big = h === 'lakas';
+        var RU = 'rm' + (v.uid || '');   // egyedi azonosító-előtag: több szoba egy oldalon ne írja felül egymás színátmenetét/kivágását
 
-        out.push('<defs><linearGradient id="rm-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sky[0] + '"/><stop offset="1" stop-color="' + sky[1] + '"/></linearGradient></defs>');
+        out.push('<defs><linearGradient id="' + RU + '-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sky[0] + '"/><stop offset="1" stop-color="' + sky[1] + '"/></linearGradient></defs>');
         out.push(flat(0, 0, 400, WB, wall));
-        out.push('<defs><linearGradient id="rm-ao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3562" stop-opacity=".1"/><stop offset="1" stop-color="#4a3562" stop-opacity="0"/></linearGradient></defs>' + flat(0, 0, 400, 56, 'url(#rm-ao)'));
+        out.push('<defs><linearGradient id="' + RU + '-ao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3562" stop-opacity=".1"/><stop offset="1" stop-color="#4a3562" stop-opacity="0"/></linearGradient></defs>' + flat(0, 0, 400, 56, 'url(#' + RU + '-ao)'));
         out.push(flat(0, WB - 34, 400, 34, shade(wall, -0.035)));            // lambéria
         out.push(flat(0, WB - 35, 400, 2, shade(wall, -0.1)));
         out.push(flat(0, WB - 2, 400, 5, shade(wall, 0.35)) + flat(0, WB + 3, 400, 1.2, shade(wall, -0.25), 'opacity=".5"')); // szegélylista
@@ -385,11 +386,11 @@
         var wx = big ? 240 : 258, wy = big ? 32 : 38, ww = big ? 120 : 88, wh = big ? 128 : 100;
         box('window', 'wall', wx - 8, wy - 5, wx + ww + 8, wy + wh + 8);
         out.push(rect(wx - 5, wy - 5, ww + 10, wh + 10, '#ffffff', 'rx="5" stroke="#c9b8d8" stroke-width=".9"'));
-        out.push(rect(wx, wy, ww, wh, 'url(#rm-sky)', 'rx="2" stroke="#c9b8d8" stroke-width=".9"'));
+        out.push(rect(wx, wy, ww, wh, 'url(#' + RU + '-sky)', 'rx="2" stroke="#c9b8d8" stroke-width=".9"'));
         var si = seasonOf(v.month || 0);
         // kilátás: az égen felhők és nap, lent az évszaknak megfelelő domb és fa (az ablakba vágva)
         var hill = ['#bfe8b8', '#9fdc9a', '#e9b878', '#fbfbff'][si], hill2 = ['#a7dca4', '#86cc86', '#d9a060', '#e6eefa'][si];
-        out.push('<clipPath id="rm-wclip"><rect x="' + wx + '" y="' + wy + '" width="' + ww + '" height="' + wh + '" rx="2"/></clipPath>');
+        out.push('<clipPath id="' + RU + '-wclip"><rect x="' + wx + '" y="' + wy + '" width="' + ww + '" height="' + wh + '" rx="2"/></clipPath>');
         var view = '';
         var fx = !!v.fx, ph = fx ? (Number(v.clock) || 0) : 0;
         function adl(period, off) { return 'animation-delay:-' + (((ph + (off || 0)) % period + period) % period).toFixed(2) + 's'; }
@@ -428,7 +429,7 @@
             // alkalmi madár: lassan átrepül az ablakon (a ciklus nagy részében rejtve)
             view += '<g class="bird" style="--bw:' + (ww + 24) + 'px;' + adl(34, 9) + '" opacity="0"><g transform="translate(' + (wx - 12) + ' ' + (wy + wh * 0.3).toFixed(1) + ')"><path class="wing" d="M-4 0 Q-2 -3.4 0 0 Q2 -3.4 4 0" fill="none" stroke="#5a4a72" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></g></g>';
         }
-        out.push('<g clip-path="url(#rm-wclip)">' + view + '</g>');
+        out.push('<g clip-path="url(#' + RU + '-wclip)">' + view + '</g>');
         // az ablakon beeső fény: a padlóra vetülő, négy részre osztott világos folt (az évszak színében)
         var lc = ['#fffbe0', '#fff6c8', '#ffe2b8', '#eaf3ff'][si];
         var lx0 = wx - 6, lx1 = wx + ww + 6;

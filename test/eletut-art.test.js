@@ -334,3 +334,12 @@ test('az ablak nappal-éjszaka ciklusa csak az élő (fx) nézetben van, a stati
     // ugyanaz az óra ugyanazt a fázist adja
     assert.equal(A.room(Object.assign({ fx: true, clock: 50 }, base)), live);
 });
+
+test('két, különböző uid-del rajzolt szoba azonosítói nem ütköznek (az évszak-égbolt és az ablakkivágás szobánként külön)', () => {
+    const mk = (uid, month) => A.room(Object.assign({}, BASE, { outfit: {}, housing: 'szoba', decor: {}, pets: {}, scale: 1, uid, month }));
+    const a = mk('ga', 0), b = mk('gb', 6);
+    const ids = s => [...s.matchAll(/ id="([^"]+)"/g)].map(m => m[1]).filter(i => /sky|wclip|-ao$/.test(i));
+    assert.ok(ids(a).length >= 2, 'a szoba égbolt/kivágás azonosítókat használ');
+    const shared = ids(a).filter(i => ids(b).includes(i));
+    assert.deepEqual(shared, [], 'közös azonosító két szoba között: ' + shared.join(', '));
+});
