@@ -119,7 +119,7 @@
         { id: 't_tisztelet', tier: 3, text: 'A fiataloknak jobban kellene tisztelniük az idősebbeket.', w: { t: 1 }, help: 'Tisztelet és generációk: elvárható-e az idősek előtti tisztelet.' },
         { id: 't_kiserlet', tier: 3, text: 'Teljesen rendben van, ha valaki felnőttként szakít a klasszikus élettervvel (házasság, saját ház, két gyerek), és szokatlan életformát választ.', w: { t: -1 }, help: 'Új, nem hagyományos életutak és családformák elfogadása.' },
         { id: 't_divat', tier: 3, text: 'A ruházat, a frizura és az életmód mindenkinek magánügye, akármilyen szokatlan.', w: { t: -1, l: -0.3 }, help: 'Egyéni stílus és a társadalmi elvárások viszonya.' },
-        { id: 't_kozerkolcs', tier: 3, text: 'A közerkölcs védelme a társadalom feladata is, nem csak a magánügyé.', w: { t: 1, l: 0.3 }, help: 'Erkölcs és közösség: a társadalom szerepe.' },
+        { id: 't_kozerkolcs', tier: 3, text: 'A közerkölcs védelme a társadalom feladata is, nemcsak a magánügyé.', w: { t: 1, l: 0.3 }, help: 'Erkölcs és közösség: a társadalom szerepe.' },
         // Bizalom (c)
         { id: 'c_ceg', tier: 2, text: 'A nagy cégek és a nagy pártok a háttérben végül úgyis összejátszanak.', w: { c: 1 }, help: 'Bizalom a hatalmi szereplők közti verseny valódiságában.' },
         { id: 'c_ig', tier: 3, text: 'Aki sokat ígér, az keveset tart be.', w: { c: 1 }, help: 'Ígéretek és teljesítés: a szavak hitele.', joke: 'A kampányplakáton minden mosolyogva ígér.' },
@@ -188,7 +188,7 @@
         { id: 'z_kes1', role: 'D', tier: 1, text: 'Instant idegbaj, amikor valaki krónikusan elkésik, és közben negyedórája azt hazudja, hogy „már a sarkon vagyok”.', h: { keses: 1 }, joke: 'A „már úton vagyok” általában a fürdőszoba és a cipősszekrény közti utat jelenti.' },
         { id: 'z_kes_r', role: 'R', tier: 1, text: 'A késés nem nagy ügy: a megbeszélt időpont inkább irányadó, mint kötelező.', h: { keses: -1 }, joke: 'A „negyed óra csúszás” nálunk akadémiai negyed.' },
         { id: 'z_kes_s', role: 'S', tier: 2, text: 'A késés akkor is zavar, ha az illető kedves és elnézést kér: az én időm ettől még elment.', h: { keses: 1 } },
-        // Sorbaállás és előzés
+        // Sorbanállás és előzés
         { id: 'z_sor1', role: 'D', tier: 1, text: 'Ki nem állhatom, amikor valaki a sorban vagy a dugóban pofátlanul kikerüli a többieket, és bevág előre.', h: { sorban: 1 }, joke: 'A pénztárnál elhangzó „csak egy gyors kérdésem lenne” ritkán rövidebb egy évadnál.' },
         { id: 'z_sor_r', role: 'R', tier: 1, text: 'Ha valakinek tényleg sietnie kell, nem baj, ha egy kicsit előrébb megy a sorban.', h: { sorban: -1 } },
         { id: 'z_sor_s', role: 'S', tier: 2, text: 'A sorban tolakodás akkor is zavar, ha az illető udvariasan kér: a többiek is dolgozni mennének.', h: { sorban: 1 } },
@@ -278,7 +278,7 @@
     var RANK = [
         {
             id: 'r_koltseg', tier: 1, text: 'Váratlanul találtál 1000 milliárd forintot az államkassza kanapéja mögött (stadionra most nem költhető). Milyen sorrendben szórnád szét?',
-            help: 'Koppints sorban a lehetőségekre: az első kapja a legtöbbet, az ötödik csak aprót. Az utolsót magunk kitöltjük.',
+            help: 'Koppints sorban a lehetőségekre: az első kapja a legtöbbet, az ötödik csak aprót. Az utolsót magunk töltjük ki.',
             opts: [
                 { id: 'r_koltseg_a', text: 'Kórházak, rendelők és szociális védőháló', w: { e: 0.9 } },
                 { id: 'r_koltseg_b', text: 'Modern hadsereg és megerősített határvédelem', w: { m: 0.9 } },
@@ -327,7 +327,7 @@
                 { id: 'r_atad_a', text: 'Kérdezz, kísérletezz és ellenőrizd a tényeket!', w: { s: -0.9 } },
                 { id: 'r_atad_b', text: 'Őrizd meg a gyökereidet, az ünnepeket és a családi történeteket!', w: { t: 0.9 } },
                 { id: 'r_atad_c', text: 'Állj a saját lábadra, és ne mások elvárásai szerint élj!', w: { k: -0.9 } },
-                { id: 'r_atad_d', text: 'Merj bízni az emberekben, a világ nem csak ellenségekből áll!', w: { c: -0.9 } },
+                { id: 'r_atad_d', text: 'Merj bízni az emberekben, a világ nemcsak ellenségekből áll!', w: { c: -0.9 } },
                 { id: 'r_atad_e', text: 'Ne engedd, hogy bárki megmondja, hogyan élj vagy mit gondolj!', w: { l: -0.9 } }
             ]
         }
@@ -342,7 +342,7 @@
         VALUE: {
             // ---- szöveg is változik ----
             t_divat: { text: 'A ruházat (akár szoknya a fiúnak), a frizura és az életmód mindenkinek magánügye, akármilyen szokatlan.', help: 'Egyéni stílus (ruha, haj, életmód) és a társadalmi elvárások viszonya.', joke: 'A hajszín és a körömlakk magánügy, a nagyi véleménye viszont ingyen jár hozzá.' },
-            moderal: { text: 'A közösségi oldalakon és a Discord-szervereken a károsnak ítélt tartalmat gyorsan le kell venni, még ha néha tévedésből is.', help: 'Gyors tartalomszűrés közösségi felületeken: elfogadod-e, hogy néha tévedésből is töröl.', joke: 'A moderátor a Discord-szerver rendőre: néha túlbuzgó, de nélküle a #általános felrobban.' },
+            moderal: { text: 'A közösségi oldalakon és a Discord-szervereken a károsnak ítélt tartalmat gyorsan le kell venni, még ha néha tévedésből is.', help: 'Gyors tartalomszűrés közösségi felületeken: elfogadod-e, hogy néha tévedésből is töröl.', joke: 'A moderátor a Discord-szerver rendőre: néha túlbuzgó, de nélküle az #általános felrobban.' },
             haver: { text: 'Az igazi ügyek mindig a háttérben, haverok között vagy privát csoportchaten dőlnek el.', help: 'Szerinted a fontos döntések nem hivatalos úton, ismeretségek és privát csoportok között születnek-e.', joke: 'A mai háttér a privát Discord-csatorna: ott dől el, ki hozza a sütit.' },
             g_muanyag: { text: 'Az eldobható műanyag poharakat, szívószálakat és zacskókat be kellene tiltani.', joke: 'A tiltás után kiderül, ki viszi magával a saját fém szívószálát a boba teához.' },
             g_fogyaszt: { text: 'Kevesebbet kellene vásárolnunk: kevesebb ruhát (még pasztell hoodie-t is), kevesebb műszaki cikket, kevesebb csomagolást.', help: 'A mértékletes fogyasztás szükségességéről kérdezünk, nem egy konkrét termékről.', joke: 'A harmadik pasztell hoodie már nem vásárlás, hanem színkorrekció.' },
@@ -431,7 +431,7 @@
             e_egyenado: { joke: 'Egykulcsos adónál a matek egyszerű, csak a számla vége nem mindenkinek fáj ugyanúgy.' },
             e_szakszerv: { joke: 'A legjobb szakszervezet az, ahol a gyűlésen mindenki hoz sütit, és senki sem sztrájkol az utolsó szeletért.' },
             e_verseny: { joke: 'A szabad verseny gyönyörű, amíg a végén nem ugyanaz a két óriáscég marad a pályán.' },
-            e_alapjov: { joke: 'Lakhatás, ellátás, normális kaja — és akkor még a havi internetről nem is beszéltünk.' },
+            e_alapjov: { joke: 'Lakhatás, ellátás, normális kaja – és akkor még a havi internetről nem is beszéltünk.' },
             l_szabadido: { joke: 'Amíg másnak nem árt: a szoknya, a smink és a hajnali anime is magánügy.' },
             l_titok: { joke: 'A telefonom tartalma államtitok: főleg a kétezer képernyőkép és a tizenhét sosem elküldött üzenet.' },
             n_vilag: { joke: 'A világ problémái olyan csoportmunka, ahol mindenki szerint a másik felel az utolsó diáért.' },
@@ -444,7 +444,7 @@
             t_kozerkolcs: { joke: 'A közerkölcs védelmének legnagyobb ellensége a hosszú Facebook-hozzászólás.' },
             c_ceg: { joke: 'A nyilvános vita délután öt óráig tart, utána közös vacsora van a sarokasztalnál.' },
             c_titok: { joke: 'A tények ott vannak, csak olyan kisbetűvel, mint a mosási címkén.' },
-            c_jo: { joke: 'A buszon felejtett hátizsák visszakerülése még ma is a legolcsóbb hit-erősítő terápia.' },
+            c_jo: { joke: 'A buszon felejtett hátizsák visszakerülése még ma is a legolcsóbb hiterősítő terápia.' },
             c_segit: { joke: 'Ha bajba kerülsz, valaki segít: legalább megkérdezi, jól vagy-e, és közben még a kapucnidat is megigazítja.' }
         },
         RANK: {
@@ -494,7 +494,7 @@
             z_hen_r: { joke: 'A büszkeség akkor szép, ha nem a harmadik mondatban kezdődik.' },
             z_hen_s: { joke: 'A tény nem lesz szimpatikusabb attól, hogy igaz: legfeljebb hosszabb a mondat.' },
             x_kes_sor: { joke: 'A késő és az előbbre furakodó ugyanaz az ember: csak a helyszín más.' },
-            x_sor_oko: { joke: 'A sorban tolakodó legalább nem mond közbe.' },
+            x_sor_oko: { joke: 'A sorban tolakodó legalább nem vág közbe.' },
             x_oko_ige: { joke: 'Az elfelejtett ígéret legalább nem szól közbe.' },
             x_ige_kut: { joke: 'A kutyapiszkot legalább szagról lehet észrevenni, az üres ígéretet csak később.' },
             x_kut_ren: { joke: 'A mosatlant legalább el lehet mosni.' },

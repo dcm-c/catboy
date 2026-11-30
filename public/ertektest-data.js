@@ -71,7 +71,7 @@
         { id: 'hirek', text: 'A híreket mindig fenntartással olvasom: mindenkinek van valami érdeke.', w: { c: 1 } },
         { id: 'vallalkozo', text: 'A cégek és vállalkozások adóterheit általánosan csökkenteni kellene: minél több pénz marad a gazdaságban, annál jobban jár mindenki.', w: { e: -1 } },
         { id: 'allam', text: 'Az állam ne szóljon bele, mit eszem, iszom vagy mit csinálok a négy fal között.', w: { l: -1 } },
-        { id: 'unnep', text: 'A nemzeti ünnepek hangulatát (kokárda, himnusz) meg kell őrizni, nem csak a hosszú hétvégét.', w: { n: 1, t: 0.7 } },
+        { id: 'unnep', text: 'A nemzeti ünnepek hangulatát (kokárda, himnusz) meg kell őrizni, nemcsak a hosszú hétvégét.', w: { n: 1, t: 0.7 } },
         { id: 'kakaos', text: 'A régi világ kiszámíthatóbb és élhetőbb volt: a mai állandó rohanás és újítás többet vett el, mint amennyit adott.', joke: 'Ráadásul régen a kakaós csigában tényleg volt kakaó, nem csak barna remény.', w: { t: 1, c: 0.5 } },
         { id: 'civil', text: 'A civil szervezetek és az önkéntesek többet tesznek a közért, mint a pártok.', w: { c: 0.5, e: 0.3, k: 0.4 } },
         { id: 'albi', text: 'Az albérletárakat szabályozni kellene: a lakhatás nem luxus.', w: { e: 1 } },
@@ -176,7 +176,7 @@
         },
         {
             id: 'kocsma', emoji: '🍺', title: 'A Kocsmaasztali Népbölcs', v: { e: 0.2, l: -0.2, n: 0.4, t: 0.3, c: 0.5, g: -0.1, m: 0.2, d: 0.9, k: 0.3, s: 0.5 },
-            desc: 'Nem járt egyetemre, de az élet iskoláját kitűnőre végezte. Szerinted a szakértők a térképet ismerik, te viszont a terepet. Egy korsó mellett az egész világ megoldható, legalábbis a következő körig.',
+            desc: 'Nem jártál egyetemre, de az élet iskoláját kitűnőre végezted. Szerinted a szakértők a térképet ismerik, te viszont a terepet. Egy korsó mellett az egész világ megoldható, legalábbis a következő körig.',
             sunday: 'Ebéden te vagy, aki kijelenti: „Nem kell ahhoz tanulmány, hogy ezt lássa az ember.” Mindenki bólint, mert megkapta a levest.'
         },
         {
@@ -197,7 +197,7 @@
         { id: 'rongalas', name: 'Rongálás', blurb: 'amikor a közös dolgot összefirkálják, eltörik, leszerelik', roast: 'Szerinted a pad nem a „senkié”, hanem mindenkié. A filctollas „művész” nálad nem festő, hanem tettes, a törött hinta pedig nem ártatlan baleset.' },
         { id: 'kornyezet', name: 'Környezetszennyezés', blurb: 'amikor a természetet vagy a közteret kukának nézik', roast: 'Nálad a szemét nem a kuka mellett kezdődik, hanem a gondolkodásban. Az erdő nem szeméttelep, és a „majd valaki összeszedi” nem hatástanulmány.' },
         { id: 'figyelem', name: 'Figyelmetlenség', blurb: 'amikor valaki hozzád szól, de közben a telefonját nézi', roast: 'Te még meghallod, ha beszélnek hozzád. A „mondj még egyszer, nem hallottam” és a fél füllel hallgatás nálad udvariatlanság, nem divat.' },
-        { id: 'tragar', name: 'Trágárság', blurb: 'amikor minden második szó káromkodás', roast: 'Szerinted a káromkodás nem erő, hanem szókincs-hiány. Nálad a jó vita érvekből áll, nem sértésekből, és a gyerekek jelenlétében kétszer is.' },
+        { id: 'tragar', name: 'Trágárság', blurb: 'amikor minden második szó káromkodás', roast: 'Szerinted a káromkodás nem erő, hanem szókincshiány. Nálad a jó vita érvekből áll, nem sértésekből, és a gyerekek jelenlétében kétszer is.' },
         { id: 'szexizmus', name: 'Szexizmus', blurb: 'amikor valakit a neme miatt néznek le vagy kezelnek másképp', roast: 'Nálad a nem nem képesség. A „férfi dolog” és a „női dolog” kifejezések gyanúsan hasonlítanak a „mert mindig is így volt” érvre.' },
         { id: 'anarchia', name: 'Szabálytalan zűrzavar', blurb: 'amikor senki nem tartja be a szabályt, és nincs, aki számon kérje', roast: 'Neked a piros lámpa nem javaslat. A „szabad ország” még nem azt jelenti, hogy a lépcsőház a tiéd, és a rend nálad nem elnyomás, hanem a közös élet alapja.' },
         { id: 'tolvaj', name: 'Lopás és csalás', blurb: 'amikor valaki más pénzét, munkáját vagy ötletét viszi', roast: 'Szerinted a „mindenki lop” nem mentség, és a „csak egy kicsit” sem. A közös hűtőből eltűnt joghurt nálad nem apróság, hanem jellemvizsga.' },
@@ -205,8 +205,8 @@
         { id: 'pletyka', name: 'Pletyka és hátbatámadás', blurb: 'amikor a hátad mögött beszélnek rólad, szemben meg mosolyognak', roast: 'Nálad az őszinte szembeszólás többet ér a háttérbeszélgetésnél. A „csak mondom” és a „én nem mondtam semmit” után te már tudod, mi következik.' },
         { id: 'potyazo', name: 'Lógás és potyázás', blurb: 'amikor más dolgozik, ő meg kihasználja', roast: 'Nálad a „majd a másik megcsinálja” a legnagyobb bűn. A közös munkából nem lehet lógni, a közös kasszából meg nem lehet ingyen élni.' },
         { id: 'keses', name: 'Késés és megbízhatatlanság', blurb: 'amikor valaki rendszeresen elkésik, vagy az utolsó pillanatban mond le', roast: 'Neked a megbeszélt időpont nem ajánlás, hanem ígéret. A „már úton vagyok” nálad akkor érvényes, ha tényleg úton van, nem az előszobában. Az idő mindenkié, csak a késők nem hajlandók ezt tudomásul venni.' },
-        { id: 'sorban', name: 'Sorbaállás és előzés', blurb: 'amikor valaki a sorban vagy a forgalomban mindenki elé akar kerülni', roast: 'Nálad a sor szent: aki előretolakszik, az nem siet, hanem csal. A „csak egy kérdésem lenne” a pénztárnál vészjelzés, a türelmes várakozás pedig a civilizáció egyik utolsó fényes pontja.' },
-        { id: 'okos', name: 'Fölényeskedés és közbevágás', blurb: 'amikor valaki mindent jobban tud, és még be sem fejezted a mondatot', roast: 'Te végighallgatod a másikat, mielőtt kijavítod. A „ezt én is tudom” és a közbevágás nálad nem lendület, hanem rossz szokás. A jó beszélgetésben mindenki befejezheti a mondatát, legalább az elsőt.' },
+        { id: 'sorban', name: 'Sorbanállás és előzés', blurb: 'amikor valaki a sorban vagy a forgalomban mindenki elé akar kerülni', roast: 'Nálad a sor szent: aki előretolakszik, az nem siet, hanem csal. A „csak egy kérdésem lenne” a pénztárnál vészjelzés, a türelmes várakozás pedig a civilizáció egyik utolsó fényes pontja.' },
+        { id: 'okos', name: 'Fölényeskedés és közbevágás', blurb: 'amikor valaki mindent jobban tud, és még be sem fejezted a mondatot', roast: 'Te végighallgatod a másikat, mielőtt kijavítod. Az „ezt én is tudom” és a közbevágás nálad nem lendület, hanem rossz szokás. A jó beszélgetésben mindenki befejezheti a mondatát, legalább az elsőt.' },
         { id: 'igeret', name: 'Üres ígéret', blurb: 'amikor valaki megígér valamit, és eszében sincs megtartani', roast: 'Nálad az „ott leszek” és a „megcsinálom” fogadalom, nem hangulatjelentés. Az „írok még” szerinted nem udvariassági forma, hanem tartozás. Ezért nehéz veled: komolyan veszed, amit mondanak.' },
         { id: 'kutya', name: 'Gazdátlan kutyapiszok', blurb: 'amikor a kutyás nem szedi fel, amit a kutyája otthagyott', roast: 'Szerinted a séta végén a zacskó nem opció, hanem a kutyatartás záradéka. A járdán a szabad szemmel is látható „meglepetések” nálad nem helyi színek, hanem bűnjelek, amelyekbe ráadásul belelép az ember.' },
         { id: 'rendetlen', name: 'Rendetlenség a közös térben', blurb: 'amikor mások után kell elmosogatni, felmosni vagy összeszedni', roast: 'A közös konyha nálad nem szabad préri, hanem közös felelősség. A mosogatóban álló halom edényt múzeumnak látod, amelynek nincs nyitvatartása, de van felelőse.' },
@@ -341,7 +341,7 @@
         albi: 'Szabályozzon-e az állam albérlet-árakat, vagy hagyjuk a piacra.',
         fegyelem: 'Iskolai rend: egyenruha, szigorú szabályok kontra szabadabb légkör.',
         bevandor: 'Szigorú feltételekhez kötött letelepedés: egyetértesz-e a szigorú irányvonallal.',
-        nyugdij: 'Az idős kori ellátás: elsősorban saját felelősség vagy állami feladat.',
+        nyugdij: 'Az időskori ellátás: elsősorban saját felelősség vagy állami feladat.',
         masodik: 'Ha valaki hibázik, jár-e neki második esély. (A következő iker-kérdésnél az ellenkezőjét kérdezzük.)',
         panasz: 'Személyes tapasztalatod arról, mennyire reagálnak a hivatalok a panaszra.',
         kisbolt: 'A hagyományok megőrzése vagy az újítás számít-e nálad többet.',
@@ -368,7 +368,7 @@
         l_hazug: 'Ez a „soha” szó komolyan veendő: nem „ritkán”, hanem egyszer sem.',
         l_eperc: 'Pontosan erre gondolunk: azt mondod, mindjárt ott vagy, de még indulni sem indultál.',
         l_feltetel: 'Teljes szöveg, sorról sorra, minden alkalommal. Nem a diagonális olvasás.',
-        l_telefon: 'A „csak egy percre” pillantás és az elröpült idő: soha egyetlen alkalommal sem.',
+        l_telefon: 'A „csak két percre” pillantás és az elröpült idő: soha egyetlen alkalommal sem.',
         l_kulcs: 'Ellenőrző kérdés: ez szinte mindenkivel megtörtént, ezért itt az „egyetértek” az őszinte válasz.',
         l_bolint: 'Ellenőrző kérdés: szinte mindenki bólintott már úgy, hogy nem értett mindent, ezért itt az „egyetértek” az őszinte válasz.',
         l_nev: 'Ellenőrző kérdés: ez gyakorlatilag mindenkivel előfordult, ezért itt az „egyetértek” az őszinte válasz.'
@@ -602,7 +602,7 @@
         { v: 1, date: '2026-10-24', note: 'Az első kiadás: öt tengely, az utált értékek politikai-ideológiai dolgok voltak (pénzhajhászás, parancsuralom, pátosz és társaik).' },
         { v: 2, date: '2026-10-25', note: 'Az utált értékek társadalmi bosszantó dolgok lettek (rongálás, környezetszennyezés, figyelmetlenség, trágárság, szexizmus és társaik); még mindig öt tengely.' },
         { v: 3, date: '2026-10-25', note: 'Tíz tengelyes értékrend (gyors 50, részletes 100, extra hosszú 150 állítással), megbízhatósági jelzés minden eredményhez, az utált értékek és az előítélet-barométer opcionális, bonyolultabb és tükrösebb kérdésekkel, kategóriánkénti megosztható képek.' },
-        { v: 4, date: '2026-10-27', note: 'Nyolc új utált érték (késés, sorbaállás és előzés, fölényeskedés, üres ígéret, kutyapiszok, rendetlenség, spoilerezés, hencegés): összesen 18 skála az utált értékek és előítéletek részben, hosszabb B résszel. A gyors mód körei a klasszikus tíz értékkel maradtak.' },
+        { v: 4, date: '2026-10-27', note: 'Nyolc új utált érték (késés, sorbanállás és előzés, fölényeskedés, üres ígéret, kutyapiszok, rendetlenség, spoilerezés, hencegés): összesen 18 skála az utált értékek és előítéletek részben, hosszabb B résszel. A gyors mód körei a klasszikus tíz értékkel maradtak.' },
         { v: 5, date: '2026-11-17', note: 'A részletes és az extra hosszú teszthez opcionális C rész: a femboy-típus teszt (32 állítás). A válaszai kis súllyal beleszámítanak a tíz értéktengelybe, az eredményben megjelenik a femboy-típus, a tengelyek és a vicces mérők. A tengelyek, a típusok és az utált értékek változatlanok.' }
     ];
     // A v3 tengelyei és típusai változatlanok, csak az utált értékek (az első tíz) voltak kevesebben

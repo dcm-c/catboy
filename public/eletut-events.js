@@ -352,7 +352,7 @@
             title: 'Szerencsepróba',
             text: function (s, c) {
                 var money = c.job ? 'A havi béred jut eszedbe (' + c.job + '), amit épp csak megkerestél.' : 'A zsebpénzed jut eszedbe, amit most gyűjtögetsz.';
-                return 'Egy ismerősöd megmutatja a kaszinó oldalát a telefonján. „Egy kör nem kerül sokba” — mondja. ' + money + ' (A játék csak játékpénzzel megy, de a döntés hasonló. A Kaszinó fülön havi keretet is beállíthatsz.)';
+                return 'Egy ismerősöd megmutatja a kaszinó oldalát a telefonján. „Egy kör nem kerül sokba” – mondja. ' + money + ' (A játék csak játékpénzzel megy, de a döntés hasonló. A Kaszinó fülön havi keretet is beállíthatsz.)';
             },
             choices: [
                 { label: 'Kipróbálod', tip: '+1 000 Ft üdvözlő bónusz', do: function (s, A) { A.money(1000); A.flag('gambled'); A.log('Kipróbáltad a kaszinót.'); return 'Kapsz egy kis üdvözlő bónuszt. A felület csupa fény és hang. Észreveszed, mennyire hívogató. Érdemes figyelni a havi keretre.'; } },

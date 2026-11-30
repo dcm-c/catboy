@@ -931,7 +931,7 @@
         if (hn.twinsN) parts.push(hn.twinsN + ' ellentmondó állításpárt is megerősített');
         if (hn.straight) parts.push('szinte mindenre ugyanazt válaszolta');
         hbd.appendChild(el('p', 'mb-2', parts.length ? 'Ez a kitöltő ' + parts.join(', ') + '.' : 'Nem találtunk lehetetlen állítást és önellentmondást.'));
-        hbd.appendChild(el('p', 'et-hint mb-0 mt-2', 'Játék, nem igazi hazugságvizsgálat: a „soha” és „mindig” állításokat, az ellentétes állításpárokat és az „mindenre ugyanaz” mintát figyeljük.'));
+        hbd.appendChild(el('p', 'et-hint mb-0 mt-2', 'Játék, nem igazi hazugságvizsgálat: a „soha” és „mindig” állításokat, az ellentétes állításpárokat és a „mindenre ugyanaz” mintát figyeljük.'));
     }
 
     // ---------- Fejlesztői nézet az eredményben ----------

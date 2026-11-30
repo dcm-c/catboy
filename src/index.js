@@ -352,7 +352,7 @@ async function handleIngest(request, env) {
     const declared = Number(request.headers.get('Content-Length'));
     if (declared > MAX_BODY_BYTES) return json({ ok: false, error: 'Túl nagy kérés.' }, 413);
     const text = await request.text();
-    if (text.length > MAX_BODY_BYTES) return json({ ok: false, error: 'Túl nagy kérés.' }, 413);
+    if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) return json({ ok: false, error: 'Túl nagy kérés.' }, 413);
 
     let body;
     try {
