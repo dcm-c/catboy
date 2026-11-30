@@ -1635,3 +1635,21 @@
         gap: 10px;
     }
 }
+
+/* Névtelen statisztika: beküldés és összehasonlítás (ertektest-stats.js) */
+.et-stat-consent { font-size: .92rem; cursor: pointer; }
+.et-stat-json { font-size: .78rem; max-height: 220px; overflow: auto; padding: 10px 12px; border-radius: 10px; background: rgba(120, 120, 140, .12); white-space: pre-wrap; word-break: break-word; }
+.et-stat-ok { color: #1f8a5b; }
+.et-cmp-row { margin-bottom: 1.1rem; }
+.et-cmp-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .95rem; margin-bottom: 6px; }
+.et-cmp-vals { font-size: .82rem; opacity: .75; }
+.et-cmp-track { position: relative; height: 10px; margin: 0 9px; border-radius: 999px; background: rgba(140, 140, 160, .2); }
+.et-cmp-mid { position: absolute; top: -3px; width: 2px; height: 16px; margin-left: -1px; background: rgba(120, 120, 140, .5); text-decoration: none; }
+.et-cmp-me, .et-cmp-avg { position: absolute; top: 50%; text-decoration: none; font-style: normal; }
+.et-cmp-me { width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #e8628a; border: 3px solid var(--card-fill, #fff); box-shadow: 0 0 0 2px #e8628a; z-index: 2; }
+.et-cmp-avg { width: 14px; height: 14px; margin: -7px 0 0 -7px; transform: rotate(45deg); background: #2aa9d6; border: 2px solid var(--card-fill, #fff); box-shadow: 0 0 0 2px #2aa9d6; z-index: 1; }
+[data-bs-theme="dark"] .et-cmp-me { background: #f5a9b8; box-shadow: 0 0 0 2px #f5a9b8; }
+[data-bs-theme="dark"] .et-cmp-avg { background: #5bcefa; box-shadow: 0 0 0 2px #5bcefa; }
+.et-cmp-ends { display: flex; justify-content: space-between; font-size: .76rem; opacity: .6; margin-top: 6px; }
+.et-cmp-pct { margin: .2rem 0 0; }
+.et-cmp-type { font-weight: 700; margin-top: .6rem; }
