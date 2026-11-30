@@ -303,15 +303,15 @@
         agytakaro: function () { return iconProp('bed', 1.5); },
         novenyek: function () { return iconProp('plant', 1.5); },
         tukor: function () { return iconProp('mirror', 1.5); },
-        polc: function () { return iconProp('books', 1.5); },
+        polc: function () { return rect(6, 35, 48, 5, '#e3c08f', 'rx="1.6"') + path('M12 40 v5 l7 -5z M48 40 v5 l-7 -5z', '#c8975f') + rect(10, 16, 6, 19, '#f5a9b8', 'rx="1.2"') + rect(16.4, 11, 6, 24, '#9fd6f5', 'rx="1.2"') + rect(22.8, 18, 6, 17, '#c3adee', 'rx="1.2"') + rect(31, 25, 9, 10, '#f5c9a0', 'rx="2"') + path('M35.5 25 q-6 -2 -6.4 -8 q5 1 6.4 8z', '#a9dfa0') + path('M35.5 25 q6 -2 6.4 -8 q-5 1 -6.4 8z', '#86c97d') + rect(43, 24, 7, 11, '#fdf6fa', 'rx="1.6"') + path('M46.5 17 q3 4 0 7 q-3 -3 0 -7z', '#ffe08a'); },
         lava: function () { return path('M22 46 h16 l-2.6 -36 h-10.8z', '#c8bcd8') + path('M24.4 40 h11.2 l-1.4 -26 h-8.4z', '#f6b5c5', 'stroke="none"') + circ(30, 29, 3.6, '#ffd2e0', 'stroke="none"') + circ(29, 21, 2.4, '#ffd2e0', 'stroke="none"') + path('M23 10 q7 -9 14 0z', '#b8a8d0'); },
-        dobozok: function () { return iconProp('package', 1.5); },
-        cica: function () { return iconProp('cat', 1.5); },
+        dobozok: function () { return rect(6, 28, 30, 16, '#e3c08f', 'rx="1.6"') + rect(18, 28, 6, 16, '#f2dcb4', 'stroke="none"') + rect(38, 33, 17, 11, '#d3a56f', 'rx="1.6"') + rect(44, 33, 5, 11, '#f2dcb4', 'stroke="none"') + '<g transform="rotate(-5 24 20)">' + rect(11, 13, 24, 15, '#f2dcb4', 'rx="1.6"') + rect(20, 13, 6, 15, '#fbe9c4', 'stroke="none"') + rect(12.6, 20, 7, 5, '#ffffff', 'rx="1" stroke="none"') + '</g>'; },
+        cica: function () { return iconProp('cat', 1.3); },
         kbd: function () { return iconProp('keyboard', 1.7); },
         konzol: function () { return iconProp('gamepad', 1.5); },
-        arch: function () { return iconProp('disk', 1.4); },
-        monster: function () { return rect(21, 6, 18, 38, '#fdf8fd', 'rx="5"') + rect(21, 18, 18, 10, '#6bd1c4', 'stroke="none"') + path('M26 12 l4 -4 l4 4', 'none', 'stroke="#b8a8c8" stroke-width="1.6" stroke-linecap="round"') + rect(25, 36, 10, 2, '#d8c6e8', 'stroke="none"'); },
-        matcha: function () { return iconProp('cupstraw', 1.45); },
+        arch: function () { return rect(8, 15, 32, 20, '#9fd6f5', 'rx="5"') + rect(40, 20, 12, 10, '#e6e1ee', 'rx="1.5"') + rect(44, 22.4, 2.6, 2.4, '#8a7aa8', 'stroke="none"') + rect(44, 26, 2.6, 2.4, '#8a7aa8', 'stroke="none"') + rect(14, 20, 18, 3.4, '#ffffff', 'rx="1.7" stroke="none" opacity=".85"') + path('M17 31 l4 -5.4 l4 5.4z', '#ffffff', 'stroke="none"') + circ(13, 25, 2.4, '#fdf6fa') + line('M8 20 Q3 20 3 25 Q3 30 8 30', '#c3adee', 1.6); },
+        monster: function () { return rect(19, 8, 22, 36, '#7b66a8', 'rx="4"') + rect(21, 5.4, 18, 4, '#d8d2e6', 'rx="2"') + rect(21, 41, 18, 3.4, '#d8d2e6', 'rx="1.6"') + rect(19, 20, 22, 11, '#a8e6c4', 'stroke="none"') + path('M31.6 21 l-6 6 h4 l-1.6 6 l6.4 -7.4 h-4z', '#ffffff', 'stroke="none"') + rect(22.4, 11, 3, 24, '#ffffff', 'rx="1.4" stroke="none" opacity=".35"'); },
+        matcha: function () { return iconProp('cupstraw', 1.25); },
         sun: function () { return iconProp('hedgehog', 1.5); },
         blahaj: function () { return iconProp('shark', 1.5); },
         army: function () { return '<g filter="url(#pf-ol)"><g transform="translate(5 3) scale(.55)">' + M.assets.shark + '</g><g transform="translate(31 3) scale(.55)">' + M.assets.shark + '</g><g transform="translate(18 15) scale(.7)">' + M.assets.shark + '</g><g transform="translate(5 27) scale(.55)">' + M.assets.shark + '</g><g transform="translate(31 27) scale(.55)">' + M.assets.shark + '</g></g>'; }
@@ -679,7 +679,7 @@
     }
     // háttér-szereplők: ugyanaz a karakterrajz, más haj/ruha (n: egyedi azonosító a rajz-azonosítókhoz)
     var NPC = {
-        anya: { skin: 's2', hairStyle: 'hosszu', hairColor: 'barna', outfit: { top: 'bluz', bottom: 'szoknya', shoes: 'maryjane' }, colors: { top: '#f2c9a8', bottom: '#8aa6d8' } },
+        anya: { skin: 's2', hairStyle: 'hosszu', hairColor: 'barna', outfit: { top: 'bluz', bottom: 'szoknya', shoes: 'maryjane' }, colors: { top: '#e8b9d2', bottom: '#8aa6d8' } },
         apa: { skin: 's2', hairStyle: 'rovid', hairColor: 'fekete', outfit: { top: 'polo', bottom: 'jogger', shoes: 'platform' }, colors: { top: '#7aa0d6', bottom: '#6d7a98' } },
         osztaly1: { skin: 's3', hairStyle: 'rovid', hairColor: 'fekete', outfit: { top: 'pulcsi', bottom: 'jogger' }, colors: { top: '#a285dc', bottom: '#5a6180' } },
         osztaly2: { skin: 's1', hairStyle: 'bob', hairColor: 'barna', outfit: { top: 'polo', bottom: 'szoknya' }, colors: { top: '#d97a8a', bottom: '#4a4056' } },
@@ -757,6 +757,20 @@
         return s;
     }
 
+    // pad: háttámla + ülés, a földre áll (bal oldali láb a tárgy x-ben kezdődik); a (cx, by) az alja
+    function P_bench(cx, by, k) {
+        var w = 132 * k, x0 = cx - w / 2, s = gshadow(cx, by + 1, w * 0.46, 0.14);
+        s += rect(x0 + 8 * k, by - 40 * k, 6 * k, 40 * k, '#b8935e') + rect(x0 + w - 14 * k, by - 40 * k, 6 * k, 40 * k, '#b8935e');
+        s += rect(x0, by - 44 * k, w, 7 * k, '#e3c08f', 'rx="3"') + rect(x0, by - 32 * k, w, 6 * k, '#e3c08f', 'rx="3"') + rect(x0 - 2 * k, by - 20 * k, w + 4 * k, 8 * k, '#dcbd90', 'rx="3"');
+        return s;
+    }
+    // homokozó vödör és lapát a parton
+    function beachBucket(x, by) {
+        return gshadow(x, by, 17, 0.14) + path('M' + (x - 13) + ' ' + (by - 22) + ' L' + (x + 13) + ' ' + (by - 22) + ' L' + (x + 10) + ' ' + by + ' L' + (x - 10) + ' ' + by + 'Z', '#f5a9b8') +
+            rect(x - 14, by - 25, 28, 5, '#f9c2cf', 'rx="2"') + path('M' + (x - 11) + ' ' + (by - 25) + ' Q' + x + ' ' + (by - 44) + ' ' + (x + 11) + ' ' + (by - 25), 'none', 'stroke="#8a7aa8" stroke-width="2" stroke-linecap="round"') +
+            rect(x - 8, by - 14, 16, 3, '#ffffff', 'rx="1.5" stroke="none" opacity=".6"') + line('M' + (x + 20) + ' ' + by + ' L' + (x + 30) + ' ' + (by - 22), '#9fd6f5', 3) + path('M' + (x + 26) + ' ' + (by - 30) + ' l10 -2 l-2 12 l-10 2Z', '#9fd6f5');
+    }
+
     var SCENES = {
         room: function (v) { return A.room(v).replace('viewBox="0 0 400 300"', 'viewBox="0 20 400 260"'); },
 
@@ -811,7 +825,7 @@
             s += rect(48, 134, 36, 28, '#bfe3f8', 'rx="3"') + rect(98, 134, 36, 28, '#ffe0a0', 'rx="3"') + rect(148, 134, 36, 28, '#bfe3f8', 'rx="3"');
             for (var i = 0; i < 8; i++) s += path('M' + (22 + i * 25) + ' 110 h25 v10 q-12.5 10 -25 0z', i % 2 ? '#ffffff' : '#f5a9b8');
             s += path('M22 110 l24 -28 h128 l24 28z', '#f5a9b8');
-            s += prop('icecream', 122, 86, 34, { noShadow: true });
+            s += prop('icecream', 122, 86, 44, { noShadow: true });
             s += figure(310, 224, o, 0.82);
             return s;
         },
@@ -847,8 +861,8 @@
             s += bunting(8, 11);
             s += rect(110, 44, 180, 40, '#ffffff', 'rx="8" stroke="#f5a9b8" stroke-width="2.4"') + rect(130, 56, 140, 6, '#f5a9b8', 'rx="3" stroke="none"') + rect(150, 68, 100, 5, '#9fd6f5', 'rx="2.5" stroke="none"');
             // standok a hátsó sorban
-            s += deskSet(14, 134, 96, 178) + prop('transflag', 38, 134, 34, { noShadow: true }) + prop('teddy', 78, 134, 26, { noShadow: true });
-            s += deskSet(290, 134, 96, 178) + prop('rainbowflag', 316, 134, 34, { noShadow: true }) + prop('balloon', 360, 128, 34, { noShadow: true });
+            s += deskSet(14, 134, 96, 178) + prop('transflag', 36, 134, 32, { noShadow: true }) + prop('teddy', 100, 134, 24, { noShadow: true });
+            s += deskSet(290, 134, 96, 178) + prop('rainbowflag', 304, 134, 32, { noShadow: true }) + prop('balloon', 366, 128, 30, { noShadow: true });
             // tömeg: kisebb, távolabbi alakok
             s += npc('c1', 70, 200, 0.5, '1') + npc('c3', 330, 200, 0.5, '3') + npc('c2', 130, 204, 0.56, '2') + npc('c5', 270, 204, 0.56, '5');
             s += figure(200, 228, Object.assign({}, o, { mood: 'happy', pose: 'wave' }), 0.86);
@@ -858,7 +872,7 @@
         casino: function (o) {
             var s = stageSet('#2a1740', '#3d2360');
             for (var i = 0; i < 8; i++) s += path('M' + (i * 56 - 10) + ' ' + (HZ + 44) + ' l28 -14 28 14 -28 14z', 'rgba(255,255,255,.04)', 'stroke="none"');
-            [26, 112, 198].forEach(function (x, i) { s += prop('slot', x + 40, 206, 86) ; s += circ(x + 14, 170, 4, '#ffe08a', 'class="twinkle" style="animation-delay:' + (i * 0.3) + 's" stroke="none"'); });
+            [26, 112, 198].forEach(function (x, i) { s += prop('slot', x + 40, 206, 86); });
             s += prop('die', 296, 214, 24, { shadow: 0.25 });
             s += figure(350, 226, Object.assign({}, o, { mood: 'worried' }), 0.82);
             return s;
@@ -866,20 +880,20 @@
 
         moving: function (o) {
             var s = outdoorSet('#bfe3f8', '#eef7fc', '#c8c2d6', { curb: true });
-            s += prop('house', 330, 178, 72, { noShadow: true }) + prop('tree', 218, 180, 64, { noShadow: true }) + prop('pine', 48, 180, 56, { noShadow: true });
-            s += prop('truck', 120, 212, 140);
-            s += prop('package', 236, 218, 34) + prop('package', 262, 218, 30) + prop('package', 249, 194, 28, { noShadow: true });
-            s += figure(334, 226, o, 0.86);
+            s += prop('house', 52, 178, 76, { noShadow: true });
+            s += prop('truck', 158, 214, 130);
+            s += prop('package', 252, 218, 34) + prop('package', 280, 218, 30) + prop('package', 266, 194, 28, { noShadow: true });
+            s += figure(346, 226, o, 0.86);
             return s;
         },
 
         office: function (o) {
             var s = stageSet('#e9eef7', '#cdd3e0');
-            s += rect(236, 22, 140, 108, '#ffffff', 'rx="6"') + prop('city', 306, 124, 100, { noShadow: true });
+            s += rect(236, 14, 140, 100, '#ffffff', 'rx="6"') + prop('city', 306, 108, 92, { noShadow: true });
             s += deskSet(20, 142, 200, 214);
-            s += prop('laptop', 70, 143, 46, { shadow: 0.1 }) + prop('plant', 150, 143, 34, { shadow: 0.1 }) + prop('coffee', 118, 143, 20, { shadow: 0.1 }) + prop('memo', 188, 143, 24, { shadow: 0.1 });
+            s += prop('laptop', 54, 143, 44, { shadow: 0.1 }) + prop('coffee', 92, 143, 18, { shadow: 0.1 }) + prop('memo', 190, 143, 22, { shadow: 0.1 }) + prop('plant', 210, 143, 30, { shadow: 0.1 });
             s += npc('kolléga', 292, 222, 0.78, 'a');
-            s += figure(110, 226, o, 0.82);
+            s += figure(142, 226, o, 0.82);
             return s;
         },
 
@@ -926,13 +940,11 @@
         friends: function (o) {
             var s = outdoorSet('#bfe3f8', '#eaf6f0', '#b9dfae');
             s += prop('sun', 346, 46, 38, { noShadow: true }) + prop('cloud', 90, 50, 44, { noShadow: true }) + prop('cloud', 160, 70, 30, { noShadow: true });
-            s += prop('tree', 40, 196, 96) + prop('tree', 366, 192, 92);
+            s += prop('tree', 34, 196, 96) + prop('tree', 392, 190, 80);
             // pad: háttámla + ülés, mindkettő a földre áll
-            s += gshadow(200, 200, 100, 0.14);
-            s += rect(112, 144, 176, 8, '#d9b98c', 'rx="3"') + rect(122, 152, 5, 26, '#b8935e') + rect(272, 152, 5, 26, '#b8935e');
-            s += rect(110, 176, 180, 8, '#dcbd90', 'rx="3"') + rect(120, 184, 7, 16, '#b8935e') + rect(274, 184, 7, 16, '#b8935e');
-            s += guestFigure(o, 150, 228, 0.82, 'happy');
-            s += figure(252, 228, Object.assign({}, o, { mood: 'happy' }), 0.82);
+            s += P_bench(300, 186, 1.05);
+            s += guestFigure(o, 130, 228, 0.82, 'happy');
+            s += figure(206, 228, Object.assign({}, o, { mood: 'happy' }), 0.82);
             return s;
         },
 
@@ -940,7 +952,6 @@
             var s = outdoorSet('#bfe3f8', '#f3eefc', '#b7b0c6', { curb: true });
             s += prop('house', 40, 178, 78, { noShadow: true }) + prop('dept', 130, 178, 112, { noShadow: true }) + prop('office', 236, 178, 96, { noShadow: true }) + prop('store', 330, 178, 84, { noShadow: true });
             s += flat(0, HZ + 6, 400, 22, '#c9c3d6');                                    // járda
-            s += rect(300, 118, 5, 56, '#8a7a9a') + rect(282, 114, 42, 16, '#f5a9b8', 'rx="4"');
             for (var i = 0; i < 6; i++) s += rect(20 + i * 70, 224, 36, 4, 'rgba(255,255,255,.55)', 'rx="2" stroke="none"');
             s += figure(210, 214, Object.assign({}, o, { mood: 'happy' }), 0.82);
             return s;
@@ -1007,7 +1018,7 @@
             s += prop('sun', 330, 40, 40, { noShadow: true }) + prop('cloud', 90, 40, 44, { noShadow: true });
             s += path('M0 128 Q50 118 100 128 T200 128 T300 128 T400 128 V140 H0Z', 'rgba(255,255,255,.65)', 'stroke="none"');
             s += line('M300 150 v70', '#b8935e', 3) + path('M262 152 Q300 108 338 152Z', '#f5a9b8', 'stroke="#ffffff" stroke-width="2"') + path('M282 152 Q300 118 318 152', '#ffffff', 'opacity=".5" stroke="none"');
-            s += prop('icecream', 60, 224, 26, { noShadow: true });
+            s += beachBucket(62, 226);
             s += guestFigure(o, 150, 230, 0.82, 'happy');
             s += figure(226, 230, Object.assign({}, o, { mood: 'happy' }), 0.82);
             return s;
@@ -1027,7 +1038,8 @@
             s += prop('house', 40, 178, 78, { noShadow: true }) + prop('dept', 140, 178, 112, { noShadow: true }) + prop('store', 330, 178, 84, { noShadow: true });
             for (var i = 0; i < 42; i++) s += line('M' + (6 + (i * 37) % 392) + ' ' + (10 + (i * 53) % 200) + ' l-5 14', '#e6efff', 1.1, 'opacity=".7" class="rainl" style="animation-delay:-' + ((i % 7) * 0.12).toFixed(2) + 's"');
             // az esernyő a figurák mögött van, a nyele a kettejük között, így nem megy át az arcokon
-            s += line('M212 74 V200', '#6a5a98', 2.6) + path('M96 78 Q212 14 328 78 Q212 64 96 78Z', '#f5a9b8', 'stroke="#ffffff" stroke-width="2"');
+            // a nyél a főszereplő háta mögött megy le, a kupola mindkettejük feje fölött van
+            s += line('M256 94 V172', '#6a5a98', 2.8) + path('M92 98 Q92 36 212 34 Q332 36 332 98 Q314 88 296 98 Q276 88 256 98 Q236 88 212 98 Q192 88 168 98 Q148 88 128 98 Q110 88 92 98Z', '#f5a9b8', 'stroke="#ffffff" stroke-width="2"') + line('M212 36 V96 M150 60 L170 96 M274 60 L254 96', '#ffffff', 1.1, 'opacity=".45"');
             s += guestFigure(o, 170, 226, 0.8, 'happy');
             s += figure(256, 226, Object.assign({}, o, { mood: 'happy' }), 0.8);
             return s;
@@ -1060,7 +1072,7 @@
     // Az eseménykép-rendező (eletut-stage.js) ugyanezeket a rajzolókat használja
     A.kit = {
         rect: rect, circ: circ, ell: ell, path: path, line: line, flat: flat, gshadow: gshadow, prop: prop, figure: figure, npc: npc, NPC: NPC,
-        guestFigure: guestFigure, shade: shade, mix: mix, n1: n1, star8: star8, bunting: bunting, deskSet: deskSet, iconProp: iconProp
+        guestFigure: guestFigure, shade: shade, mix: mix, n1: n1, star8: star8, bunting: bunting, deskSet: deskSet, iconProp: iconProp, beachBucket: beachBucket
     };
 
     // o: {skin, hairStyle, hairColor, outfit, mood, scale, ...}  v: teljes szoba-nézet (csak a "room" jelenethez)

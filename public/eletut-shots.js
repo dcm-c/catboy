@@ -134,7 +134,7 @@
     SH.c_year_extra = { set: 'stage', time: 'dark', o: { audience: true, mic: false }, cast: [me(150, 'proud', 'hold', { y: 196 })], props: [pr('easel', 270, 196, 1.2), pr('trophy', 330, 188, 1.1)], bubble: { at: 'me', icon: 'sparkle', side: 'r' }, fx: [['sparkles', { x: 220, y: 80, n: 6 }]] };
 
     // ===== Új véletlen események =====
-    SH.r_park_dog = { set: 'park', time: 'day', cast: [me(160, 'surprised', 'hold')], props: [pr('dog', 300, 228, 1.4, { z: 'front' }), pr('cookie', 160, 168, 0.9, { z: 'front', noShadow: true })], bubble: { at: 'me', icon: 'heart', side: 'r' } };
+    SH.r_park_dog = { set: 'park', time: 'day', cast: [me(160, 'surprised', 'hold')], props: [pr('dog', 246, 232, 1.4, { z: 'front' }), pr('cookie', 160, 168, 0.9, { z: 'front', noShadow: true })], bubble: { at: 'me', icon: 'heart', side: 'r' } };
     SH.r_library_book = { set: 'library', time: 'day', cast: [me(170, 'shy', 'hold')], props: [pr('books', 170, 170, 1.1, { z: 'front', noShadow: true })], bubble: { at: 'me', icon: 'light', side: 'r' }, fx: ['dust'] };
     SH.r_train_lost = { set: 'train', time: 'day', cast: [me(240, 'surprised', 'point')], props: [pr('wallet', 330, 168, 1.4, { noShadow: true })], bubble: { at: 'me', icon: 'excl', side: 'r' } };
     SH.r_roof_night = { set: 'rooftop', time: 'night', o: { telescope: true, blanket: true }, cast: [me(200, 'happy', 'point', { y: 196 })], bubble: { at: 'me', icon: 'star' }, fx: [['fireflies', { n: 8 }], ['sparkles', { x: 250, y: 50, n: 4, spread: 80 }]] };
