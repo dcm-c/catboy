@@ -858,8 +858,29 @@
         var hb = fill.charAt(0) === '#' ? fill : '#f4a3b8';
         s += L('M-20 -142.6 C-13 -149 -3 -150.6 6 -149.4', tint(hb, 0.6), 1.3, 'opacity=".5"') + L('M9 -149.2 C13 -148.2 16.6 -146 19 -142.8', tint(hb, 0.6), 0.9, 'opacity=".4"');
         s += L('M-12 -141 C-13.4 -137.4 -15.4 -135 -18.6 -133.4', shade(hb, -0.22), 0.7, 'opacity=".45"') + L('M11 -142 C12.6 -138.4 14.4 -136 17.6 -134.4', shade(hb, -0.22), 0.7, 'opacity=".45"');
-        // elszabadult tincs
-        s += L('M4 -157 C6 -162 11 -162.6 12.6 -159.6', edge, 0.9, 'opacity=".8"');
+        // anime: az arcba lógó, hegyes végű oldaltincsek (a haj színében, külön kontúrral)
+        if (style !== 'rovid') {
+            var yL = style === 'hosszu' ? -92 : -101;
+            [1, -1].forEach(function (sg) {
+                var lock = 'M' + (sg * 22.6) + ' -131 C' + (sg * 24.2) + ' -122 ' + (sg * 23.8) + ' ' + (yL + 12) + ' ' + (sg * 21.4) + ' ' + yL + ' C' + (sg * 20.4) + ' ' + (yL + 8) + ' ' + (sg * 19.6) + ' ' + (yL + 16) + ' ' + (sg * 20.2) + ' -118 C' + (sg * 20.4) + ' -124 ' + (sg * 21.4) + ' -128 ' + (sg * 22.6) + ' -131Z';
+                lock = 'M' + (sg * 22.8) + ' -130 C' + (sg * 25) + ' -121 ' + (sg * 24.6) + ' -112 ' + (sg * 22.2) + ' ' + (yL + 1) + ' C' + (sg * 20.8) + ' -110 ' + (sg * 19.4) + ' -118 ' + (sg * 20.4) + ' -124 C' + (sg * 20.8) + ' -127 ' + (sg * 21.6) + ' -129 ' + (sg * 22.8) + ' -130Z';
+                s += P(lock, fill, 'stroke="' + edge + '" stroke-width="1" stroke-linejoin="round"') + L('M' + (sg * 22.6) + ' -127 C' + (sg * 23.4) + ' -120 ' + (sg * 23 ) + ' -113 ' + (sg * 22) + ' -107', tint(hb, 0.55), 0.8, 'opacity=".55"');
+            });
+        }
+        // anime: a frufru alsó széle hegyes tincsekre szakad (új, folytonos szél a régi fölé)
+        var Z = [[-22.6, -130], [-17.8, -126.8], [-12.8, -135], [-8.4, -128.6], [-3.8, -135.4], [0.8, -131], [4.8, -137], [9.4, -129.8], [13.2, -135.2], [17.6, -128.8], [22.6, -130.4]];
+        var zz = 'M' + Z[0][0] + ' ' + Z[0][1];
+        for (var zi = 1; zi < Z.length; zi++) {
+            var p0 = Z[zi - 1], p1 = Z[zi], tipDown = p1[1] > p0[1], dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+            // a tincs hegye felé a vonal meredeken záródik (hegyes vég), a völgyek lekerekítettek
+            var cx = tipDown ? p0[0] + dx * 0.8 : p0[0] + dx * 0.2, cy = tipDown ? p0[1] + dy * 0.12 : p0[1] + dy * 0.88;
+            zz += ' Q' + n1(cx) + ' ' + n1(cy) + ' ' + p1[0] + ' ' + p1[1];
+        }
+        s += P(zz + ' L22.6 -140 L-22.6 -140Z', fill) + L(zz, edge, 1.1);
+        // ahoge (felálló, hajlott tincs) + elszabadult hajszál
+        var ah = 'M-3.2 -154 C-4.6 -162 -1.4 -168.4 5 -169 C2.2 -166.2 1.6 -161.4 2.2 -154';
+        s += P(ah + 'Z', fill) + L(ah, edge, 1) + L('M-1.8 -156 C-2.6 -161 -0.8 -165 2 -167', tint(hb, 0.6), 0.7, 'opacity=".6"');
+        s += L('M8 -156.4 C11 -161.4 15.6 -160.6 16 -157', edge, 0.9, 'opacity=".8"');
         return s;
     }
     function earSkin(c, style) {
@@ -1236,8 +1257,10 @@
     }
     function faceLayer(u, c, mood) {
         var s = '';
-        var face = 'M-24.5 -124 C-24.5 -141 -13.5 -149 0 -149 C13.5 -149 24.5 -141 24.5 -124 C24.5 -109.5 13.5 -98.5 0 -98.5 C-13.5 -98.5 -24.5 -109.5 -24.5 -124Z';
+        var face = 'M-24.5 -124 C-24.5 -141 -13.5 -149 0 -149 C13.5 -149 24.5 -141 24.5 -124 C24.5 -111 15 -99.6 3.4 -97.8 Q0 -97.3 -3.4 -97.8 C-15 -99.6 -24.5 -111 -24.5 -124Z';
         s += SH(face, c.skin, 1.3);
+        // anime: a frufru kemény szélű vetett árnyéka a homlokon és a halánték alatt
+        s += P('M-23.6 -119 C-21.4 -124.6 -17.4 -127.6 -12.6 -129.2 C-8.4 -131.2 -4 -130.6 -1.4 -128.8 C1.4 -130 3.6 -133.8 8 -133.4 C14 -133 19.4 -127.4 22.6 -118 C20.6 -122 16 -124.4 9.6 -125 C5 -125.2 2.6 -123.4 -1 -122.4 C-5.6 -124.6 -12 -124.4 -17 -122.6 C-20 -121.6 -22 -120.6 -23.6 -119Z', c.skinD, 'opacity=".5"');
         // áll-árnyék, orr
         s += P('M-17 -105 C-12 -100 12 -100 17 -105 C12 -98.6 -12 -98.6 -17 -105Z', c.skinD, 'opacity=".28"');
         s += L('M-1 -113.2 Q0 -112 1.2 -113.2', c.skinDD, 0.8, 'opacity=".75"');

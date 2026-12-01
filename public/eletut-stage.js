@@ -63,12 +63,22 @@
         return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '" pointer-events="none"/>';
     }
     Stage.glowSpot = glowSpot;
+    // anime-felhő: körvonal nélküli, lapos színfoltokból, lilás alsó árnyékkal és fénylő tetővel
+    function animeCloud(cx, cy, w, t) {
+        var shade = t.stars ? '#7d7ab8' : (t.g > 0.1 ? '#d9c8e6' : '#d6e2f6'), r = w / 100;
+        function blob(dy, col) {
+            return '<g fill="' + col + '" transform="translate(0 ' + n1(dy) + ')"><ellipse cx="0" cy="' + n1(8 * r) + '" rx="' + n1(50 * r) + '" ry="' + n1(11 * r) + '"/><circle cx="' + n1(-22 * r) + '" cy="' + n1(-1 * r) + '" r="' + n1(17 * r) + '"/><circle cx="' + n1(2 * r) + '" cy="' + n1(-12 * r) + '" r="' + n1(24 * r) + '"/><circle cx="' + n1(27 * r) + '" cy="' + n1(-2 * r) + '" r="' + n1(18 * r) + '"/></g>';
+        }
+        return '<g transform="translate(' + n1(cx) + ' ' + n1(cy) + ')" opacity=".96">' + blob(3.2 * r, shade) + blob(0, '#ffffff') + '<path d="M' + n1(-14 * r) + ' ' + n1(-26 * r) + ' Q' + n1(-3 * r) + ' ' + n1(-33 * r) + ' ' + n1(8 * r) + ' ' + n1(-29 * r) + '" fill="none" stroke="#fff" stroke-width="' + n1(2.4 * r) + '" stroke-linecap="round" opacity=".9"/></g>';
+    }
     // égbolt-sáv + nap/hold + csillagok + felhők (kültéri helyszínekhez és ablakokhoz)
     Stage.sky = function (c, x, y, w, h, o) {
         o = o || {};
         var t = c.t, s = '';
-        var g = lin(c, 'sk' + (o.id || x + '_' + y), 0, 0, 0, 1, [[0, o.top || t.top], [1, o.bot || t.bot]]);
+        var g = lin(c, 'sk' + (o.id || x + '_' + y), 0, 0, 0, 1, [[0, o.top || t.top], [0.62, K.mix(o.top || t.top, o.bot || t.bot, 0.62)], [1, o.bot || t.bot]]);
         s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + g + '"/>';
+        // anime: puha horizont-derengés a lenti sávban
+        if (!t.stars && !o.noHaze) s += '<rect x="' + x + '" y="' + n1(y + h * 0.62) + '" width="' + w + '" height="' + n1(h * 0.38) + '" fill="' + lin(c, 'hz' + (o.id || x + '_' + y), 0, 0, 0, 1, [[0, '#ffffff', 0], [1, '#ffffff', 0.38]]) + '"/>';
         if (t.stars && !o.noStars) {
             var r = mkrnd(c.uid + 'st' + x + y);
             for (var i = 0; i < Math.max(6, Math.round(w * h / 1500)); i++) s += '<circle cx="' + n1(x + r() * w) + '" cy="' + n1(y + r() * h * 0.8) + '" r="' + (r() > 0.8 ? 1.5 : 1) + '" fill="#fffbe6" opacity=".85" class="twinkle" style="animation-delay:' + (r() * 3).toFixed(2) + 's"/>';
@@ -77,12 +87,22 @@
             var night = !!t.stars;
             var sx = x + w * (o.sunX === undefined ? 0.78 : o.sunX), sy = y + h * (o.sunY === undefined ? (c.time === 'dusk' || c.time === 'lamp' ? 0.62 : c.time === 'golden' ? 0.45 : 0.3) : o.sunY), sr = Math.min(w, h) * (o.sunR || 0.14);
             if (night) s += glowSpot(c, 'mo' + x + y, sx, sy, sr * 2.6, '#cfd8ff', 0.4) + K.prop('moon', sx, sy + sr, sr * 2.2, { noShadow: true });
-            else if (c.time !== 'rain' && c.time !== 'overcast') s += glowSpot(c, 'su' + x + y, sx, sy, sr * 3.2, t.sun, 0.55) + K.prop('sun', sx, sy + sr, sr * 2.2, { noShadow: true });
+            else if (c.time !== 'rain' && c.time !== 'overcast') {
+                s += glowSpot(c, 'su' + x + y, sx, sy, sr * 3.2, t.sun, 0.55);
+                // anime: a napból szétnyíló fénysugarak, kis lencsefény-körök, majd maga a nap
+                if (w > 120) {
+                    var ray = rad(c, 'ry' + x + y, [[0, '#ffffff', 0.34], [1, '#ffffff', 0]], 0.5, 0.5, 0.5), rr = Math.max(w, h) * 1.1, rs = '';
+                    for (var q = 0; q < 7; q++) { var a0 = (q * 21 + 94) * Math.PI / 180, a1 = a0 + 0.12; rs += '<path d="M' + n1(sx) + ' ' + n1(sy) + ' L' + n1(sx + Math.cos(a0) * rr) + ' ' + n1(sy + Math.sin(a0) * rr) + ' L' + n1(sx + Math.cos(a1) * rr) + ' ' + n1(sy + Math.sin(a1) * rr) + 'Z"/>'; }
+                    s += '<g fill="' + ray + '" opacity=".55" pointer-events="none">' + rs + '</g>';
+                    s += '<circle cx="' + n1(sx - w * 0.2) + '" cy="' + n1(sy + h * 0.18) + '" r="' + n1(sr * 0.5) + '" fill="#fff" opacity=".16"/><circle cx="' + n1(sx - w * 0.34) + '" cy="' + n1(sy + h * 0.3) + '" r="' + n1(sr * 0.28) + '" fill="#ffd9ec" opacity=".2"/>';
+                }
+                s += K.prop('sun', sx, sy + sr, sr * 2.2, { noShadow: true });
+            }
         }
         if (!o.noClouds && c.time !== 'night' && c.time !== 'dark') {
             var rc = mkrnd(c.uid + 'cl' + x + y), n = Math.max(1, Math.round(w / 140));
             var sunSide = (o.sunX === undefined ? 0.78 : o.sunX) > 0.5 ? 0 : 1;
-            for (var k = 0; k < n; k++) { var cxp = x + w * (sunSide ? 0.45 + 0.55 * (k + 0.5) / n : 0.55 * (k + 0.5) / n) + (rc() - 0.5) * 20; s += '<g class="stg-drift" style="animation-delay:-' + (rc() * 8).toFixed(1) + 's">' + K.prop('cloud', cxp, y + h * (0.28 + rc() * 0.3), 26 + rc() * 18, { noShadow: true }) + '</g>'; }
+            for (var k = 0; k < n; k++) { var cxp = x + w * (sunSide ? 0.45 + 0.55 * (k + 0.5) / n : 0.55 * (k + 0.5) / n) + (rc() - 0.5) * 20; s += '<g class="stg-drift" style="animation-delay:-' + (rc() * 8).toFixed(1) + 's">' + animeCloud(cxp, y + h * (0.28 + rc() * 0.3), 38 + rc() * 30, c.t) + '</g>'; }
         }
         return s;
     };
@@ -148,6 +168,55 @@
     }
 
     // ---------- Fő rendező ----------
+    // anime-hatás az érzelem szerint: sebességvonalak (meglepetés), fénysugarak (öröm/büszkeség), rózsaszín derengés (szégyenlős), borús vonalak (szomorú, aggódó)
+    function cineKind(spec, cast, meIdx) {
+        if (spec.cine !== undefined) return spec.cine || '';
+        if (meIdx < 0) return '';
+        var m = cast[meIdx] || {}, mood = m.mood || (spec.v && spec.v.mood) || '';
+        var ic = spec.bubble && spec.bubble.icon;
+        if (mood === 'surprised') return 'speed';
+        if (mood === 'proud' || (mood === 'happy' && (m.pose === 'cheer' || ic === 'star'))) return 'shine';
+        if (mood === 'shy') return 'blush';
+        if (mood === 'sad' || mood === 'worried') return 'gloom';
+        return '';
+    }
+    function cineBack(c, kind, cx, cy) {
+        var s = '', r = mkrnd(c.uid + 'cine'), night = !!c.t.stars, i;
+        if (kind === 'speed') {
+            var col = night ? '#cfd8ff' : '#ffffff', ps = '';
+            for (i = 0; i < 54; i++) {
+                var a = (i / 54) * Math.PI * 2 + r() * 0.05, w = 0.012 + r() * 0.03, r0 = 62 + r() * 34, r1 = 330;
+                ps += '<path d="M' + n1(cx + Math.cos(a - w) * r1) + ' ' + n1(cy + Math.sin(a - w) * r1) + ' L' + n1(cx + Math.cos(a) * r0) + ' ' + n1(cy + Math.sin(a) * r0) + ' L' + n1(cx + Math.cos(a + w) * r1) + ' ' + n1(cy + Math.sin(a + w) * r1) + 'Z"/>';
+            }
+            s += '<g fill="' + col + '" opacity=".3" pointer-events="none">' + ps + '</g>';
+        } else if (kind === 'shine') {
+            var f = rad(c, 'shn', [[0, '#fff6d4', 0.42], [0.6, '#ffe3f0', 0.16], [1, '#ffffff', 0]], 0.5, 0.5, 0.5), rs = '';
+            s += '<circle cx="' + cx + '" cy="' + cy + '" r="190" fill="' + f + '" pointer-events="none"/>';
+            for (i = 0; i < 16; i++) { var a0 = (i / 16) * Math.PI * 2, a1 = a0 + 0.1; rs += '<path d="M' + cx + ' ' + cy + ' L' + n1(cx + Math.cos(a0) * 300) + ' ' + n1(cy + Math.sin(a0) * 300) + ' L' + n1(cx + Math.cos(a1) * 300) + ' ' + n1(cy + Math.sin(a1) * 300) + 'Z"/>'; }
+            s += '<g fill="#fff7d8" opacity=".17" pointer-events="none">' + rs + '</g>';
+        } else if (kind === 'blush') {
+            s += '<circle cx="' + cx + '" cy="' + cy + '" r="150" fill="' + rad(c, 'bls', [[0, '#ffc2d8', 0.5], [1, '#ffc2d8', 0]], 0.5, 0.5, 0.5) + '" pointer-events="none"/>';
+        }
+        return s;
+    }
+    function cineFront(c, kind, cx, cy, sc) {
+        var s = '', r = mkrnd(c.uid + 'cinef'), i;
+        if (kind === 'shine') {
+            for (i = 0; i < 6; i++) {
+                var a = (i / 6) * Math.PI * 2 + 0.4, d = 78 + r() * 46, x = cx + Math.cos(a) * d * 1.2, y = cy - 40 + Math.sin(a) * d * 0.8, q = 3.4 + r() * 3.2;
+                s += '<path class="stg-twk" style="animation-delay:-' + n1(r() * 2) + 's" d="M' + n1(x) + ' ' + n1(y - q * 2) + ' L' + n1(x + q * 0.5) + ' ' + n1(y - q * 0.5) + ' L' + n1(x + q * 2) + ' ' + n1(y) + ' L' + n1(x + q * 0.5) + ' ' + n1(y + q * 0.5) + ' L' + n1(x) + ' ' + n1(y + q * 2) + ' L' + n1(x - q * 0.5) + ' ' + n1(y + q * 0.5) + ' L' + n1(x - q * 2) + ' ' + n1(y) + ' L' + n1(x - q * 0.5) + ' ' + n1(y - q * 0.5) + 'Z" fill="#fffbe6" stroke="#ffd36b" stroke-width=".8" pointer-events="none"/>';
+            }
+        } else if (kind === 'gloom') {
+            var hy = cy - 152 * sc;
+            s += '<rect x="0" y="0" width="400" height="240" fill="' + lin(c, 'gm', 0, 0, 0, 1, [[0, '#2c2150', 0.34], [0.55, '#2c2150', 0.06], [1, '#2c2150', 0]]) + '" pointer-events="none"/>';
+            for (i = 0; i < 5; i++) s += '<path d="M' + n1(cx - 15 * sc + i * 7.5 * sc) + ' ' + n1(hy - 14 * sc) + ' v' + n1((9 + (i % 2) * 5) * sc) + '" stroke="#5a4a8a" stroke-width="' + n1(1.6 * sc) + '" stroke-linecap="round" opacity=".6" fill="none" pointer-events="none"/>';
+        } else if (kind === 'speed') {
+            s += '<rect x="0" y="0" width="400" height="240" fill="' + rad(c, 'spd', [[0.55, '#ffffff', 0], [1, '#ffffff', 0.22]], 0.5, 0.5, 0.75) + '" pointer-events="none"/>';
+        }
+        return s;
+    }
+    Stage.cineKind = cineKind;
+
     Stage.render = function (spec, v) {
         v = v || {};
         var timeKey = spec.time || 'day';
@@ -160,6 +229,13 @@
         // hátsó tárgyak
         var props = spec.props || [];
         props.forEach(function (p) { if (p.z !== 'front') out += propSvg(c, p); });
+        // anime: érzelem szerinti háttér-hatás (a szereplők mögé)
+        var cast0 = (spec.cast || []), meIdx0 = -1;
+        cast0.forEach(function (m, i) { if (m.who === 'me' && meIdx0 < 0) meIdx0 = i; });
+        var meC = meIdx0 >= 0 ? cast0[meIdx0] : null;
+        var cine = cineKind(Object.assign({ v: v }, spec), cast0, meIdx0);
+        var cineX = meC ? (meC.x === undefined ? 200 : meC.x) : 200, cineY = meC ? (meC.y === undefined ? 226 : meC.y) - 70 : 120, cineS = meC ? (meC.s || 0.8) : 0.8;
+        out += cineBack(c, cine, cineX, cineY);
         // napszak-színezés
         var gr = c.t.grade;
         if (gr) out += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="' + gr + '" pointer-events="none"/>';
@@ -172,6 +248,7 @@
         var order = cast.slice().sort(function (a, b) { return (a.z || a.y) - (b.z || b.y); });
         order.forEach(function (m) { out += castFigure(c, m, m.i); });
         if (gr && c.t.g) out += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="' + gr + '" opacity=".35" pointer-events="none"/>';
+        out += cineFront(c, cine, cineX, cineY + 70, cineS);
         // előtér
         props.forEach(function (p) { if (p.z === 'front') out += propSvg(c, p); });
         if (S.fg) out += S.fg;
