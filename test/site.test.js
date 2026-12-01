@@ -8,15 +8,29 @@ const pub = path.join(__dirname, '..', 'public');
 const read = f => fs.readFileSync(path.join(pub, f), 'utf8');
 const PAGES = ['index', 'events', 'fogalom', 'gallery', 'rules', 'privacy', 'eletut'];
 
-test('minden Formspree-űrlap az adatkezelési kapun megy át', () => {
+test('minden saját űrlap az adatkezelési kapun megy át, captchával, és nincs külső űrlapszolgáltató', () => {
     for (const f of fs.readdirSync(pub).filter(x => x.endsWith('.html'))) {
         const html = read(f);
-        for (const m of html.matchAll(/<form\b[^>]*formspree[^>]*>/g)) {
+        assert.ok(!/formspree/i.test(html), f + ': Formspree-hivatkozás maradt');
+        for (const m of html.matchAll(/<form\b[^>]*>/g)) {
+            if (/id="st-login"/.test(m[0])) continue;   // a statisztika-oldal belépője: nem küld sehova, csak a titkot kéri
+            assert.ok(/data-mfsz-form="(contact|unban)"/.test(m[0]), f + ': ismeretlen űrlap: ' + m[0]);
             assert.ok(/data-privacy-gate/.test(m[0]), f + ': kapu nélküli űrlap: ' + m[0]);
+            assert.ok(!/\baction=/.test(m[0]), f + ': az űrlap ne küldjön külső címre: ' + m[0]);
         }
     }
-    assert.ok(/data-privacy-gate/.test(read('index.html')) && /privacy-gate\.js/.test(read('index.html')));
-    assert.ok(/data-privacy-gate/.test(read('rules.html')) && /privacy-gate\.js/.test(read('rules.html')));
+    for (const f of ['index.html', 'rules.html']) {
+        const h = read(f);
+        assert.ok(/data-privacy-gate/.test(h) && /privacy-gate\.js/.test(h), f);
+        assert.ok(/data-form-captcha/.test(h) && /<script src="forms\.js"><\/script>/.test(h), f + ': hiányzik a captcha-hely vagy a forms.js');
+        assert.ok(h.indexOf('privacy-gate.js') < h.indexOf('forms.js'), f + ': a forms.js a privacy-gate.js után töltődjön');
+    }
+    assert.ok(/data-mfsz-form="contact"/.test(read('index.html')) && /data-mfsz-form="unban"/.test(read('rules.html')));
+    // az unban-ígéretek névvel mennek a szerverre
+    assert.ok(/id="pledge1"\s+name="pledge1"/.test(read('rules.html')) && /id="pledge2"\s+name="pledge2"/.test(read('rules.html')));
+    // az adatkezelési tájékoztató a valódi szolgáltatókat nevezi meg
+    const pv = read('privacy.html');
+    assert.ok(/Turnstile/.test(pv) && /Discord \(üzenetek és kérelmek\)/.test(pv));
 });
 
 test('az uwu.js a theme.js előtt töltődik, minden oldalon', () => {

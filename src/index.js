@@ -12,11 +12,14 @@
 // Az NSFW / spoileres / eltávolított posztok MINDEN forrásnál kiszűrődnek, a
 // kézi tiltólista (public/data/hidden_posts.json) pedig bármit elrejthet.
 //
+// Az /api/form/* végpontok (kapcsolat, unban-kérelem -> Discord-webhook, Turnstile-captcha): src/forms.js, docs/FORMS.md
+//
 // A Worker semmit nem kér le a Redditről: a Reddit 2026-ban a nyilvános lekéréseket
 // blokkolja, ezért az adatot a Reddit saját platformján (Devvit) futó app küldi be.
 // =========================================================
 
 import { Stats, handleStats } from './stats.js';
+import { handleForms } from './forms.js';
 
 const ARCHIVE_KEY = 'devvit_archive_v1';
 const ARCHIVE_LIMIT = 300;            // legfeljebb ennyi Devvit-poszt marad a KV-ben
@@ -419,6 +422,14 @@ export default {
         if (url.pathname === '/api/reddit/ingest') {
             if (request.method !== 'POST') return json({ error: 'Csak POST engedélyezett.' }, 405, { Allow: 'POST' });
             return handleIngest(request, env);
+        }
+
+        try {
+            const forms = await handleForms(request, env, url);   // kapcsolat és unban-kérelem -> Discord (src/forms.js)
+            if (forms) return forms;
+        } catch (e) {
+            console.error('forms hiba', e && e.stack ? e.stack : e);
+            return json({ ok: false, code: 'server', error: 'Váratlan hiba történt, próbáld újra később.' }, 500);
         }
 
         try {

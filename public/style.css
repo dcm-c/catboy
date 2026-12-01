@@ -1595,6 +1595,109 @@ footer {
 }
 
 /* =========================================================
+   Saját űrlapok (forms.js): captcha, visszajelzés, sikeres küldés
+   ========================================================= */
+.form-hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.form-captcha {
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: center;
+}
+
+.form-captcha:empty,
+.form-captcha-widget:empty {
+    display: none;
+}
+
+.form-status {
+    margin: 0 0 1rem;
+    padding: 0;
+    border-radius: 14px;
+    font-weight: 600;
+    font-size: .95rem;
+}
+
+.form-status:empty {
+    display: none;
+}
+
+.form-status.is-error,
+.form-status.is-warn,
+.form-status.is-info {
+    padding: .7rem 1rem;
+    border: 2px solid;
+}
+
+.form-status.is-error {
+    color: #8f2740;
+    background: rgba(224, 86, 110, .12);
+    border-color: #e0566e;
+}
+
+.form-status.is-warn {
+    color: #7a5a10;
+    background: rgba(255, 200, 80, .18);
+    border-color: #e8b23c;
+}
+
+.form-status.is-info {
+    color: #3b5d86;
+    background: rgba(143, 188, 245, .16);
+    border-color: #8fbcf5;
+}
+
+.form-field-error {
+    margin-top: .3rem;
+    font-size: .85rem;
+    font-weight: 600;
+    color: #c2304f;
+}
+
+.form-success {
+    text-align: center;
+    padding: 1.6rem 1rem;
+    border: 2px solid #5bc99a;
+    border-radius: 20px;
+    background: rgba(91, 201, 154, .12);
+    animation: form-pop .45s ease-out;
+}
+
+.form-success:focus {
+    outline: none;
+}
+
+.form-success-emoji {
+    font-size: 3rem;
+    line-height: 1;
+    margin-bottom: .5rem;
+}
+
+@keyframes form-pop {
+    from { transform: scale(.94); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .form-success { animation: none; }
+}
+
+[data-bs-theme="dark"] .form-status.is-error,
+[data-theme="dark"] .form-status.is-error { color: #ffb3c1; }
+[data-bs-theme="dark"] .form-status.is-warn,
+[data-theme="dark"] .form-status.is-warn { color: #ffe29a; }
+[data-bs-theme="dark"] .form-status.is-info,
+[data-theme="dark"] .form-status.is-info { color: #bcd7fb; }
+[data-bs-theme="dark"] .form-field-error,
+[data-theme="dark"] .form-field-error { color: #ff9fb3; }
+
+/* =========================================================
    AI-slop jelzések
    ========================================================= */
 .slop-footer {

@@ -8,6 +8,7 @@ Ezen a repón található a femboy.hu weboldal teljes forráskódja (Cloudflare 
 |---|---|
 | `public/` | A statikus oldal (HTML, CSS, JS, képek, adatfájlok) |
 | `src/index.js` | A Worker: `/api/reddit` (galéria-adat), `/api/reddit/featured` (főoldali kiemelés) és `/api/reddit/ingest` (Devvit-fogadás), valamint a statisztika végpontjai |
+| `src/forms.js`, `public/forms.js` | Saját űrlapfogadó (kapcsolat, unban-kérelem): Discord-webhookra küld, Turnstile-captcha és sebességkorlát védi. Részletek és üzembe helyezés: `docs/FORMS.md` |
 | `src/stats.js`, `public/analytics.js`, `ertektest-stats.js`, `stats.html` | Névtelen használati analitika és az Értékteszt önkéntes, névtelen eredmény-beküldése (Durable Object, süti nélkül, DNT-t tiszteletben tartva). Részletek: `docs/ANALYTICS.md` |
 | `devvit/` | A Reddit-on futó Devvit-app: posztok → Worker, új posztok → Discord-kártya (lásd `devvit/README.md`) |
 | `public/theme.js`, `themes.css`, `uwu.js` | Téma: világos / sötét / **buzi mód** (szivárvány + UwU szövegmód; a buzi módot csak a lábléc UwU gombja kapcsolja). Az UwU-átalakítás (`uwu.js`) tiszta, tesztelt függvény |
@@ -17,6 +18,7 @@ Ezen a repón található a femboy.hu weboldal teljes forráskódja (Cloudflare 
 | `public/data/featured_posts.json` | A főoldalon kiemelt Reddit-posztok (kézzel kiválasztva, azonosítóval vagy Reddit-linkkel). A főoldal a `/api/reddit/featured`-ből csak ezeket kapja, és véletlenszerűen mutat belőlük `show` darabot |
 | `public/data/reddit_backup.json` | A galéria Reddit-archívuma (NSFW posztok automatikusan kiszűrve) |
 | `public/data/hidden_posts.json` | Kézi tiltólista: ide írt poszt-azonosítók sosem jelennek meg |
+| `docs/FORMS.md` | Az űrlapok beállítása (Discord-webhook, Turnstile) és bővítése |
 | `docs/DEVVIT.md` | A Devvit-app és a Worker közti szerződés |
 
 ## Fejlesztés
