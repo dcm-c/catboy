@@ -318,22 +318,24 @@
                             <h2 class="fw-bold">Írj nekünk! 💌</h2>
                             <p class="text-muted">Kérdésed van? Vagy csak beköszönnél?</p>
                         </div>
-                        <form action="https://formspree.io/f/xvgeqprb" method="POST" data-privacy-gate>
+                        <form data-mfsz-form="contact" data-privacy-gate>
                             <div class="mb-3">
                                 <label class="form-label fw-bold">Beceneved ✨</label>
                                 <input type="text" name="name" class="form-control" placeholder="Pl. CukiFemboy99"
-                                    required>
+                                    required minlength="2" maxlength="40" autocomplete="nickname">
                             </div>
                             <div class="mb-3">
                                 <label class="form-label fw-bold">Email címed 📧</label>
                                 <input type="email" name="email" class="form-control" placeholder="email@cim.hu"
-                                    required>
+                                    required maxlength="120" autocomplete="email">
                             </div>
                             <div class="mb-3">
                                 <label class="form-label fw-bold">Üzeneted 💬</label>
                                 <textarea name="message" class="form-control" rows="5"
-                                    placeholder="Szia! Az lenne a kérdésem..." required></textarea>
+                                    placeholder="Szia! Az lenne a kérdésem..." required minlength="10" maxlength="2000"></textarea>
                             </div>
+                            <div data-form-captcha></div>
+                            <noscript><p class="text-danger small">Az űrlap használatához JavaScript kell. Ha nem megy, keress minket a Discordon.</p></noscript>
                             <button type="submit" class="btn btn-primary-custom w-100">Küldés 🚀</button>
                         </form>
                     </div>
@@ -353,6 +355,7 @@
     <script src="analytics.js"></script>
     <script src="script.js"></script>
     <script src="privacy-gate.js"></script>
+    <script src="forms.js"></script>
     <script src="faq.js"></script>
     <script type="application/ld+json">
     {

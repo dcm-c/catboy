@@ -44,6 +44,9 @@
             ]
         }
     }
+    // Űrlapok (docs/FORMS.md): a Turnstile NYILVÁNOS site key-ét ide kell írni (vagy az irányítópulton a Worker változói közé):
+    //   "vars": { "TURNSTILE_SITEKEY": "0x4AAA..." }
+    // Titkok (nem ide): wrangler secret put TURNSTILE_SECRET, DISCORD_WEBHOOK_CONTACT, DISCORD_WEBHOOK_UNBAN (vagy közös: DISCORD_WEBHOOK_URL)
     // A használati statisztika megtekintéséhez titok kell: wrangler secret put STATS_TOKEN
     // A Devvit-fogadáshoz titok kell (nem ide, hanem: wrangler secret put DEVVIT_SECRET). Lásd: docs/DEVVIT.md
 }

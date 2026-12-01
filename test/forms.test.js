@@ -1,0 +1,225 @@
+// A saját űrlapfogadó (src/forms.js): kapcsolatfelvétel és unban-kérelem Discord-webhookra, Turnstile-captchával.
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const HOOK = 'https://discord.com/api/webhooks/123456789012345678/abcDEF_ghi-JKL';
+const READ = () => new Date(Date.now() - 60000).toISOString();
+let worker, forms;
+test.before(async () => {
+    worker = (await import('../src/index.js')).default;
+    forms = await import('../src/forms.js');
+});
+
+// Hálózat-utánzat: Turnstile és Discord. A hívásokat naplózza.
+function net(opt) {
+    opt = opt || {};
+    const calls = [];
+    const orig = globalThis.fetch;
+    globalThis.fetch = async (url, init) => {
+        const u = String(url);
+        calls.push({ url: u, init });
+        if (u.startsWith('https://challenges.cloudflare.com/')) {
+            if (opt.turnstileDown) throw new Error('hálózati hiba');
+            const ok = new URLSearchParams(init.body).get('response') === 'jo-token-1234567890';
+            return new Response(JSON.stringify({ success: ok, 'error-codes': ok ? [] : ['invalid-input-response'] }), { status: 200 });
+        }
+        if (u.startsWith('https://discord.com/')) return new Response(null, { status: opt.discordStatus || 204 });
+        throw new Error('váratlan hívás: ' + u);
+    };
+    return { calls, restore: () => { globalThis.fetch = orig; } };
+}
+
+function kvMock() {
+    const m = new Map();
+    return { m, get: async (k) => (m.has(k) ? JSON.parse(m.get(k)) : null), put: async (k, v) => { m.set(k, v); } };
+}
+const env = (over) => Object.assign({
+    ASSETS: { fetch: async () => new Response('nf', { status: 404 }) },
+    DISCORD_WEBHOOK_CONTACT: HOOK, DISCORD_WEBHOOK_UNBAN: HOOK.replace('123456789012345678', '223456789012345678'),
+    TURNSTILE_SECRET: 'titok', TURNSTILE_SITEKEY: 'kulcs',
+}, over || {});
+
+const contact = (over) => Object.assign({ name: 'Cuki Cica', email: 'cica@pelda.hu', message: 'Szia, ez egy elég hosszú üzenet.', privacy_read: READ(), captcha: 'jo-token-1234567890', website: '', fill_ms: 9000 }, over || {});
+const unban = (over) => Object.assign({ platform: 'discord', username: 'catboy#1234', short_reason: 'Spam', appeal_essay: 'Megbántam, és többet nem teszem. Ígérem!', pledge1: true, pledge2: true, privacy_read: READ(), captcha: 'jo-token-1234567890', website: '', fill_ms: 9000 }, over || {});
+
+async function post(kind, body, e, headers) {
+    const req = new Request('https://femboy.hu/api/form/' + kind, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.7' }, headers || {}), body: JSON.stringify(body) });
+    const res = await worker.fetch(req, e || env());
+    return { status: res.status, body: await res.json(), headers: res.headers };
+}
+
+test('a config csak akkor "kész", ha a captcha és a webhook is be van állítva; titkot nem ad ki', async () => {
+    const get = async (e) => (await worker.fetch(new Request('https://femboy.hu/api/form/config'), e)).json();
+    const ok = await get(env());
+    assert.deepEqual(ok, { turnstileSiteKey: 'kulcs', ready: { contact: true, unban: true } });
+    const noHook = await get(env({ DISCORD_WEBHOOK_UNBAN: undefined }));
+    assert.deepEqual(noHook.ready, { contact: true, unban: false });
+    const noCaptcha = await get(env({ TURNSTILE_SECRET: undefined }));
+    assert.equal(noCaptcha.turnstileSiteKey, null);
+    assert.deepEqual(noCaptcha.ready, { contact: false, unban: false });
+    assert.ok(!JSON.stringify(ok).includes('titok') && !JSON.stringify(ok).includes('discord.com'));
+    // a közös webhook mindkettőre elég
+    const shared = await get(env({ DISCORD_WEBHOOK_CONTACT: undefined, DISCORD_WEBHOOK_UNBAN: undefined, DISCORD_WEBHOOK_URL: HOOK }));
+    assert.deepEqual(shared.ready, { contact: true, unban: true });
+    // elgépelt (nem Discord) webhook nem számít érvényesnek
+    const bad = await get(env({ DISCORD_WEBHOOK_CONTACT: 'https://evil.example/api/webhooks/1/x' }));
+    assert.equal(bad.ready.contact, false);
+});
+
+test('sikeres kapcsolatfelvétel: a Discordra megy, említés nélkül, IP nélkül, és a válasz visszajelzést ad', async () => {
+    const n = net();
+    try {
+        const r = await post('contact', contact({ message: '@everyone nézzétek <@123456> meg ezt a levelet' }));
+        assert.equal(r.status, 200);
+        assert.equal(r.body.ok, true);
+        assert.ok(/Megkaptuk/.test(r.body.message));
+        const dc = n.calls.filter((c) => c.url.startsWith('https://discord.com/'));
+        assert.equal(dc.length, 1);
+        assert.equal(dc[0].url, HOOK);
+        const sent = JSON.parse(dc[0].init.body);
+        assert.deepEqual(sent.allowed_mentions, { parse: [] });
+        const emb = sent.embeds[0];
+        assert.ok(!/@everyone/.test(emb.description) && /@\u200beveryone/.test(emb.description), 'a @everyone nincs semlegesítve');
+        assert.ok(!/<@1/.test(emb.description));
+        assert.equal(emb.fields[0].value, 'Cuki Cica');
+        assert.equal(emb.fields[1].value, 'cica@pelda.hu');
+        assert.ok(!JSON.stringify(sent).includes('203.0.113.7'), 'az IP nem mehet a Discordra');
+        // a captchát a szerver ellenőrizte, a titokkal
+        const ts = n.calls.find((c) => c.url.includes('turnstile'));
+        const form = new URLSearchParams(ts.init.body);
+        assert.equal(form.get('secret'), 'titok');
+        assert.equal(form.get('response'), 'jo-token-1234567890');
+        assert.equal(form.get('remoteip'), '203.0.113.7');
+    } finally { n.restore(); }
+});
+
+test('sikeres unban-kérelem: a másik webhookra megy, platformmal és a kitiltás okával', async () => {
+    const n = net();
+    try {
+        const e = env();
+        const r = await post('unban', unban({ platform: 'reddit', username: 'u/catboy' }), e);
+        assert.equal(r.status, 200);
+        const dc = n.calls.find((c) => c.url.startsWith('https://discord.com/'));
+        assert.equal(dc.url, e.DISCORD_WEBHOOK_UNBAN);
+        const emb = JSON.parse(dc.init.body).embeds[0];
+        assert.equal(emb.fields[0].value, 'Reddit');
+        assert.equal(emb.fields[1].value, 'u/catboy');
+        assert.equal(emb.fields[2].value, 'Spam');
+        assert.ok(/unban/i.test(emb.title));
+    } finally { n.restore(); }
+});
+
+test('hibás mezők: mezőnkénti magyar hibaüzenet, a Discordhoz és a captchához nem nyúl', async () => {
+    const n = net();
+    try {
+        const r = await post('contact', contact({ name: 'x', email: 'nem-email', message: 'rövid' }));
+        assert.equal(r.status, 422);
+        assert.equal(r.body.code, 'validation');
+        assert.deepEqual(Object.keys(r.body.fields).sort(), ['email', 'message', 'name']);
+        const u = await post('unban', unban({ platform: 'tiktok', pledge2: false }));
+        assert.deepEqual(Object.keys(u.body.fields).sort(), ['platform', 'pledge2']);
+        const p = await post('contact', contact({ privacy_read: '' }));
+        assert.ok(p.body.fields.privacy_read);
+        const future = await post('contact', contact({ privacy_read: new Date(Date.now() + 3600e3).toISOString() }));
+        assert.ok(future.body.fields.privacy_read, 'jövőbeli olvasási időt nem fogadunk el');
+        assert.equal(n.calls.length, 0);
+    } finally { n.restore(); }
+});
+
+test('captcha: hiányzó vagy hamis token nem megy át, a hálózati hiba sem (zárt hibakezelés)', async () => {
+    let n = net();
+    try {
+        const none = await post('contact', contact({ captcha: '' }));
+        assert.equal(none.status, 403); assert.equal(none.body.code, 'captcha');
+        const fake = await post('contact', contact({ captcha: 'hamis-token-1234567' }));
+        assert.equal(fake.status, 403); assert.equal(fake.body.code, 'captcha');
+        assert.ok(!n.calls.some((c) => c.url.startsWith('https://discord.com/')), 'captcha nélkül nem mehet a Discordra');
+    } finally { n.restore(); }
+    n = net({ turnstileDown: true });
+    try {
+        const down = await post('contact', contact());
+        assert.equal(down.status, 503); assert.equal(down.body.code, 'captcha_unavailable');
+        assert.ok(!n.calls.some((c) => c.url.startsWith('https://discord.com/')));
+    } finally { n.restore(); }
+});
+
+test('bot-jelek: kitöltött csalimező vagy túl gyors kitöltés, anélkül hogy bármi külső hívás történne', async () => {
+    const n = net();
+    try {
+        const a = await post('contact', contact({ website: 'http://spam.example' }));
+        assert.equal(a.status, 400); assert.equal(a.body.code, 'rejected');
+        const b = await post('contact', contact({ fill_ms: 300 }));
+        assert.equal(b.status, 400);
+        assert.equal(n.calls.length, 0);
+    } finally { n.restore(); }
+});
+
+test('sebességkorlát: IP-nként 3 sikeres küldés után 429, Retry-After fejléccel; másik IP-nek szabad', async () => {
+    const n = net();
+    try {
+        const e = env({ REDDIT_CACHE: kvMock() });
+        for (let i = 0; i < 3; i++) assert.equal((await post('contact', contact(), e)).status, 200);
+        const r = await post('contact', contact(), e);
+        assert.equal(r.status, 429);
+        assert.equal(r.body.code, 'rate_limited');
+        assert.ok(Number(r.headers.get('Retry-After')) > 0 && r.body.retryAfter > 0);
+        assert.equal((await post('contact', contact(), e, { 'CF-Connecting-IP': '203.0.113.99' })).status, 200);
+        assert.equal((await post('unban', unban(), e)).status, 200, 'az unban külön számláló');
+        // a korlát a captcha-tokent sem égeti el: a 4. kérésnél nem volt Turnstile-hívás
+        assert.equal(n.calls.filter((c) => c.url.includes('turnstile')).length, 3 + 1 + 1);
+        // a KV-kulcsban nincs nyers IP
+        assert.ok([...e.REDDIT_CACHE.m.keys()].every((k) => !k.includes('203.0.113')));
+    } finally { n.restore(); }
+});
+
+test('Discord-hiba: 502 általános üzenettel, a webhook-URL nem szivárog', async () => {
+    const n = net({ discordStatus: 500 });
+    const origErr = console.error; const logged = [];
+    console.error = (...a) => logged.push(a.join(' '));
+    try {
+        const e = env({ REDDIT_CACHE: kvMock() });
+        const r = await post('contact', contact(), e);
+        assert.equal(r.status, 502);
+        assert.equal(r.body.code, 'upstream');
+        assert.ok(!JSON.stringify(r.body).includes('webhooks') && !logged.join('\n').includes('abcDEF'));
+        assert.equal(e.REDDIT_CACHE.m.size, 0, 'sikertelen küldés nem számít bele a korlátba');
+    } finally { n.restore(); console.error = origErr; }
+});
+
+test('beállítatlan űrlap: 503, ismeretlen típus: 404, rossz metódus: 405, idegen eredet: 403, túl nagy: 413, nem JSON: 400', async () => {
+    const n = net();
+    try {
+        assert.equal((await post('contact', contact(), env({ TURNSTILE_SECRET: undefined }))).body.code, 'not_configured');
+        assert.equal((await post('contact', contact(), env({ DISCORD_WEBHOOK_CONTACT: undefined }))).status, 503);
+        assert.equal((await post('image', {})).status, 404);
+        const get = await worker.fetch(new Request('https://femboy.hu/api/form/contact'), env());
+        assert.equal(get.status, 405);
+        assert.equal((await post('contact', contact(), env(), { Origin: 'https://evil.example' })).status, 403);
+        assert.equal((await post('contact', contact(), env(), { Origin: 'https://femboy.hu' })).status, 200);
+        const big = await worker.fetch(new Request('https://femboy.hu/api/form/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(contact({ message: 'a'.repeat(40000) })) }), env());
+        assert.equal(big.status, 413);
+        const txt = await worker.fetch(new Request('https://femboy.hu/api/form/contact', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: 'szia' }), env());
+        assert.equal(txt.status, 400);
+        const badJson = await worker.fetch(new Request('https://femboy.hu/api/form/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{nem json' }), env());
+        assert.equal(badJson.status, 400);
+    } finally { n.restore(); }
+});
+
+test('űrlap-kódolással (urlencoded) is működik, és a hosszú szöveget a Discord-korlát alá vágja', async () => {
+    const n = net();
+    try {
+        const f = new URLSearchParams(Object.assign({}, contact(), { message: 'Ö'.repeat(2000), fill_ms: '9000' }));
+        const res = await worker.fetch(new Request('https://femboy.hu/api/form/contact', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': '198.51.100.4' }, body: f }), env());
+        assert.equal(res.status, 200);
+        const emb = JSON.parse(n.calls.find((c) => c.url.startsWith('https://discord.com/')).init.body).embeds[0];
+        assert.ok(emb.description.length <= 4096);
+    } finally { n.restore(); }
+});
+
+test('a végső szöveg tisztítása: vezérlőkarakterek ki, @ semlegesítve', () => {
+    const { clean, defang } = forms._internals;
+    assert.equal(clean('  a\u0000b\tc  '), 'a b c');
+    assert.equal(clean('a\r\n\r\n\r\n\r\nb', { multiline: true }), 'a\n\nb');
+    assert.equal(defang('@here <@1>'), '@\u200bhere <@\u200b1>');
+});

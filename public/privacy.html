@@ -143,8 +143,12 @@
                         <p>Az oldal funkcionalitásának biztosítása érdekében külső szolgáltatásokat használunk, amelyek
                             saját adatvédelmi irányelvekkel rendelkeznek:</p>
                         <ul>
-                            <li><strong>Formspree:</strong> A kapcsolatfelvételi űrlapunkat és az unban-kérelmet a Formspree kezeli. Ők
-                                dolgozzák fel és továbbítják nekünk a megadott e-mail címedet.</li>
+                            <li><strong>Discord (üzenetek és kérelmek):</strong> A kapcsolatfelvételi űrlapon és az unban-kérelemben megadott adataidat (becenév,
+                                e-mail-cím, üzenet, illetve platform, felhasználónév és a kérelem szövege) a saját szerverünk egy privát Discord-csatornába
+                                továbbítja, ahol csak a moderátorok látják. Az IP-címedet nem továbbítjuk a Discordnak, és nem tároljuk az üzenettel.</li>
+                            <li><strong>Cloudflare Turnstile:</strong> Az űrlapok visszaélés elleni védelmét (captcha) a Cloudflare Turnstile adja. Ez
+                                a böngésződről és az IP-címedről technikai adatokat olvashat ki, hogy eldöntse, ember vagy-e. A küldések számolásához
+                                az IP-címed egyirányú lenyomatát legfeljebb 15 percig őrizzük.</li>
                             <li><strong>Discord Widget:</strong> A főoldalon található beágyazott modul közvetlenül a
                                 Discord szervereivel kommunikál. A Discord rögzítheti az IP-címedet, és harmadik feles
                                 sütiket helyezhet el a böngésződben.</li>

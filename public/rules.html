@@ -331,7 +331,7 @@
                                 <h4 class="fw-bold text-center text-danger mb-3">Gyónási és Kegyelmi Ív 📜</h4>
                                 <p class="text-muted text-center small mb-4">Töltsd ki az alábbi mezőket, és a moderátor
                                     cica-bíróság felülbírálja az esetedet.</p>
-                                <form action="https://formspree.io/f/xbdvgyzw" method="POST" data-privacy-gate>
+                                <form data-mfsz-form="unban" data-privacy-gate>
                                     <div class="mb-3">
                                         <label class="form-label fw-bold small">Melyik platformról lettél
                                             kitiltva?</label>
@@ -346,14 +346,14 @@
                                         <label class="form-label fw-bold small">Felhasználóneved (Discord tag vagy
                                             Reddit u/ név):</label>
                                         <input type="text" name="username" class="form-control rounded-pill"
-                                            placeholder="pl. catboy#1234 vagy u/catboy" required>
+                                            placeholder="pl. catboy#1234 vagy u/catboy" required minlength="2" maxlength="60">
                                     </div>
 
                                     <div class="mb-3">
                                         <label class="form-label fw-bold small">Röviden, mi volt a kitiltás oka? (Max
                                             1-2 mondat)</label>
                                         <input type="text" name="short_reason" class="form-control rounded-pill"
-                                            placeholder="pl. Túl sok NSFW mémet küldtem rossz csatornába" required>
+                                            placeholder="pl. Túl sok NSFW mémet küldtem rossz csatornába" required minlength="3" maxlength="300">
                                     </div>
 
                                     <div class="mb-3">
@@ -361,22 +361,24 @@
                                             unbant?):</label>
                                         <textarea name="appeal_essay" class="form-control" rows="5"
                                             placeholder="Itt írhatsz regényt arról, hogy miért bántad meg a bűneidet, és miért leszel jó cica legközelebb..."
-                                            style="border-radius: 15px;" required></textarea>
+                                            style="border-radius: 15px;" required minlength="20" maxlength="3000"></textarea>
                                     </div>
 
                                     <div class="mb-3 form-check small">
-                                        <input type="checkbox" class="form-check-input" id="pledge1" required>
+                                        <input type="checkbox" class="form-check-input" id="pledge1" name="pledge1" required>
                                         <label class="form-check-label text-muted" for="pledge1">Esküszöm, hogy
                                             átolvastam a szabályzatot és nem sértem meg újra. :3</label>
                                     </div>
                                     <div class="mb-4 form-check small">
-                                        <input type="checkbox" class="form-check-input" id="pledge2" required>
+                                        <input type="checkbox" class="form-check-input" id="pledge2" name="pledge2" required>
                                         <label class="form-check-label text-muted" for="pledge2">Elfogadom, hogy
                                             ha újra
                                             bannolnak,
                                             az végleges.</label>
                                     </div>
 
+                                    <div data-form-captcha class="mb-3"></div>
+                                    <noscript><p class="text-danger small">Az űrlap használatához JavaScript kell. Ha nem megy, keress minket a Discordon.</p></noscript>
                                     <div class="text-center">
                                         <button type="submit"
                                             class="btn btn-danger rounded-pill fw-bold px-4 shadow-sm">
@@ -403,6 +405,7 @@
     <script src="analytics.js"></script>
     <script src="script.js"></script>
     <script src="privacy-gate.js"></script>
+    <script src="forms.js"></script>
     <script>
         // rules.html#unbanCollapse (pl. a GYIK-ból) közvetlenül kinyitja az unban-kérelmet
         document.addEventListener('DOMContentLoaded', function () {
