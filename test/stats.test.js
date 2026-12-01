@@ -385,3 +385,12 @@ test('forráskód-hivatkozás: lábléc, adatvédelmi oldal, statisztika oldal',
 test('a kliens nem tiltja le a sütik küldését (különben a Cloudflare Access mögötti előnézet hálózati hibát ad)', () => {
     for (const f of ['analytics.js', 'ertektest-stats.js', 'stats.js']) assert.ok(!/credentials:\s*'omit'/.test(fs.readFileSync(path.join(pub, f), 'utf8')), f);
 });
+
+test('a beküldés méretkorlátja bájtban számol (a kétbájtos karakterek sem csúsznak át)', async () => {
+    const d = makeDO();
+    const big = { v: 5, pad: 'ő'.repeat(Math.floor(S.LIMITS.bodyMax * 0.7)) };   // karakterben a korlát alatt, bájtban fölötte
+    const body = JSON.stringify(big);
+    assert.ok(body.length < S.LIMITS.bodyMax && new TextEncoder().encode(body).length > S.LIMITS.bodyMax);
+    const r = await d.fetch(req('/api/submit', 'POST', body, { 'Content-Length': undefined }));
+    assert.equal(r.status, 413);
+});

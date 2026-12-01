@@ -404,7 +404,7 @@ export class Stats {
 
 async function readJson(request) {
     const text = await request.text();
-    if (text.length > LIMITS.bodyMax) { const e = new Error('Túl nagy kérés.'); e.status = 413; throw e; }
+    if (new TextEncoder().encode(text).length > LIMITS.bodyMax) { const e = new Error('Túl nagy kérés.'); e.status = 413; throw e; }
     try { return JSON.parse(text); } catch (e) { const er = new Error('Hibás JSON.'); er.status = 400; throw er; }
 }
 
