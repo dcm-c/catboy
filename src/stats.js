@@ -248,7 +248,7 @@ export function aggregateTest(rows) {
 function json(obj, status, headers) {
     return new Response(JSON.stringify(obj), {
         status: status || 200,
-        headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, headers || {}),
+        headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }, headers || {}),
     });
 }
 
@@ -404,7 +404,7 @@ export class Stats {
 
 async function readJson(request) {
     const text = await request.text();
-    if (text.length > LIMITS.bodyMax) { const e = new Error('Túl nagy kérés.'); e.status = 413; throw e; }
+    if (new TextEncoder().encode(text).length > LIMITS.bodyMax) { const e = new Error('Túl nagy kérés.'); e.status = 413; throw e; }
     try { return JSON.parse(text); } catch (e) { const er = new Error('Hibás JSON.'); er.status = 400; throw er; }
 }
 

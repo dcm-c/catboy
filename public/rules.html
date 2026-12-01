@@ -333,7 +333,7 @@
                                     cica-bíróság felülbírálja az esetedet.</p>
                                 <form data-mfsz-form="unban" data-privacy-gate>
                                     <div class="mb-3">
-                                        <label class="form-label fw-bold small">Melyik platformról lettél
+                                        <label class="form-label fw-bold small" for="banPlatform">Melyik platformról lettél
                                             kitiltva?</label>
                                         <select name="platform" id="banPlatform" class="form-select rounded-pill"
                                             required>
@@ -343,7 +343,7 @@
                                     </div>
 
                                     <div class="mb-3">
-                                        <label class="form-label fw-bold small">Felhasználóneved (Discord tag vagy
+                                        <label class="form-label fw-bold small" for="banUsername">Felhasználóneved (Discord tag vagy
                                             Reddit u/ név):</label>
                                         <input type="text" name="username" class="form-control rounded-pill"
                                             placeholder="pl. catboy#1234 vagy u/catboy" required minlength="2" maxlength="60">
@@ -357,9 +357,9 @@
                                     </div>
 
                                     <div class="mb-3">
-                                        <label class="form-label fw-bold small">Bővebb kifejtés (Miért érdemelsz
+                                        <label class="form-label fw-bold small" for="banEssay">Bővebb kifejtés (Miért érdemelsz
                                             unbant?):</label>
-                                        <textarea name="appeal_essay" class="form-control" rows="5"
+                                        <textarea id="banEssay" name="appeal_essay" maxlength="3000" class="form-control" rows="5"
                                             placeholder="Itt írhatsz regényt arról, hogy miért bántad meg a bűneidet, és miért leszel jó cica legközelebb..."
                                             style="border-radius: 15px;" required minlength="20" maxlength="3000"></textarea>
                                     </div>

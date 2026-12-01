@@ -85,7 +85,7 @@
         s += '<path d="M0 ' + (hz + 54) + ' Q100 ' + (hz + 42) + ' 200 ' + (hz + 54) + ' T400 ' + (hz + 52) + '" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>';
         s += '<ellipse cx="340" cy="214" rx="40" ry="6" fill="rgba(80,60,40,.12)"/>' + K.prop('rainbow', 0, 0, 0.1, { noShadow: true }) + '';
         s += rect(338, 150, 3, 66, '#a9743e') + path('M300 152 Q340 112 380 152 Q360 146 340 148 Q320 146 300 152Z', '#f5a9b8', 'stroke="#fff" stroke-width="1.4"');
-        s += K.prop('icecream', 60, 226, 22, { noShadow: true }) + ell(40, 232, 8, 3, '#e8d49a', 'stroke="none"');
+        s += K.beachBucket(60, 226);
         return { bg: s, fg: '', lights: '' };
     };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

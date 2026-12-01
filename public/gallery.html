@@ -130,14 +130,14 @@
         <div class="modal-dialog modal-dialog-centered modal-dialog-auto">
             <div class="modal-content">
                 <div class="modal-body p-0 position-relative">
-                    <button type="button" class="modal-close-custom" data-bs-dismiss="modal" aria-label="Close">
+                    <button type="button" class="modal-close-custom" data-bs-dismiss="modal" aria-label="Bezárás">
                         <i class="fas fa-times"></i>
                     </button>
 
-                    <button class="modal-nav-btn prev-btn" id="prevImageBtn">
+                    <button type="button" class="modal-nav-btn prev-btn" id="prevImageBtn" aria-label="Előző kép">
                         <i class="fas fa-chevron-left"></i>
                     </button>
-                    <button class="modal-nav-btn next-btn" id="nextImageBtn">
+                    <button type="button" class="modal-nav-btn next-btn" id="nextImageBtn" aria-label="Következő kép">
                         <i class="fas fa-chevron-right"></i>
                     </button>
 
@@ -148,11 +148,11 @@
                             <h4 id="modalTitle" class="mb-2">Becenév / Cím</h4>
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                                 <p id="modalDesc" class="mb-0 text-white-50 small">Rövid leírás szövege...</p>
-                                <a href="#" target="_blank" id="modalRedditLink"
+                                <a href="#" target="_blank" rel="noopener noreferrer" id="modalRedditLink"
                                     class="btn btn-sm btn-social btn-reddit-link d-none">
                                     <i class="fab fa-reddit"></i> Megnyitás
                                 </a>
-                                <a href="#" target="_blank" id="modalInstaLink"
+                                <a href="#" target="_blank" rel="noopener noreferrer" id="modalInstaLink"
                                     class="btn btn-sm btn-social btn-instagram d-none">
                                     <i class="fab fa-instagram"></i> Megnyitás
                                 </a>

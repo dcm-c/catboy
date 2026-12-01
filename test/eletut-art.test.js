@@ -10,6 +10,7 @@ const D = require(path.join(pub, 'eletut-data.js'));
 require(path.join(pub, 'eletut-events.js'));
 const E = require(path.join(pub, 'eletut-engine.js'));
 require(path.join(pub, 'eletut-assets.js'));
+require(path.join(pub, 'eletut-drawn.js'));
 const C = require(path.join(pub, 'eletut-char.js'));
 const A = require(path.join(pub, 'eletut-art.js'));
 
@@ -333,4 +334,13 @@ test('az ablak nappal-éjszaka ciklusa csak az élő (fx) nézetben van, a stati
     assert.ok(!live.includes('NaN'));
     // ugyanaz az óra ugyanazt a fázist adja
     assert.equal(A.room(Object.assign({ fx: true, clock: 50 }, base)), live);
+});
+
+test('két, különböző uid-del rajzolt szoba azonosítói nem ütköznek (az évszak-égbolt és az ablakkivágás szobánként külön)', () => {
+    const mk = (uid, month) => A.room(Object.assign({}, BASE, { outfit: {}, housing: 'szoba', decor: {}, pets: {}, scale: 1, uid, month }));
+    const a = mk('ga', 0), b = mk('gb', 6);
+    const ids = s => [...s.matchAll(/ id="([^"]+)"/g)].map(m => m[1]).filter(i => /sky|wclip|-ao$/.test(i));
+    assert.ok(ids(a).length >= 2, 'a szoba égbolt/kivágás azonosítókat használ');
+    const shared = ids(a).filter(i => ids(b).includes(i));
+    assert.deepEqual(shared, [], 'közös azonosító két szoba között: ' + shared.join(', '));
 });

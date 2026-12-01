@@ -24,25 +24,38 @@
         { v: 1, label: 'Inkább egyetértek', short: 'Inkább igen', cls: 'yes1' },
         { v: 2, label: 'Teljesen egyetértek', short: 'Igen, abszolút', cls: 'yes2' }
     ];
-    // a: az értékrész tételei (A rész), b: az opcionális kiegészítő rész (utált értékek és előítéletek), rounds: a gyors teszt „párok” kiegészítése
+    var AXIS_ICONS = {
+        e: 'fa-coins', l: 'fa-scale-balanced', d: 'fa-landmark', n: 'fa-compass', m: 'fa-shield-halved',
+        g: 'fa-leaf', t: 'fa-hourglass-half', k: 'fa-users', c: 'fa-handshake', s: 'fa-atom'
+    };
+    var TOPIC_ICONS = {
+        nem: 'fa-venus-mars', kulf: 'fa-globe', lgbt: 'fa-heart', vall: 'fa-book-open'
+    };
+    var ARCH_ICONS = {
+        vitorlazo: 'fa-sailboat', kavehaz: 'fa-mug-hot', nagyapa: 'fa-seedling', palinka: 'fa-flask',
+        szakszi: 'fa-screwdriver-wrench', hazmester: 'fa-key', nomad: 'fa-laptop', cinikus: 'fa-eye',
+        bekes: 'fa-dove', hazafias: 'fa-flag', piacos: 'fa-basket-shopping', szabadelvu: 'fa-scroll',
+        merleg: 'fa-scale-balanced', technokrata: 'fa-chart-column', civil: 'fa-hands-holding-heart',
+        zold: 'fa-bicycle', orszem: 'fa-shield-halved', kocsma: 'fa-beer-mug-empty',
+        jos: 'fa-wand-magic-sparkles', remete: 'fa-mountain'
+    };
+
     var MODES = {
         short: { a: D.A_LISTS.short, b: [], c: D.C_LISTS.short, rounds: true },
         long: { a: D.A_LISTS.long, b: D.B_LISTS.long, c: D.C_LISTS.long, rounds: false },
         xlong: { a: D.A_LISTS.xlong, b: D.B_LISTS.xlong, c: D.C_LISTS.xlong, rounds: false },
         hlong: { a: [], b: D.B_LISTS.hlong, c: D.C_LISTS.hlong, rounds: false }
     };
-    // A fordulók: előbb a "melyik utált érték zavar jobban" párok, utána a tükörpárok
     var ROUNDS = PAIRS.map(function (p) { return { t: 'hate', ids: p }; }).concat(MIRROR.map(function (m) { return { t: 'mirror', m: m }; }));
 
     var st = { phase: 'intro', mode: 'short', part: 'a', list: [], i: 0, ans: {}, stars: {}, rk: {}, j: 0, picks: [], result: null, shared: false, dev: false, bDone: false, cDone: false };
 
     // A fejlesztői mód szándékosan rejtett: a bevezető iránytűjére kell gyorsan 7-et kattintani.
-    // A beállítás ebben a böngészőben megmarad; bekapcsolva a bevezetőn egy kis jelzés mutatja, és arra kattintva kikapcsolható.
     try { st.dev = localStorage.getItem('mfsz-ertek-dev') === '1'; } catch (e) { st.dev = false; }
     function setDev(on) {
         st.dev = !!on;
         try { localStorage.setItem('mfsz-ertek-dev', on ? '1' : '0'); } catch (e) { /* nem baj */ }
-        toast(on ? '🛠 Fejlesztői mód bekapcsolva' : 'Fejlesztői mód kikapcsolva');
+        toast(on ? 'Fejlesztői mód bekapcsolva' : 'Fejlesztői mód kikapcsolva');
         render();
     }
     var devClicks = [];
@@ -58,6 +71,12 @@
         if (cls) n.className = cls;
         if (text !== undefined) n.textContent = text;
         return n;
+    }
+    function fa(name, extra) {
+        var i = document.createElement('i');
+        i.className = 'fas ' + name + (extra ? ' ' + extra : '');
+        i.setAttribute('aria-hidden', 'true');
+        return i;
     }
     function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
     function pageBase() { return location.href.split('#')[0]; }
@@ -88,9 +107,8 @@
     }
 
     // ---------- Kirajzolás ----------
-    // Külső modulok (pl. femtest.js) saját fázisokat regisztrálhatnak a kit.register-rel
     var PHASES = {};
-    // Horgok a külön modulokhoz (ertektest-stats.js): fázisváltás és eredményoldal. Hiba esetén sem törhetik el a tesztet.
+    // Horgok a külön modulokhoz (ertektest-stats.js): fázisváltás, eredményoldal, mérés. Hiba esetén sem törhetik el a tesztet.
     var HOOKS = { phase: [], result: [], track: [] };
     function hook(name, a, b) { HOOKS[name].forEach(function (fn) { try { fn(a, b); } catch (e) { /* nem baj */ } }); }
     function render() {
@@ -136,10 +154,14 @@
     function ranksOf(list) { return list.filter(function (s) { return s.kind === 'r'; }).length; }
     function valuesOf(list) { return list.filter(function (s) { return s.kind === 'v'; }).length; }
 
-    function modeCard(cls, emoji, title, lines, label, mode) {
+    function modeCard(cls, iconName, title, lines, label, mode) {
         var c = el('div', 'et-mode ' + cls);
-        c.appendChild(el('div', 'et-mode-emoji', emoji));
-        c.appendChild(el('b', 'et-mode-title', title));
+        var head = el('div', 'et-mode-head');
+        var ic = el('span', 'et-mode-ico');
+        ic.appendChild(fa(iconName));
+        head.appendChild(ic);
+        head.appendChild(el('b', 'et-mode-title', title));
+        c.appendChild(head);
         var ul = el('ul', 'et-mode-list');
         lines.forEach(function (l) { ul.appendChild(el('li', '', l)); });
         c.appendChild(ul);
@@ -153,9 +175,10 @@
         var card = el('div', 'card shadow-sm border-0 et-card');
         card.setAttribute('data-tone', 'trans');
         var body = el('div', 'card-body p-4 p-md-5 text-center');
-        var compass = el('div', 'et-emoji', '🧭');
-        compass.addEventListener('click', devTap);
-        body.appendChild(compass);
+        var emblem = el('div', 'et-emblem');
+        emblem.appendChild(fa('fa-compass'));
+        emblem.addEventListener('click', devTap);
+        body.appendChild(emblem);
         body.appendChild(el('h2', 'h3 fw-bold mb-3', 'Hol állsz a nagy magyar értékvitában?'));
         body.appendChild(el('p', 'lead mb-3', 'Tíz tengelyen, három hosszban: kávé melletti gyors kör, részletes vizsgálat vagy extra hosszú, ahol minden tengelyt alaposan körbejárunk.'));
         body.appendChild(el('p', 'text-muted mb-2', 'Minden eredmény mellé megbízhatósági jelzés is jár: a teszt szól, ha bizonytalan vagy ellentmondásos, nem megbízható eredmény született. Az utált értékek és az előítélet-barométer opcionális: az értékrész után eldöntheted, kéred-e.'));
@@ -163,14 +186,14 @@
         var A = MODES;
         body.appendChild(el('h3', 'et-sect', 'Értékrend-teszt, 10 tengely'));
         var modes = el('div', 'et-modes three');
-        modes.appendChild(modeCard('quick', '☕', 'Gyors', [
+        modes.appendChild(modeCard('quick', 'fa-bolt', 'Gyors', [
             valuesOf(A.short.a) + ' állítás, mind a 10 tengelyen (tengelyenként 5)',
             D.twinsIn(A.short.a).length + ' ellentmondás-pár, ' + checksOf(A.short.a) + ' ellenőrző kérdés, ' + ranksOf(A.short.a) + ' rangsorolás',
             'Fontosnak jelölhetsz ' + D.STARS.short + ' kérdést (kétszeres súly)',
             'Opcionálisan: ' + PAIRS.length + ' „melyik zavar jobban?” kör (a klasszikus tíz értékből) + ' + MIRROR.length + ' tükörpár',
             'Kb. ' + minutes(A.short.a.length) + ' perc'
         ], 'Gyors teszt', 'short'));
-        modes.appendChild(modeCard('deep', '🔬', 'Részletes', [
+        modes.appendChild(modeCard('deep', 'fa-microscope', 'Részletes', [
             valuesOf(A.long.a) + ' állítás (tengelyenként 10)',
             D.twinsIn(A.long.a).length + ' ellentmondás-pár, ' + checksOf(A.long.a) + ' ellenőrző kérdés, ' + ranksOf(A.long.a) + ' rangsorolás',
             'Fontosnak jelölhetsz ' + D.STARS.long + ' kérdést (kétszeres súly)',
@@ -178,7 +201,7 @@
             'Opcionálisan: ' + D.C_LISTS.long.length + ' femboy-állítás (humoros típus, kis súllyal a tengelyeidbe is beleszámít)',
             'Kb. ' + minutes(A.long.a.length) + ' perc'
         ], 'Részletes teszt', 'long'));
-        modes.appendChild(modeCard('xdeep', '🧬', 'Extra hosszú', [
+        modes.appendChild(modeCard('xdeep', 'fa-layer-group', 'Extra hosszú', [
             valuesOf(A.xlong.a) + ' állítás (tengelyenként 15)',
             D.twinsIn(A.xlong.a).length + ' ellentmondás-pár, ' + checksOf(A.xlong.a) + ' ellenőrző kérdés, ' + ranksOf(A.xlong.a) + ' rangsorolás',
             'Fontosnak jelölhetsz ' + D.STARS.xlong + ' kérdést (kétszeres súly)',
@@ -190,14 +213,14 @@
 
         body.appendChild(el('h3', 'et-sect', 'Külön tesztek: utált értékek és femboy-típus'));
         var modes2 = el('div', 'et-modes');
-        modes2.appendChild(modeCard('hdeep', '🧪', 'Utált értékek és előítélet-barométer', [
+        modes2.appendChild(modeCard('hdeep', 'fa-sliders', 'Utált értékek és előítélet-barométer', [
             A.hlong.b.length + ' állítás: ' + D.HATED.length + ' utált érték (közvetlen, fordított, összehasonlító és helyzetfüggő tételek) és 4 téma mindkét irányban',
             'Skálák 0–100 között, megbízhatósági jelzéssel',
             'Kb. ' + minutes(A.hlong.b.length) + ' perc'
         ], 'Csak utált és előítélet', 'hlong'));
         var FD = window.MFSZErtek.femdata;
         if (FD) {
-            modes2.appendChild(modeCard('fem', '🎀', 'Femboy-típus teszt', [
+            modes2.appendChild(modeCard('fem', 'fa-ribbon', 'Femboy-típus teszt', [
                 FD.ITEMS.length + ' humoros állítás, ' + FD.AXES.length + ' tengelyen: stílus, outfit, energia, humor, szakszervezeti szellem és társaik',
                 FD.TYPES.length + ' típus a Pasztell Plüssmackótól a Magányos Rocksztárig, ' + FD.METERS.length + ' vicces mérővel (pl. térdzokni-függőség)',
                 'Megosztható link és kép; önálló teszt, nem kell hozzá az értékrész (a részletes és az extra hosszú tesztben opcionális C részként is kitölthető)',
@@ -207,7 +230,11 @@
         body.appendChild(modes2);
 
         if (st.dev) {
-            body.appendChild(btn('et-devpill', '🛠 Fejlesztői mód be · kattints a kikapcsoláshoz', function () { setDev(false); })).id = 'et-devpill';
+            var dp = btn('et-devpill', '', function () { setDev(false); });
+            dp.id = 'et-devpill';
+            dp.appendChild(fa('fa-wrench', 'me-2'));
+            dp.appendChild(document.createTextNode('Fejlesztői mód be · kattints a kikapcsoláshoz'));
+            body.appendChild(dp);
         }
 
         body.appendChild(el('p', 'text-muted mt-3 mb-0', 'Magyar ügyek, kávéházi hangulat, kakaóscsiga-nosztalgia. Nem pártot ajánl, nem ítélkezik, és semmit nem mentünk: az eredmény csak a megosztható linkben utazik.'));
@@ -222,7 +249,6 @@
         stage.appendChild(card);
     }
 
-    // Teszt-verziók: a megosztott eredmény a saját (régi) tengelyeivel, típusaival és utált-érték készletével jelenik meg
     function defsOf(r) { return C.defsFor((r && r.ver) || D.VERSION) || D; }
     function hdefs(r) { return defsOf(r).HATED; }
     function verInfo(v) {
@@ -232,7 +258,7 @@
     function verLabel(v) { var i = verInfo(v); return 'v' + v + (i ? ' · ' + i.date : ''); }
 
     // ---------- Fejlesztői mód: súlyok ----------
-    function axisName(id) { var a = C.find(D.AXES, id); return a ? (a.icon + ' ' + a.name) : id; }
+    function axisName(id) { var a = C.find(D.AXES, id); return a ? a.name : id; }
     function weightChips(s) {
         var box = el('div', 'et-devchips');
         function add(label, val, cls) { var c = el('span', 'et-devchip ' + cls); c.appendChild(el('b', '', sgn(val))); c.appendChild(document.createTextNode(' ' + label)); box.appendChild(c); }
@@ -252,19 +278,19 @@
     }
     function devQuestion(s) {
         var box = el('div', 'et-dev');
-        box.appendChild(el('div', 'et-dev-h', '🛠 Mit mozgat ez a kérdés? (azonosító: ' + s.id + ', szint: ' + (s.tier || (s.role ? 'B/' + s.role : '-')) + ')'));
+        box.appendChild(el('div', 'et-dev-h', 'Mit mozgat ez a kérdés? (azonosító: ' + s.id + ', szint: ' + (s.tier || (s.role ? 'B/' + s.role : '-')) + ')'));
         if (s.kind === 'r') {
             s.opts.forEach(function (o) { box.appendChild(el('p', 'et-dev-n', o.text)); box.appendChild(weightChips(o)); });
             box.appendChild(el('p', 'et-dev-n', 'A helyezésből válasz lesz: 1. hely +2, 2. +1, 3. 0, 4. −1, 5. −2; ezt szorozza a lehetőség súlya.'));
         } else box.appendChild(weightChips(s));
-        if (st.stars[s.id]) box.appendChild(el('p', 'et-dev-n', '★ Fontosnak jelölve: a súlyai kétszeresen számítanak.'));
+        if (st.stars[s.id]) box.appendChild(el('p', 'et-dev-n', 'Fontosnak jelölve: a súlyai kétszeresen számítanak.'));
         var tw = twinOf(s.id);
         if (tw && C.find(st.list, tw)) box.appendChild(el('p', 'et-dev-n', 'Iker-kérdés: ' + tw + ' (ha mindkettővel egyetértesz, ellentmondás).'));
         box.appendChild(el('p', 'et-dev-n', 'Egyetértés → a + irány felé, nemleges válasz → a − irány felé. Értelmezés: az érték = Σ(válasz × súly) / Σ(2 × |súly|).'));
         if (st.part === 'a') {
             var sc = C.axisScores(st.ans, st.list.slice(0, st.i + 1), undefined, st.stars);
             var line = el('div', 'et-devchips');
-            D.AXES.forEach(function (a) { var c = el('span', 'et-devchip now'); c.appendChild(el('b', '', String(sc[a.id]))); c.appendChild(document.createTextNode(' ' + a.icon + ' ' + a.name)); line.appendChild(c); });
+            D.AXES.forEach(function (a) { var c = el('span', 'et-devchip now'); c.appendChild(el('b', '', String(sc[a.id]))); c.appendChild(document.createTextNode(' ' + a.name)); line.appendChild(c); });
             box.appendChild(el('div', 'et-dev-h', 'Eddigi állás (−100 … +100)'));
             box.appendChild(line);
         }
@@ -272,17 +298,17 @@
     }
     function devRound(rd) {
         var box = el('div', 'et-dev');
-        box.appendChild(el('div', 'et-dev-h', '🛠 Mit ad ez a kör?'));
+        box.appendChild(el('div', 'et-dev-h', 'Mit ad ez a kör?'));
         if (rd.t === 'hate') {
             box.appendChild(el('p', 'et-dev-n', 'Amelyiket választod, arra +1 pont jár az utált értékek közt (a sorrend az összpontszámból lesz).'));
         } else {
             var t = C.find(D.TOPICS, rd.m.topic);
-            box.appendChild(el('p', 'et-dev-n', 'Téma: ' + t.icon + ' ' + t.name + '. A: ' + t.minSide + ' (+1 a kisebbségi oldalra), B: ' + t.majSide + ' (−1). Az eredmény a téma két körének átlaga.'));
+            box.appendChild(el('p', 'et-dev-n', 'Téma: ' + t.name + '. A: ' + t.minSide + ' (+1 a kisebbségi oldalra), B: ' + t.majSide + ' (−1). Az eredmény a téma két körének átlaga.'));
         }
         return box;
     }
 
-    // ---------- Állítások ----------
+    // ---------- Állítások (ugrálásmentes elrendezés) ----------
     function partInfo() {
         var s = st.list[st.i], M = MODES[st.mode];
         if (st.part === 'a') return { label: (M.b.length || M.rounds ? '1. rész · ' : '') + 'Értékrend', now: st.i + 1, total: st.list.length, tone: 'blue' };
@@ -290,33 +316,60 @@
         return { label: (M.a.length ? '2. rész · ' : '') + (s.kind === 'p' ? 'Előítélet-barométer' : 'Utált értékek'), now: st.i + 1, total: st.list.length, tone: 'red' };
     }
 
+    function partNoteFor(L, s) {
+        if (st.part === 'a' && st.i === 0) {
+            return { cls: 'et-partnote blue', text: 'Az „egyetértek” azt jelenti: ez az én véleményem. Vannak fordított és ellentétes állítások is, hogy ne lehessen „kitalálni a jó választ”. Ha nem tudod, válaszd a középsőt vagy hagyd ki. Néhány kérdés rangsorolós, és ' + D.STARS[st.mode] + ' állítást csillaggal fontosnak jelölhetsz (kétszeres súly). Az ellenőrző kérdéseknél néha az „igen”, néha a „nem” az őszinte válasz.' };
+        }
+        if (st.part === 'b' && st.i === 0) {
+            return { cls: 'et-partnote', text: 'Az „egyetértek” itt azt jelenti: ez engem zavar, vagy ez az én véleményem. Vannak fordított, összehasonlító és helyzetfüggő állítások is. Nem minősítünk senkit, csak a hozzáállásodat mérjük.' };
+        }
+        if (st.part === 'c' && st.i === 0) {
+            return { cls: 'et-partnote', text: 'A femboy-rész humoros: stílusról, energiáról és személyiségről szól. A válaszaid kis súllyal a fenti tíz értéktengelyedbe is beleszámítanak, és kapsz egy femboy-típust, mérőket és egy képet. Az „egyetértek” itt azt jelenti: ez rám igaz.' };
+        }
+        if (s.kind === 'p' && !L.slice(0, st.i).some(function (x) { return x.kind === 'p'; })) {
+            return { cls: 'et-partnote', text: 'Ebben a szakaszban az előítélet-barométer állításai jönnek. Fordított állítások is vannak: ott az egyetértés a nyitottabb, elfogadóbb hozzáállást jelzi. Mindegyik a hozzáállásodat méri, senkit nem minősítünk.' };
+        }
+        return null;
+    }
+
     function renderQuiz() {
         var L = st.list;
         var s = L[st.i];
         var pi = partInfo();
-        var card = el('div', 'card shadow-sm border-0 et-card');
+        var card = el('div', 'card shadow-sm border-0 et-card et-quiz-card');
         card.setAttribute('data-tone', pi.tone);
         var body = el('div', 'card-body p-4');
         body.appendChild(progress(pi.now, pi.total, pi.label));
-        if (st.part === 'a' && st.i === 0) {
-            body.appendChild(el('p', 'et-partnote blue', 'Az „egyetértek” azt jelenti: ez az én véleményem. Vannak köztük fordított és ellentétes állítások is, ez szándékos: így nem lehet „kitalálni a jó választ”. Ha nem tudod, válaszd a középsőt vagy hagyd ki. Néhány kérdés rangsorolós, és ' + D.STARS[st.mode] + ' állítást ☆-gal fontosnak jelölhetsz: az kétszeres súllyal számít. Az ellenőrző kérdéseknél néha az „igen”, néha a „nem” az őszinte válasz.'));
-        }
-        if (st.part === 'b' && st.i === 0) {
-            body.appendChild(el('p', 'et-partnote', 'Az „egyetértek” itt azt jelenti: ez engem zavar, vagy ez az én véleményem. Vannak fordított, összehasonlító és helyzetfüggő állítások is. Nem minősítünk senkit, csak a hozzáállásodat mérjük.'));
-        }
-        if (st.part === 'c' && st.i === 0) {
-            body.appendChild(el('p', 'et-partnote', 'A femboy-rész humoros: stílusról, energiáról és személyiségről szól. A válaszaid kis súllyal a fenti tíz értéktengelyedbe is beleszámítanak (pl. Kötelék, Bizalom, Társadalom), és kapsz egy femboy-típust, mérőket és egy képet. Az „egyetértek” itt azt jelenti: ez rám igaz.'));
-        }
-        if (s.kind === 'p' && !L.slice(0, st.i).some(function (x) { return x.kind === 'p'; })) {
-            body.appendChild(el('p', 'et-partnote', 'Ebben a szakaszban az előítélet-barométer állításai jönnek. Fordított állítások is vannak: ott az egyetértés a nyitottabb, elfogadóbb hozzáállást jelzi. Mindegyik a hozzáállásodat méri, senkit nem minősítünk.'));
-        }
+
+        // Fix magasságú kérdés-zóna: rövid és hosszú állításnál is egy helyben maradnak a gombok
+        var qslot = el('div', 'et-qslot' + (s.kind === 'r' ? ' et-qslot-rank' : ''));
         var q = el('p', 'et-statement', s.text);
         q.setAttribute('aria-live', 'polite');
-        body.appendChild(q);
-        if (s.help) body.appendChild(el('p', 'et-help', 'ℹ️ ' + s.help));
-        if (s.joke) body.appendChild(el('p', 'et-joke', s.joke));
-        if (s.kind === 'r') { renderRank(body, s); card.appendChild(body); stage.appendChild(card); return; }
-        if (canStar(s)) body.appendChild(starBox(s));
+        qslot.appendChild(q);
+        if (s.help) {
+            var hp = el('p', 'et-help');
+            hp.appendChild(fa('fa-circle-info', 'me-2'));
+            hp.appendChild(document.createTextNode(s.help));
+            qslot.appendChild(hp);
+        }
+        if (s.joke) qslot.appendChild(el('p', 'et-joke', s.joke));
+        body.appendChild(qslot);
+
+        var note = partNoteFor(L, s);
+        if (s.kind === 'r') {
+            renderRank(body, s);
+            if (note) body.appendChild(el('p', note.cls + ' mt-3 mb-0', note.text));
+            card.appendChild(body);
+            stage.appendChild(card);
+            return;
+        }
+
+        // Az A részben a csillagsáv mindig lefoglalja a magasságát, ellenőrző kérdéseknél sem ugranak meg a gombok
+        if (st.part === 'a' && starMax() > 0) {
+            if (canStar(s)) body.appendChild(starBox(s));
+            else body.appendChild(el('div', 'et-starbar is-empty'));
+        }
+
         var grid = el('div', 'et-answers');
         grid.setAttribute('role', 'group');
         grid.setAttribute('aria-label', 'Válaszod');
@@ -332,13 +385,17 @@
             grid.appendChild(b);
         });
         body.appendChild(grid);
+
         var row = el('div', 'et-nav');
         var back = btn('btn btn-sm btn-outline-secondary', '← Vissza', goBack);
         back.disabled = st.i === 0 && !(st.part !== 'a' && MODES[st.mode].a.length);
         row.appendChild(back);
         row.appendChild(btn('btn btn-sm btn-outline-secondary', 'Passz, kihagyom', function () { answer(null); }));
         body.appendChild(row);
+
         body.appendChild(el('p', 'et-hint', 'Billentyűk: 1–5 a válaszhoz' + (canStar(s) ? ', F a fontosnak jelöléshez' : '') + ', Backspace a visszalépéshez.'));
+        // A tájékoztató a gombok alá kerül, hogy az 1. és 2. kérdés között ne mozduljon el a felület
+        if (note) body.appendChild(el('p', note.cls + ' mt-3 mb-0', note.text));
         if (st.dev) body.appendChild(devQuestion(s));
         card.appendChild(body);
         stage.appendChild(card);
@@ -353,7 +410,7 @@
         advance();
     }
 
-    // ---------- Fontos-jelölés (csillag): a jelölt állítás kétszeres súllyal számít ----------
+    // ---------- Fontos-jelölés (csillag) ----------
     function starMax() { return D.STARS[st.mode] || 0; }
     function starCount() { return Object.keys(st.stars).length; }
     function canStar(s) { return st.part === 'a' && s.kind === 'v' && starMax() > 0; }
@@ -368,15 +425,17 @@
     function starBox(s) {
         var box = el('div', 'et-starbar');
         var on = !!st.stars[s.id];
-        var b = btn('et-star' + (on ? ' on' : ''), on ? '★ Fontos nekem' : '☆ Ez fontos nekem', function () { toggleStar(s.id); });
+        var b = btn('et-star' + (on ? ' on' : ''), '', function () { toggleStar(s.id); });
+        b.appendChild(fa('fa-star', 'me-1'));
+        b.appendChild(document.createTextNode(on ? 'Fontos nekem' : 'Ez fontos nekem'));
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
         b.title = 'A fontosnak jelölt kérdés kétszeres súllyal számít az eredménybe (billentyű: F)';
         box.appendChild(b);
-        box.appendChild(el('span', 'et-starcount', 'Fontos kérdések: ' + starCount() + ' / ' + starMax() + ' (kétszeres súllyal számítanak)'));
+        box.appendChild(el('span', 'et-starcount', 'Fontos kérdések: ' + starCount() + ' / ' + starMax() + ' (kétszeres súly)'));
         return box;
     }
 
-    // ---------- Rangsorolós feladat: koppintással sorba állítjuk a lehetőségeket ----------
+    // ---------- Rangsorolós feladat ----------
     function rankOrder(s) {
         var o = st.rk[s.id];
         if (!o) {
@@ -396,7 +455,6 @@
         if (at >= 0) o.splice(at, 1);
         else {
             o.push(id);
-            // az utolsó lehetőséget magunk kitöltjük
             if (o.length === s.opts.length - 1) s.opts.forEach(function (x) { if (o.indexOf(x.id) < 0) o.push(x.id); });
         }
         saveRank(s);
@@ -420,7 +478,7 @@
             list.appendChild(b);
         });
         body.appendChild(list);
-        body.appendChild(el('p', 'et-hint', full ? '✔ Kész a sorrend. Átrendezéshez koppints egy elemre a levételhez, aztán újra sorba.' : 'Még ' + (s.opts.length - o.length) + ' lehetőség hátra. Koppints elsőnek arra, ami a legfontosabb.'));
+        body.appendChild(el('p', 'et-hint', full ? 'Kész a sorrend. Átrendezéshez koppints egy elemre a levételhez, aztán újra sorba.' : 'Még ' + (s.opts.length - o.length) + ' lehetőség hátra. Koppints elsőnek arra, ami a legfontosabb.'));
         var row = el('div', 'et-nav');
         var back = btn('btn btn-sm btn-outline-secondary', '← Vissza', goBack);
         back.disabled = st.i === 0 && !(st.part !== 'a' && MODES[st.mode].a.length);
@@ -438,14 +496,12 @@
         if (st.dev) body.appendChild(devQuestion(s));
     }
 
-    // Az opcionális részek, amelyeket a felhasználó még nem csinált meg: B (utált értékek) és C (femboy-típus, csak a hosszú módokban)
     function remainingParts() {
         var M = MODES[st.mode], out = [];
         if ((M.b.length || M.rounds) && !st.bDone) out.push('b');
         if (M.c.length && !st.cDone) out.push('c');
         return out;
     }
-    // A rész vége: ha maradt opcionális kiegészítő rész, megkérdezzük, kéri-e
     function endPart() {
         if (st.part === 'b') st.bDone = true;
         if (st.part === 'c') st.cDone = true;
@@ -477,9 +533,11 @@
         }
     }
 
-    function offerCard(parent, id, ico, title, text, label, fn) {
+    function offerCard(parent, id, iconName, title, text, label, fn) {
         var o = el('div', 'et-offer');
-        o.appendChild(el('div', 'et-offer-ico', ico));
+        var ic = el('div', 'et-offer-ico');
+        ic.appendChild(fa(iconName));
+        o.appendChild(ic);
         var tx = el('div', 'et-offer-tx');
         tx.appendChild(el('b', '', title));
         tx.appendChild(el('p', 'mb-2', text));
@@ -495,19 +553,21 @@
         var card = el('div', 'card shadow-sm border-0 et-card');
         card.setAttribute('data-tone', 'pink');
         var body = el('div', 'card-body p-4 p-md-5 text-center');
-        body.appendChild(el('div', 'et-emoji', '🎉'));
+        var emblem = el('div', 'et-emblem');
+        emblem.appendChild(fa('fa-circle-check'));
+        body.appendChild(emblem);
         body.appendChild(el('h2', 'h3 fw-bold mb-3', first ? 'Kész az értékrend-térképed!' : 'Kész, szuper! Van még egy opcionális rész.'));
         body.appendChild(el('p', 'text-muted mb-4', 'A következő részek teljesen opcionálisak' + (first ? ': az értékrend-térképed már kész.' : '.') + ' Ha kihagyod őket, később az eredményoldalról is megcsinálhatod.'));
         var offers = el('div', 'et-offers');
         if (left.indexOf('b') >= 0) {
             var n = M.rounds ? ROUNDS.length : M.b.length;
-            offerCard(offers, 'et-b-yes', '🧪', M.rounds ? 'Utált értékek gyorsan' : 'Utált értékek és előítélet-barométer',
+            offerCard(offers, 'et-b-yes', 'fa-sliders', M.rounds ? 'Utált értékek gyorsan' : 'Utált értékek és előítélet-barométer',
                 M.rounds ? PAIRS.length + ' „melyik zavar jobban?” kör és ' + MIRROR.length + ' tükörpár (kb. ' + minutes(n * 0.8) + ' perc). Az értékrend-térképeden nem változtat.'
                     : n + ' állítás, kb. ' + minutes(n) + ' perc. Az értékrend-térképeden nem változtat.',
                 'Igen, folytatom', startB);
         }
         if (left.indexOf('c') >= 0) {
-            offerCard(offers, 'et-c-yes', '🎀', 'Femboy-típus rész (humoros)', M.c.length + ' állítás, kb. ' + minutes(M.c.length) + ' perc. Kapsz egy femboy-típust, vicces mérőket és képet; a válaszaid kis súllyal a tíz értéktengelyedbe is beleszámítanak.',
+            offerCard(offers, 'et-c-yes', 'fa-ribbon', 'Femboy-típus rész (humoros)', M.c.length + ' állítás, kb. ' + minutes(M.c.length) + ' perc. Kapsz egy femboy-típust, vicces mérőket és képet; a válaszaid kis súllyal a tíz értéktengelyedbe is beleszámítanak.',
                 'Igen, ezt is', startC);
         }
         body.appendChild(offers);
@@ -533,12 +593,16 @@
 
     function renderRound() {
         var rd = ROUNDS[st.j];
-        var card = el('div', 'card shadow-sm border-0 et-card');
+        var card = el('div', 'card shadow-sm border-0 et-card et-quiz-card');
         card.setAttribute('data-tone', rd.t === 'hate' ? 'pink' : 'trans');
         var body = el('div', 'card-body p-4');
         body.appendChild(progress(st.j + 1, ROUNDS.length, '2. rész · ' + (rd.t === 'hate' ? 'Utált értékek' : 'Tükörpár')));
-        body.appendChild(el('p', 'et-statement', rd.t === 'hate' ? 'Melyik zavar jobban?' : 'Melyik hozzáállás zavar jobban?'));
-        body.appendChild(el('p', 'et-joke', rd.t === 'hate' ? 'Mindkettő rossz, de az egyiket jobban utálod. Dönts!' : 'Mindkét oldal elítélendő lehet: melyik bosszant jobban? Dönts!'));
+
+        var qslot = el('div', 'et-qslot et-qslot-sm');
+        qslot.appendChild(el('p', 'et-statement', rd.t === 'hate' ? 'Melyik zavar jobban?' : 'Melyik hozzáállás zavar jobban?'));
+        qslot.appendChild(el('p', 'et-joke', rd.t === 'hate' ? 'Mindkettő rossz, de az egyiket jobban utálod. Dönts!' : 'Mindkét oldal elítélendő lehet: melyik bosszant jobban? Dönts!'));
+        body.appendChild(qslot);
+
         var grid = el('div', 'et-pair');
         roundOptions(rd).forEach(function (o, idx) {
             var b = el('button', 'et-hate h' + idx);
@@ -575,15 +639,27 @@
         setPhase('result');
     }
 
-    // ---------- Eredmény: közös elemek ----------
-    function icoBadge(txt, cls) { return el('span', 'et-ico ' + (cls || ''), txt); }
+    // ---------- Eredmény: közös elemek (vektorikonokkal, emoji nélkül) ----------
+    function icoBadge(faName, cls) {
+        var s = el('span', 'et-ico ' + (cls || ''));
+        s.appendChild(fa(faName || 'fa-sliders'));
+        return s;
+    }
+    function secTitle(parent, iconName, text, cls) {
+        var h = el('h3', cls || 'h5 fw-bold et-sec-h');
+        h.appendChild(icoBadge(iconName, 'sm'));
+        h.appendChild(el('span', '', text));
+        parent.appendChild(h);
+        return h;
+    }
 
     function axisRow(ax, score, lv) {
         var pole = score === 0 ? 'mid' : (score > 0 ? 'pos' : 'neg');
         var row = el('div', 'et-axis ' + pole);
         var head = el('div', 'et-axis-head');
         var nm = el('b', 'et-axis-name');
-        if (ax.icon) nm.appendChild(icoBadge(ax.icon));
+        var faName = ax.faIcon || (ax.id && (AXIS_ICONS[ax.id] || TOPIC_ICONS[ax.id])) || 'fa-sliders';
+        nm.appendChild(icoBadge(faName));
         nm.appendChild(document.createTextNode(ax.name));
         head.appendChild(nm);
         var side = score === 0 ? 'középen' : (Math.abs(score) + '% ' + (score > 0 ? ax.pos : ax.neg).toLowerCase());
@@ -611,8 +687,8 @@
         track.appendChild(thumb);
         row.appendChild(track);
         var ends = el('div', 'et-ends');
-        ends.appendChild(el('span', score < 0 ? 'lead' : '', (ax.negIcon ? ax.negIcon + ' ' : '') + ax.neg));
-        ends.appendChild(el('span', score > 0 ? 'lead' : '', ax.pos + (ax.posIcon ? ' ' + ax.posIcon : '')));
+        ends.appendChild(el('span', score < 0 ? 'lead' : '', ax.neg));
+        ends.appendChild(el('span', score > 0 ? 'lead' : '', ax.pos));
         row.appendChild(ends);
         return row;
     }
@@ -635,16 +711,13 @@
         });
     }
 
-    function hateRow(name, score, rank, icon) {
+    function hateRow(name, score, rank) {
         var row = el('div', 'et-hrow' + (rank === 0 ? ' top' : ''));
         var head = el('div', 'et-axis-head');
-        var nm = el('b', '');
-        if (icon) nm.appendChild(icoBadge(icon, 'sm'));
-        nm.appendChild(document.createTextNode(name));
-        head.appendChild(nm);
+        head.appendChild(el('b', '', name));
         head.appendChild(el('span', '', score + ' / 100'));
         row.appendChild(head);
-        var track = el('div', 'et-htrack');
+        var track = el('div', 'et-htrack has-mid');
         track.setAttribute('role', 'img');
         track.setAttribute('aria-label', name + ': ' + score + ' a 100-ból');
         var fill = el('i', 'et-hfill ' + (score >= 58 ? 'hot' : score <= 42 ? 'cool' : 'mild'));
@@ -665,17 +738,19 @@
         return b;
     }
 
-    // Utált értékek: 10 skála, 0–100
     function renderHatedScales(r) {
         var HD = hdefs(r), rank = C.hatedRanking(r.hs, HD);
         var bd = card('red', true);
-        bd.appendChild(el('h3', 'h5 fw-bold mb-1', 'Utált értékek skálája'));
-        bd.appendChild(el('p', 'et-joke mb-3', 'Minél hosszabb a sáv, annál jobban zavar az adott érték. Középen (50) a semleges.'));
+        secTitle(bd, 'fa-ban', 'Utált értékek skálája');
+        bd.appendChild(el('p', 'et-sub mb-3', 'Minél hosszabb a sáv, annál jobban zavar az adott érték. Középen (50) a semleges referencia.'));
         var top = rank[0];
         if (top.score >= 58) {
             var h1 = C.find(HD, top.id);
-            bd.appendChild(el('p', 'et-hated', '🙅 ' + h1.name));
-            bd.appendChild(el('p', 'mb-3', h1.roast));
+            var box = el('div', 'et-callout mb-3');
+            box.appendChild(el('div', 'et-callout-k', 'Legjobban zavar'));
+            box.appendChild(el('p', 'et-hated', h1.name));
+            box.appendChild(el('p', 'mb-0', h1.roast));
+            bd.appendChild(box);
         } else bd.appendChild(el('p', 'mb-3', 'Egyik érték sem zavar kirívóan: vagy nagyon békés vagy, vagy mindenhol középen álltál.'));
         rank.forEach(function (x, i) { bd.appendChild(hateRow(C.find(HD, x.id).name, x.score, i)); });
         var calm = rank.filter(function (x) { return x.score <= 42; });
@@ -693,16 +768,15 @@
         return 'Középen állsz: nincs kirívó fenntartásod.';
     }
 
-    // Előítélet-barométer: témánként két sáv (felfelé / lefelé)
     function renderPrej(r) {
         var bd = card('pink', true);
-        bd.appendChild(el('h3', 'h5 fw-bold mb-1', 'Előítélet-barométer'));
-        bd.appendChild(el('p', 'et-joke mb-3', 'Négy témában, mindkét irányban: mennyire zavar egy-egy hozzáállás. 50 a semleges, a magasabb érték nagyobb fenntartás. A kérdések közt fordított és ellentétes hatású állítás is volt, ezért nem lehet „csak bólogatva” magas értéket kapni. Játékos felmérés: nem minősítünk csoportokat, csak a hozzáállásodat.'));
+        secTitle(bd, 'fa-chart-bar', 'Előítélet-barométer');
+        bd.appendChild(el('p', 'et-sub mb-3', 'Négy témában, mindkét irányban: 50 a semleges, a magasabb érték nagyobb fenntartás. Fordított és ellentétes hatású állítások is szerepeltek, így nem lehet csak bólogatva magas pontot kapni.'));
         D.TOPICS.forEach(function (t) {
             var up = r.pj[t.id + '_up'], dn = r.pj[t.id + '_dn'];
             var box = el('div', 'et-topic');
             var h = el('div', 'et-topic-h');
-            h.appendChild(icoBadge(t.icon));
+            h.appendChild(icoBadge(TOPIC_ICONS[t.id] || 'fa-sliders', 'sm'));
             h.appendChild(el('b', '', t.name));
             box.appendChild(h);
             box.appendChild(hateRow(t.up, up, -1));
@@ -712,28 +786,29 @@
         });
     }
 
-    // Tükörpárok eredménye: témánként egy kétoldalú sáv
     function renderMirror(m) {
         var bd = card('trans', true);
-        bd.appendChild(el('h3', 'h5 fw-bold mb-1', 'Tükörpárok: melyik oldal lenézése zavar jobban?'));
-        bd.appendChild(el('p', 'et-joke mb-3', 'A jelölő jobbra: a kisebbségi oldal lenézése zavar jobban. Balra: a többségié. Középen: mindkettő egyformán.'));
+        secTitle(bd, 'fa-scale-unbalanced', 'Tükörpárok: melyik oldal lenézése zavar jobban?');
+        bd.appendChild(el('p', 'et-sub mb-3', 'Jobbra: a kisebbségi oldal lenézése zavar jobban. Balra: a többségié. Középen: kiegyenlített.'));
         D.TOPICS.forEach(function (t) {
-            bd.appendChild(axisRow({ name: t.name, icon: t.icon, neg: t.majSide, pos: t.minSide }, m[t.id]));
+            bd.appendChild(axisRow({ id: t.id, name: t.name, neg: t.majSide, pos: t.minSide }, m[t.id]));
         });
     }
 
     function renderHatedTop(r, counts) {
         var HD = hdefs(r);
         var bd = card('red', true);
-        bd.appendChild(el('h3', 'h5 fw-bold mb-3', 'A legkevésbé szimpatikus érték'));
+        secTitle(bd, 'fa-ban', 'A legkevésbé szimpatikus érték');
         if (r.h.length) {
             var h1 = C.find(HD, r.h[0]);
-            bd.appendChild(el('p', 'et-hated', '🙅 ' + h1.name));
-            bd.appendChild(el('p', 'et-joke mb-2', 'Ez az, ' + h1.blurb + '.'));
-            bd.appendChild(el('p', 'mb-2', h1.roast));
+            var box = el('div', 'et-callout mb-2');
+            box.appendChild(el('p', 'et-hated', h1.name));
+            box.appendChild(el('p', 'et-sub mb-2', 'Ez az, ' + h1.blurb + '.'));
+            box.appendChild(el('p', 'mb-0', h1.roast));
+            bd.appendChild(box);
             if (r.h[1]) {
                 var h2 = C.find(HD, r.h[1]);
-                bd.appendChild(el('p', 'text-muted mb-0', 'Mellette még: ' + h2.name.toLowerCase() + '.'));
+                bd.appendChild(el('p', 'text-muted mb-0 mt-2', 'Mellette még: ' + h2.name.toLowerCase() + '.'));
             }
         } else bd.appendChild(el('p', 'mb-0', 'Nem találtunk kifejezetten utált értéket: vagy nagyon békés vagy, vagy nagyon gyorsan kattintgattál.'));
         if (counts) {
@@ -758,11 +833,10 @@
         return wrap;
     }
 
-    // Csak a kitöltő saját eredményénél: melyik kérdéseket jelölte fontosnak (ez nem utazik a linkben)
     function renderStarred(r) {
         var bd = card('pink', true);
-        bd.appendChild(el('h3', 'h5 fw-bold mb-1', '★ Fontosnak jelölt kérdéseid'));
-        bd.appendChild(el('p', 'text-muted mb-2', 'Ezek kétszeres súllyal számítottak az értékrend-térképbe.'));
+        secTitle(bd, 'fa-star', 'Fontosnak jelölt kérdéseid');
+        bd.appendChild(el('p', 'et-sub mb-2', 'Ezek kétszeres súllyal számítottak az értékrend-térképbe.'));
         var ul = el('ul', 'et-flags mb-0');
         r.starred.forEach(function (id) {
             var li = el('li');
@@ -776,29 +850,37 @@
     function renderReliability(r) {
         var rel = r.rel, tier = C.relTier(rel.index);
         var bd = card(rel.index >= 80 ? 'blue' : 'pink', true);
-        var hh = el('h3', 'h5 fw-bold mb-3');
-        hh.appendChild(el('span', 'et-emo', '🧪'));
-        hh.appendChild(document.createTextNode(' Megbízhatóság'));
-        bd.appendChild(hh);
+        secTitle(bd, 'fa-shield-halved', 'Megbízhatóság');
+
+        var stat = el('div', 'et-rel-head');
+        stat.appendChild(el('div', 'et-rel-num t' + (rel.index >= 80 ? 'good' : rel.index >= 40 ? 'mid' : 'bad'), rel.index + '%'));
+        var meta = el('div', 'et-rel-meta');
+        meta.appendChild(el('div', 'et-rel-tier', tier.name));
+        meta.appendChild(el('p', 'mb-0 text-muted', tier.text));
+        stat.appendChild(meta);
+        bd.appendChild(stat);
         bd.appendChild(meter(rel.index, 'Megbízhatóság'));
-        bd.appendChild(el('p', 'et-hated mt-3 mb-1', tier.name + ' · ' + rel.index + '%'));
-        bd.appendChild(el('p', 'mb-3', tier.text));
 
         if (rel.flags.length) {
-            bd.appendChild(el('p', 'fw-bold mb-1', 'Ezek rontották'));
+            bd.appendChild(el('p', 'fw-bold mt-3 mb-1', 'Ezek rontották'));
             var ul = el('ul', 'et-flags');
             rel.flags.forEach(function (id) { var f = C.find(D.REL_FLAGS, id); if (f) ul.appendChild(el('li', '', f.text)); });
             bd.appendChild(ul);
-        } else bd.appendChild(el('p', 'mb-3', '✔ Nem találtunk ellentmondást vagy gyanús mintát: a válaszaid következetesek.'));
+        } else {
+            var ok = el('p', 'et-oknote mt-3 mb-3');
+            ok.appendChild(fa('fa-check', 'me-2'));
+            ok.appendChild(document.createTextNode('Nem találtunk ellentmondást vagy gyanús mintát: a válaszaid következetesek.'));
+            bd.appendChild(ok);
+        }
 
         if (rel.axes) {
-            bd.appendChild(el('p', 'fw-bold mb-1', 'Tengelyenként'));
+            bd.appendChild(el('p', 'fw-bold mb-2', 'Tengelyenként'));
             var chips = el('div', 'et-axchips');
             defsOf(r).AXES.forEach(function (a) {
                 var lv = rel.axes[a.id];
                 var ch = el('span', 'et-axchip c' + lv);
                 ch.title = a.name + ': ' + D.AXIS_LEVELS[lv].name + ' (' + D.AXIS_LEVELS[lv].text + ')';
-                ch.appendChild(el('span', 'et-axchip-i', a.icon));
+                ch.appendChild(fa(AXIS_ICONS[a.id] || 'fa-sliders', 'et-axchip-i'));
                 ch.appendChild(document.createTextNode(' ' + a.name + ' · ' + D.AXIS_LEVELS[lv].name));
                 chips.appendChild(ch);
             });
@@ -834,17 +916,13 @@
             if (hn.twinsN) parts.push(hn.twinsN + ' ellentmondó állításpárt is megerősített');
             bd.appendChild(el('p', 'mb-2 mt-3', 'Ez a kitöltő ' + parts.join(', ') + '.'));
         }
-        bd.appendChild(el('p', 'et-hint mb-0 mt-2', 'Játék, nem igazi hazugságvizsgálat. Figyeljük az ellenőrző kérdéseket (némelyiknél az „igen”, másiknál a „nem” a gyanús válasz), az ellentétes állításpárokat, a „mindenre ugyanazt” mintát, a kihagyott és közepes válaszokat, valamint azt, hogy egy tengelyen belül mennyire keverednek az egymásnak ellentmondó válaszok.'));
+        bd.appendChild(el('p', 'et-hint mb-0 mt-2', 'Játék, nem igazi hazugságvizsgálat. Figyeljük az ellenőrző kérdéseket, az ellentétes állításpárokat, a „mindenre ugyanazt” mintát, a kihagyott és közepes válaszokat, valamint a tengelyeken belüli következetességet.'));
     }
 
-    // A régi (v1/v2) hosszú eredmények Hazugságvizsgáló kártyája: nincs bennük összetett megbízhatósági jelzés
     function renderOldHonesty(r) {
         var hn = r.honesty, tier = C.honestyTier(hn.index);
         var hbd = card(hn.index >= 70 ? 'blue' : 'pink', true);
-        var hh = el('h3', 'h5 fw-bold mb-3');
-        hh.appendChild(el('span', 'et-emo', '🕵️'));
-        hh.appendChild(document.createTextNode(' Hazugságvizsgáló'));
-        hbd.appendChild(hh);
+        secTitle(hbd, 'fa-magnifying-glass', 'Hazugságvizsgáló');
         hbd.appendChild(meter(hn.index, 'Őszinteség'));
         hbd.appendChild(el('p', 'et-hated mt-3 mb-1', tier.name + ' · ' + hn.index + '%'));
         hbd.appendChild(el('p', 'mb-3', tier.text));
@@ -852,11 +930,11 @@
         if (hn.liesN) parts.push(hn.liesN + ' lehetetlen állítást elfogadott');
         if (hn.twinsN) parts.push(hn.twinsN + ' ellentmondó állításpárt is megerősített');
         if (hn.straight) parts.push('szinte mindenre ugyanazt válaszolta');
-        hbd.appendChild(el('p', 'mb-2', parts.length ? 'Ez a kitöltő ' + parts.join(', ') + '.' : '✔ Nem találtunk lehetetlen állítást és önellentmondást.'));
-        hbd.appendChild(el('p', 'et-hint mb-0 mt-2', 'Játék, nem igazi hazugságvizsgálat: a „soha” és „mindig” állításokat, az ellentétes állításpárokat és az „mindenre ugyanaz” mintát figyeljük.'));
+        hbd.appendChild(el('p', 'mb-2', parts.length ? 'Ez a kitöltő ' + parts.join(', ') + '.' : 'Nem találtunk lehetetlen állítást és önellentmondást.'));
+        hbd.appendChild(el('p', 'et-hint mb-0 mt-2', 'Játék, nem igazi hazugságvizsgálat: a „soha” és „mindig” állításokat, az ellentétes állításpárokat és a „mindenre ugyanaz” mintát figyeljük.'));
     }
 
-    // ---------- Fejlesztői nézet az eredményben: hozzájárulások ----------
+    // ---------- Fejlesztői nézet az eredményben ----------
     function ansLabel(v) {
         if (typeof v !== 'number') return 'passz';
         for (var i = 0; i < ANSWERS.length; i++) if (ANSWERS[i].v === v) return ANSWERS[i].short + ' (' + sgn(v) + ')';
@@ -888,8 +966,8 @@
     function renderDevResult() {
         var r = st.result;
         var bd = card('trans', true);
-        bd.appendChild(el('h3', 'h5 fw-bold mb-1', '🛠 Fejlesztői mód: mi járult hozzá?'));
-        bd.appendChild(el('p', 'et-joke mb-3', 'Minden sor: a kérdés, a válaszod, a kérdés súlya és az eredményhez adott pont (az eredmény sávján ennyit mozdított). Nyisd ki az egyes tengelyeket.'));
+        secTitle(bd, 'fa-wrench', 'Fejlesztői mód: mi járult hozzá?');
+        bd.appendChild(el('p', 'et-sub mb-3', 'Minden sor: a kérdés, a válaszod, a kérdés súlya és az eredményhez adott pont. Nyisd ki az egyes tengelyeket.'));
         var M = MODES[st.mode];
         var L = M.a.concat(st.bDone ? M.b : [], st.cDone ? M.c : []);
         var bk = C.breakdown(st.ans, L, st.stars);
@@ -897,12 +975,12 @@
             var sc = C.axisScores(st.ans, M.a, undefined, st.stars);
             D.AXES.forEach(function (a) {
                 var rows = bk.axes[a.id].filter(function (x) { return x.rank || M.a.some(function (y) { return y.id === x.id; }); });
-                if (rows.length) bd.appendChild(devGroup(a.icon + ' ' + a.name + ': ' + sc[a.id] + ' (−100 … +100)', rows, 'pont'));
+                if (rows.length) bd.appendChild(devGroup(a.name + ': ' + sc[a.id] + ' (−100 … +100)', rows, 'pont'));
             });
         }
         if (r.hs) {
-            D.HATED.forEach(function (h) { if (bk.hated[h.id].length) bd.appendChild(devGroup('🙅 ' + h.name + ': ' + r.hs[h.id] + ' / 100', bk.hated[h.id], 'pont')); });
-            D.PREJ.forEach(function (p) { if (bk.prej[p.id].length) bd.appendChild(devGroup('📊 ' + p.name + ': ' + r.pj[p.id] + ' / 100', bk.prej[p.id], 'pont')); });
+            D.HATED.forEach(function (h) { if (bk.hated[h.id].length) bd.appendChild(devGroup(h.name + ': ' + r.hs[h.id] + ' / 100', bk.hated[h.id], 'pont')); });
+            D.PREJ.forEach(function (p) { if (bk.prej[p.id].length) bd.appendChild(devGroup(p.name + ': ' + r.pj[p.id] + ' / 100', bk.prej[p.id], 'pont')); });
         }
         if (st.picks.length) {
             bd.appendChild(el('p', 'mb-1 mt-2 fw-bold', 'Választott párok és tükörpárok'));
@@ -917,7 +995,7 @@
         }
         if (r.rel) {
             var rl = r.rel;
-            bd.appendChild(el('p', 'et-dev-n', 'Megbízhatóság: ' + rl.index + ' (' + (rl.flags.length ? rl.flags.join(', ') : 'nincs jelzés') + '). Az őszinteség-levonás: ' + (r.honesty ? (100 - r.honesty.index) : 0) + ' pont (lehetetlen állítás 12/6–12, ellentmondó iker-pár 10/6–10, mindenre ugyanaz 30), ennek 90%-a számít bele.'));
+            bd.appendChild(el('p', 'et-dev-n', 'Megbízhatóság: ' + rl.index + ' (' + (rl.flags.length ? rl.flags.join(', ') : 'nincs jelzés') + '). Az őszinteség-levonás: ' + (r.honesty ? (100 - r.honesty.index) : 0) + ' pont, ennek 90%-a számít bele.'));
         }
     }
 
@@ -963,8 +1041,8 @@
         var cats = IMG.available(r);
         if (!cats.length) return;
         var bd = card('pink', true);
-        bd.appendChild(el('h3', 'h5 fw-bold mb-1', '🖼 Képek a megosztáshoz'));
-        bd.appendChild(el('p', 'text-muted mb-3', 'Minden kategóriához készül egy kép: letöltheted, vagy közvetlenül megoszthatod. A kép nem tartalmaz személyes adatot, csak az eredményt.'));
+        secTitle(bd, 'fa-images', 'Képek a megosztáshoz');
+        bd.appendChild(el('p', 'et-sub mb-3', 'Minden kategóriához készül egy letölthető és megosztható összefoglaló kép. Személyes adatot nem tartalmaz.'));
         var grid = el('div', 'et-imgs');
         cats.forEach(function (c) {
             var fig = el('figure', 'et-img');
@@ -986,6 +1064,16 @@
             grid.appendChild(fig);
         });
         bd.appendChild(grid);
+        // Ha a webfont még töltődött az első rajzoláskor, betöltés után éles betűvel újrarajzoljuk
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(function () {
+                var canvases = grid.querySelectorAll('canvas[data-cat]');
+                canvases.forEach(function (cv) {
+                    var cid = cv.getAttribute('data-cat');
+                    try { IMG.draw(cv.getContext('2d'), cid, r); } catch (e) { /* nem baj */ }
+                });
+            });
+        }
     }
 
     // ---------- Eredmény ----------
@@ -996,7 +1084,7 @@
         var needC = !r.f && M.c.length && !st.cDone;
         if (needB) {
             var bd = card('red', true);
-            bd.appendChild(el('h3', 'h5 fw-bold mb-1', 'Kiegészítő rész: ' + (M.rounds ? 'utált értékek gyorsan' : 'utált értékek és előítélet-barométer')));
+            secTitle(bd, 'fa-sliders', 'Kiegészítő rész: ' + (M.rounds ? 'utált értékek gyorsan' : 'utált értékek és előítélet-barométer'));
             bd.appendChild(el('p', 'text-muted mb-3', M.rounds
                 ? 'Ha kíváncsi vagy, melyik érték zavar legjobban, és melyik oldal lenézése bosszant jobban: ' + PAIRS.length + ' pár és ' + MIRROR.length + ' tükörpár (kb. ' + minutes(ROUNDS.length * 0.8) + ' perc). Az értékrend-térképed nem változik.'
                 : 'Még nem csináltad meg az opcionális részt: ' + M.b.length + ' állítás (kb. ' + minutes(M.b.length) + ' perc). Az értékrend-térképed nem változik, de kiegészül az utált értékek skálájával és az előítélet-barométerrel.'));
@@ -1006,8 +1094,8 @@
         }
         if (needC) {
             var cd = card('pink', true);
-            cd.appendChild(el('h3', 'h5 fw-bold mb-1', 'Kiegészítő rész: femboy-típus (humoros)'));
-            cd.appendChild(el('p', 'text-muted mb-3', M.c.length + ' állítás (kb. ' + minutes(M.c.length) + ' perc) stílusról, energiáról és személyiségről. Kapsz egy femboy-típust, vicces mérőket és képet; a válaszaid kis súllyal a tíz értéktengelyedbe is beleszámítanak, ezért az értékrend-eredményed picit elmozdulhat.'));
+            secTitle(cd, 'fa-ribbon', 'Kiegészítő rész: femboy-típus (humoros)');
+            cd.appendChild(el('p', 'text-muted mb-3', M.c.length + ' állítás (kb. ' + minutes(M.c.length) + ' perc) stílusról, energiáról és személyiségről. Kapsz egy femboy-típust, vicces mérőket és képet; a válaszaid kis súllyal a tíz értéktengelyedbe is beleszámítanak.'));
             var c = btn('btn btn-primary-custom', 'Folytatom a femboy-résszel', startC);
             c.id = 'et-c-continue';
             cd.appendChild(c);
@@ -1019,7 +1107,10 @@
 
         if (st.shared) {
             var note = el('div', 'et-sharednote');
-            note.appendChild(el('span', '', '🔗 Valaki megosztotta veled az eredményét (csak szórakozásból).'));
+            var sp = el('span', '');
+            sp.appendChild(fa('fa-link', 'me-2'));
+            sp.appendChild(document.createTextNode('Valaki megosztotta veled az eredményét (csak szórakozásból).'));
+            note.appendChild(sp);
             note.appendChild(btn('btn btn-sm btn-primary-custom', 'Kitöltöm én is', function () {
                 if (window.history && history.replaceState) history.replaceState(null, '', pageBase());
                 st.shared = false; st.result = null; setPhase('intro');
@@ -1028,7 +1119,10 @@
             if ((r.ver || D.VERSION) !== D.VERSION) {
                 var old = el('div', 'et-oldnote');
                 old.setAttribute('role', 'note');
-                old.appendChild(el('b', '', '🕰 Régebbi tesztverzióból származik (' + verLabel(r.ver) + ')'));
+                var ob = el('b', '');
+                ob.appendChild(fa('fa-clock-rotate-left', 'me-2'));
+                ob.appendChild(document.createTextNode('Régebbi tesztverzióból származik (' + verLabel(r.ver) + ')'));
+                old.appendChild(ob);
                 var vi = verInfo(r.ver);
                 old.appendChild(el('span', '', ' Az eredményt a link készítésekor érvényes tengelyekkel, típusokkal és utált értékekkel mutatjuk, ezért más nevek szerepelhetnek, mint a mostani tesztben.' + (vi ? ' ' + vi.note : '') + ' A mostani teszt: ' + verLabel(D.VERSION) + '.'));
                 stage.appendChild(old);
@@ -1040,23 +1134,39 @@
             var ar = C.find(defs.ARCHETYPES, r.a);
             var hero = el('div', 'card shadow-sm border-0 et-card et-hero');
             hero.setAttribute('data-tone', 'trans');
-            var hb = el('div', 'card-body p-4 p-md-5 text-center');
-            hb.appendChild(el('div', 'et-emoji', ar.emoji));
-            hb.appendChild(el('div', 'et-kicker', 'A te típusod'));
-            hb.appendChild(el('h2', 'h2 fw-bold et-title', ar.title));
-            hb.appendChild(el('div', 'et-fit', r.fit + '% illeszkedés'));
+            var hb = el('div', 'card-body p-4 p-md-5');
+            var topRow = el('div', 'et-hero-top');
+            var emb = el('div', 'et-emblem et-emblem-hero');
+            emb.appendChild(fa(ARCH_ICONS[ar.id] || 'fa-compass'));
+            topRow.appendChild(emb);
+            var hMeta = el('div', 'et-hero-meta');
+            hMeta.appendChild(el('div', 'et-kicker', 'A te típusod'));
+            hMeta.appendChild(el('h2', 'h2 fw-bold et-title', ar.title));
+            var badges = el('div', 'et-hero-badges');
+            badges.appendChild(el('span', 'et-fit', r.fit + '% illeszkedés'));
+            if (r.rel) {
+                var rt = C.relTier(r.rel.index);
+                var lvCls = r.rel.index >= 80 ? 'c2' : r.rel.index >= 40 ? 'c1' : 'c0';
+                badges.appendChild(el('span', 'et-cert ' + lvCls, 'Megbízhatóság: ' + rt.name.toLowerCase()));
+            }
+            hMeta.appendChild(badges);
+            topRow.appendChild(hMeta);
+            hb.appendChild(topRow);
             hb.appendChild(el('p', 'mb-3 et-desc', ar.desc));
-            hb.appendChild(el('p', 'et-sunday', '🍲 ' + ar.sunday));
+            var sun = el('div', 'et-sunday');
+            sun.appendChild(el('span', 'et-sunday-k', 'Vasárnapi ebédnél'));
+            sun.appendChild(el('p', 'mb-0', ar.sunday));
+            hb.appendChild(sun);
             if (r.rel && r.a2 && r.rel.flags.indexOf('mixed') >= 0) {
                 var a2 = C.find(defs.ARCHETYPES, r.a2);
-                if (a2) hb.appendChild(el('p', 'et-second', 'Majdnem ugyanennyire illik rád: ' + a2.emoji + ' ' + a2.title + '.'));
+                if (a2) hb.appendChild(el('p', 'et-second mt-3 mb-0', 'Majdnem ugyanennyire illik rád: ' + a2.title + '.'));
             }
             hero.appendChild(hb);
             stage.appendChild(hero);
 
             var ab = card('blue', true);
-            ab.appendChild(el('h3', 'h5 fw-bold mb-1', 'Értékrend-térkép'));
-            if (r.rel && r.rel.axes) ab.appendChild(el('p', 'et-joke mb-3', 'A tengelyek mellett látszik, mennyire biztos az adott érték (biztos, közepes, bizonytalan): a válaszaid következetessége és a megválaszolt tételek száma alapján.'));
+            secTitle(ab, 'fa-sliders', 'Értékrend-térkép');
+            if (r.rel && r.rel.axes) ab.appendChild(el('p', 'et-sub mb-3', 'A tengelyek mellett látszik a biztosság szintje (biztos, közepes, bizonytalan) a válaszaid következetessége alapján.'));
             var lastGroup = null;
             defs.AXES.forEach(function (ax) {
                 if (ax.group && ax.group !== lastGroup) { ab.appendChild(el('h4', 'et-group', ax.group)); lastGroup = ax.group; }
@@ -1065,11 +1175,17 @@
         } else {
             var head = el('div', 'card shadow-sm border-0 et-card et-hero');
             head.setAttribute('data-tone', 'red');
-            var hd = el('div', 'card-body p-4 p-md-5 text-center');
-            hd.appendChild(el('div', 'et-emoji', '🙅'));
-            hd.appendChild(el('div', 'et-kicker', r.kind === 'hshort' ? 'Utált értékek: gyors' : 'Utált értékek és előítéletek'));
+            var hd = el('div', 'card-body p-4 p-md-5');
             var t1 = r.h.length ? C.find(hdefs(r), r.h[0]) : null;
-            hd.appendChild(el('h2', 'h2 fw-bold et-title', t1 ? t1.name : 'Békés lélek'));
+            var hTop = el('div', 'et-hero-top');
+            var hEmb = el('div', 'et-emblem et-emblem-hero');
+            hEmb.appendChild(fa('fa-ban'));
+            hTop.appendChild(hEmb);
+            var hM = el('div', 'et-hero-meta');
+            hM.appendChild(el('div', 'et-kicker', r.kind === 'hshort' ? 'Utált értékek · gyors' : 'Utált értékek és előítéletek'));
+            hM.appendChild(el('h2', 'h2 fw-bold et-title', t1 ? t1.name : 'Békés lélek'));
+            hTop.appendChild(hM);
+            hd.appendChild(hTop);
             hd.appendChild(el('p', 'mb-0 et-desc', t1 ? t1.roast : 'Nem találtunk kifejezetten utált értéket. Vagy nagyon békés vagy, vagy mindenhol középen álltál.'));
             head.appendChild(hd);
             stage.appendChild(head);
@@ -1085,7 +1201,7 @@
         else if (r.s && r.h) { if (r.m || r.h.length || r.kind === 'short' || !r.kind) { renderHatedTop(r); if (r.m) renderMirror(r.m); } }
 
         if (r.f && window.MFSZErtek.femUI && window.MFSZErtek.femUI.summary) {
-            window.MFSZErtek.femUI.summary(r.f, { title: '🎀 Femboy-típus (C rész)', note: 'A femboy-rész válaszai kis súllyal beleszámítanak a fenti tíz tengelybe is (pl. Kötelék, Bizalom, Társadalom).', link: shareUrl(r) });
+            window.MFSZErtek.femUI.summary(r.f, { title: 'Femboy-típus (C rész)', note: 'A femboy-rész válaszai kis súllyal beleszámítanak a fenti tíz tengelybe is (pl. Kötelék, Bizalom, Társadalom).', link: shareUrl(r) });
         }
 
         if (!st.shared && r.s) renderContinue(r);
@@ -1093,14 +1209,14 @@
         if (st.dev && !st.shared && st.result) renderDevResult();
         else if (st.dev && st.shared) {
             var dn = card('trans', true);
-            dn.appendChild(el('p', 'et-dev-n mb-0', '🛠 Fejlesztői mód: megosztott eredménynél nincsenek válaszok, ezért nincs kérdésenkénti bontás. Töltsd ki a tesztet te is.'));
+            dn.appendChild(el('p', 'et-dev-n mb-0', 'Fejlesztői mód: megosztott eredménynél nincsenek válaszok, ezért nincs kérdésenkénti bontás. Töltsd ki a tesztet te is.'));
         }
 
         renderImages(r);
 
         if (!st.shared) {
             var sb = card('pink', true);
-            sb.appendChild(el('h3', 'h5 fw-bold mb-2', 'Küldd el a barátaidnak'));
+            secTitle(sb, 'fa-share-nodes', 'Küldd el a barátaidnak');
             sb.appendChild(el('p', 'text-muted mb-3', 'A link tartalmazza az eredményedet: aki megnyitja, látja a térképedet, és kitöltheti a saját tesztjét.'));
             var btns = el('div', 'd-flex flex-wrap gap-2 mb-3');
             var share = el('button', 'btn btn-primary-custom', 'Megosztás');
@@ -1140,7 +1256,7 @@
         }
 
         hook('result', { kind: r.s ? 'values' : 'hated', r: r, shared: st.shared, mode: st.mode });
-        stage.appendChild(el('p', 'et-hint text-center mt-4', 'Szórakoztató teszt, nem tudományos mérés: sem pártot, sem világnézetet nem ajánl. Ha nem értesz egyet az eredménnyel, az a teszt hibája. 🧭'));
+        stage.appendChild(el('p', 'et-hint text-center mt-4', 'Szórakoztató teszt, nem tudományos mérés: sem pártot, sem világnézetet nem ajánl. Ha nem értesz egyet az eredménnyel, az a teszt hibája.'));
         stage.appendChild(el('p', 'et-ver text-center', 'Teszt-verzió: ' + verLabel(r.ver || D.VERSION)));
     }
 
@@ -1168,7 +1284,6 @@
 
     // ---------- Megosztott link megnyitása ----------
     var lastBadHash = null;
-    // Eszköztár a külön modulok (femtest.js) számára
     window.MFSZErtek.kit = {
         stage: stage, el: el, clear: clear, btn: btn, card: card, axisRow: axisRow, progress: progress, toast: toast, copyText: copyText, download: download,
         pageBase: pageBase, answers: ANSWERS,
@@ -1201,7 +1316,6 @@
     });
     if (!openFromHash()) render();
 
-    // Hibakereséshez és teszteléshez
     window.MFSZErtek.ui = {
         state: function () { return st; },
         answerAll: function (v) { st.list.forEach(function (s) { st.ans[s.id] = typeof v === 'function' ? v(s) : v; }); },
