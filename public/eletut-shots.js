@@ -59,7 +59,7 @@
     // ===== 4. fejezet =====
     SH.e_cowork = { set: 'office', time: 'day', cast: [me(150, 'shy'), pe('kolléga', 270, 'happy')], bubbles: [{ at: 1, icon: 'ques', side: 'l' }] };
     SH.e_stage = { set: 'stage', time: 'dark', cast: [me(200, 'proud', 'wave', { y: 196 })], bubble: { at: 'me', icon: 'star', side: 'r' }, fx: [['sparkles', { x: 200, y: 70, n: 8, spread: 100 }]] };
-    SH.e_grad = { set: 'stage', time: 'indoor', o: { audience: true, mic: false }, cast: [pe('osztaly1', 90, 'happy', 'cheer', { y: 196 }), me(200, 'happy', 'cheer', { y: 196 }), pe('osztaly2', 310, 'happy', 'wave', { y: 196 })], props: [pr('page', 200, 130, 1.4, { z: 'front', noShadow: true })], fx: ['confetti'] };
+    SH.e_grad = { set: 'stage', time: 'indoor', o: { audience: true, mic: false }, cast: [pe('osztaly1', 90, 'happy', 'cheer', { y: 196 }), me(200, 'happy', 'cheer', { y: 196 }), pe('osztaly2', 310, 'happy', 'wave', { y: 196 })], props: [pr('page', 200, 166, 1.4, { z: 'front', noShadow: true })], fx: ['confetti'] };
     SH.e_moved = { set: 'moving', time: 'golden', o: { key: true }, cast: [me(200, 'happy', 'cheer')], fx: [['sparkles', { x: 200, y: 90, n: 8 }], 'dust'] };
     SH.e_broke = { set: 'bills', time: 'rain', cast: [me(100, 'worried', 'shrug')], bubble: { at: 'me', icon: 'money', side: 'r' }, fx: [['rain', { n: 14 }]] };
 
@@ -140,6 +140,6 @@
     SH.r_roof_night = { set: 'rooftop', time: 'night', o: { telescope: true, blanket: true }, cast: [me(200, 'happy', 'point', { y: 196 })], bubble: { at: 'me', icon: 'star' }, fx: [['fireflies', { n: 8 }], ['sparkles', { x: 250, y: 50, n: 4, spread: 80 }]] };
     SH.r_beach_day = { set: 'beach', time: 'day', cast: [me(200, 'happy', 'cheer')], props: [pr('balloon', 100, 200, 1, { a: 'bob' })], bubble: { at: 'me', icon: 'sparkle', side: 'r' }, fx: [['sparkles', { x: 200, y: 90, n: 6, spread: 100 }]] };
     SH.r_kitchen_fail = { set: 'kitchen', time: 'morning', o: { mess: true }, cast: [me(250, 'surprised', 'shrug')], props: [pr('cake', 150, 148, 1.2, { noShadow: true }), pr('pan', 90, 150, 1.1, { noShadow: true })], fx: [['steam', { x: 90, y: 138 }]], bubble: { at: 'me', icon: 'excl', side: 'l' } };
-    SH.r_rain_umbrella = { set: 'street', time: 'rain', cast: [pe('idegen1', 290, 'neutral', 'idle'), me(160, 'sad')], props: [pr('umbrella', 290, 226, 1.15, { c: '#9fd6f5' })], bubble: { at: 'me', icon: 'ques', side: 'r' }, fx: [['rain', { n: 50 }]] };
+    SH.r_rain_umbrella = { set: 'street', time: 'rain', cast: [pe('idegen1', 290, 'neutral', 'idle'), me(160, 'sad')], props: [pr('umbrella', 290, 160, 1.3, { c: '#9fd6f5' })], bubble: { at: 'me', icon: 'ques', side: 'r' }, fx: [['rain', { n: 50 }]] };
     SH.r_contest_draw = { set: 'desk', time: 'dark', o: { screen: 'art' }, cast: [me(300, 'proud', 'hold')], props: [pr('tablet', 110, 228, 1.2, { z: 'front' }), pr('trophy', 340, 150, 0.9, { noShadow: true })], bubble: { at: 'me', icon: 'star', side: 'l' }, fx: [['sparkles', { x: 200, y: 90, n: 5, spread: 80 }]] };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

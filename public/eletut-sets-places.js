@@ -169,7 +169,7 @@
         s += h.wall(c, '#e7edf7', hz) + h.floor(c, '#8e8aa8', hz);
         [30, 150, 270].forEach(function (x, i) {
             var id = 'tw' + i, cl = h.clip(c, id, x, 30, 100, 90, 6);
-            s += rect(x - 3, 27, 106, 96, '#fdf6fa', 'rx="8"') + '<g clip-path="' + cl + '">' + Stage.sky(c, x, 30, 100, 90, { id: id, sunX: 0.7 });
+            s += rect(x - 3, 27, 106, 96, '#fdf6fa', 'rx="8"') + '<g clip-path="' + cl + '">' + Stage.sky(c, x, 30, 100, 90, { id: id, sunX: 0.7, noSun: i !== 2 });
             s += '<g class="' + (o.v === 'stop' ? '' : 'stg-scroll') + '">' + [0, 1, 2, 3].map(function (k) { return '<path d="M' + (x - 40 + k * 70) + ' 120 Q' + (x - 15 + k * 70) + ' 82 ' + (x + 20 + k * 70) + ' 120Z" fill="' + (c.t.stars ? '#1f3a40' : '#8fcf8a') + '"/>' + K.prop('tree', x - 20 + k * 70, 118, 22, { noShadow: true }); }).join('') + '</g></g>';
             s += rect(x - 3, 27, 106, 96, 'none', 'rx="8" stroke="#fdf6fa" stroke-width="5"') + path('M' + (x + 12) + ' 112 L' + (x + 28) + ' 34 H' + (x + 38) + ' L' + (x + 22) + ' 112Z', '#fff', 'stroke="none" opacity=".16"');
         });

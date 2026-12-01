@@ -203,7 +203,7 @@
         var s = '', r = mkrnd(c.uid + 'cinef'), i;
         if (kind === 'shine') {
             for (i = 0; i < 6; i++) {
-                var a = (i / 6) * Math.PI * 2 + 0.4, d = 78 + r() * 46, x = cx + Math.cos(a) * d * 1.2, y = cy - 40 + Math.sin(a) * d * 0.8, q = 3.4 + r() * 3.2;
+                var a = (i / 6) * Math.PI * 2 + 0.4, d = 78 + r() * 46, ca = Math.cos(a), x = cx + (ca < 0 ? -1 : 1) * (62 + Math.abs(ca) * d * 0.9), y = cy - 40 + Math.sin(a) * d * 0.8, q = 3.4 + r() * 3.2;   // a csillámok a karakter két oldalán maradnak, nem az arcán
                 s += '<path class="stg-twk" style="animation-delay:-' + n1(r() * 2) + 's" d="M' + n1(x) + ' ' + n1(y - q * 2) + ' L' + n1(x + q * 0.5) + ' ' + n1(y - q * 0.5) + ' L' + n1(x + q * 2) + ' ' + n1(y) + ' L' + n1(x + q * 0.5) + ' ' + n1(y + q * 0.5) + ' L' + n1(x) + ' ' + n1(y + q * 2) + ' L' + n1(x - q * 0.5) + ' ' + n1(y + q * 0.5) + ' L' + n1(x - q * 2) + ' ' + n1(y) + ' L' + n1(x - q * 0.5) + ' ' + n1(y - q * 0.5) + 'Z" fill="#fffbe6" stroke="#ffd36b" stroke-width=".8" pointer-events="none"/>';
             }
         } else if (kind === 'gloom') {

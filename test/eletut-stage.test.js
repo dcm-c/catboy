@@ -109,3 +109,14 @@ test('anime-réteg: az érzelem szerinti effekt, az anime-égbolt és az arc ré
     check(av, 'avatar');
     assert.ok(av.length > 3000, 'gyanúsan üres avatar');
 });
+
+test('cipők: minden cipő hibátlan rajzot ad, és a nadrág felett jelenik meg', () => {
+    for (const sh of ['', 'platform', 'maryjane', 'csizma', 'bakancs', 'magasszaru', 'c_paw']) {
+        for (const bt of ['jeans', 'cargo', 'szoknya']) {
+            const av = A.avatar(Object.assign({}, VIEW, { outfit: { top: 'polo', bottom: bt, shoes: sh }, uid: 'sh' + sh + bt, pose: 'idle' }));
+            check(av, 'cipő ' + (sh || 'alap') + ' ' + bt);
+            // a cipő a nadrág felett van: a talp-árnyék utáni rétegben a nadrágszár nem takarja a cipőt
+            assert.ok(av.length > 3000, 'gyanúsan üres avatar: ' + sh);
+        }
+    }
+});

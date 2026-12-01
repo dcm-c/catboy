@@ -349,7 +349,7 @@
     function shoes(u, kind) {
         var s = '';
         [1, -1].forEach(function (sg) {
-            var x = sg * 7.6, rot = sg * ((kind === 'csizma' || kind === 'bakancs' || kind === 'magasszaru') ? 0 : 9), inner;
+            var x = sg * 8, rot = sg * ((kind === 'csizma' || kind === 'bakancs' || kind === 'magasszaru') ? 0 : 6), inner;
             var cc = K.shoes;
             if (kind === 'csizma') inner = kneeBoot(cc || '#4a4056', sg);
             else if (kind === 'bakancs') inner = boot(cc || '#4a4056', sg);
@@ -411,12 +411,12 @@
         }
         return '';
     }
-    function pantsLegs(u, kind, c) {
+    function pantsLegs(u, kind, tuck) {
         var col = K.bottom || (kind === 'rovid' ? '#a9cdee' : (kind === 'jeans' ? '#7ea8d8' : (kind === 'c_onesie' ? '#f7d5e2' : (kind === 'cargo' ? '#7d8a5a' : '#c7b0f0')))), s = '', out = '', fill = '', ov = '', pf = patFill(u, 'bottom', col);
         [1, -1].forEach(function (sg) {
             var seg = kind === 'rovid'
                 ? { q: [[sg * 6.7, -57], [sg * 7, -49], [sg * 6.9, -40.5]], w: 11.4 }
-                : { q: [[sg * 6.7, -57], [sg * 7.1, -33], [sg * 6.4, -9]], w: 10.8 };
+                : { q: [[sg * 6.7, -57], [sg * 7.1, -33], [sg * 6.4, tuck ? -14 : -11]], w: 10.8 };
             out += tubeOut(qd(seg.q), seg.w, col); fill += tubeFill(qd(seg.q), seg.w, col);
             if (pf) ov += L(qd(seg.q), pf, seg.w);
         });
@@ -427,11 +427,10 @@
                 s += RC(px, -45, 6.8, 9.6, pf ? tint(col, 0.05) : pd, 'rx=".8" stroke="' + ol(col) + '" stroke-width=".7"');
                 if (pf) s += RC(px, -45, 6.8, 9.6, pf, 'rx=".8"') + RC(px, -45, 6.8, 9.6, 'none', 'rx=".8" stroke="' + ol(col) + '" stroke-width=".7"');
                 s += RC(px - .2, -45.2, 7.2, 3, shade(col, -0.3), 'rx=".6" stroke="' + ol(col) + '" stroke-width=".5"') + CI(px + 3.4, -42.4, .6, '#d9c27a');
-                s += RC(sg * 6.4 - 5.6, -13, 11.2, 4.2, shade(col, -0.12), 'rx="1.6" stroke="' + ol(col) + '" stroke-width=".9"');
-                s += L('M' + n1(sg * 6.8 - 2.4) + ' -11.6 L' + n1(sg * 6.8 + 2.4) + ' -11.6', shade(col, -0.4), .6, 'opacity=".5"');
+                if (!tuck) s += RC(sg * 6.4 - 5.6, -15, 11.2, 4.2, shade(col, -0.12), 'rx="1.6" stroke="' + ol(col) + '" stroke-width=".9"') + L('M' + n1(sg * 6.8 - 2.4) + ' -13.6 L' + n1(sg * 6.8 + 2.4) + ' -13.6', shade(col, -0.4), .6, 'opacity=".5"');
             } else if (kind === 'jogger' || kind === 'jeans' || kind === 'c_onesie') {
-                s += RC(sg * 6.4 - 5.6, -13, 11.2, 4.2, tint(col, 0.2), 'rx="1.6" stroke="' + ol(col) + '" stroke-width=".9"');
-                s += L('M' + n1(sg * 6.2 + 3.4) + ' -52 L' + n1(sg * 6.5 + 3.4) + ' -14', shade(col, -0.2), 0.7, 'opacity=".4"');
+                if (!tuck) s += RC(sg * 6.4 - 5.6, -15, 11.2, 4.2, tint(col, 0.2), 'rx="1.6" stroke="' + ol(col) + '" stroke-width=".9"');
+                s += L('M' + n1(sg * 6.2 + 3.4) + ' -52 L' + n1(sg * 6.5 + 3.4) + ' -16', shade(col, -0.2), 0.7, 'opacity=".4"');
             } else {
                 s += RC(sg * 6.9 - 6, -42.6, 12, 3.2, shade(col, -0.1), 'rx="1.2" stroke="' + ol(col) + '" stroke-width=".8"');
             }
@@ -444,9 +443,9 @@
         s += P('M9 -62 C12.8 -58 13.2 -53 12.6 -50.4 C11 -49.8 10 -49.5 9 -49.4Z', shade(col, -0.2), 'opacity=".18"');
         return s;
     }
-    function bottomWear(u, kind) {
+    function bottomWear(u, kind, tuck) {
         if (!kind) return '';
-        if (kind === 'rovid' || kind === 'jogger' || kind === 'jeans' || kind === 'c_onesie' || kind === 'cargo') return pantsLegs(u, kind);
+        if (kind === 'rovid' || kind === 'jogger' || kind === 'jeans' || kind === 'c_onesie' || kind === 'cargo') return pantsLegs(u, kind, tuck);
         return skirt(u, kind);
     }
     function defaultUnder(c) { // alsó ruha nélkül: egyszerű fehérnemű-szerű rövidnadrág, hogy ne legyen "meztelen"
@@ -1345,16 +1344,18 @@
         out.push('<g class="av-hair">' + hairBack(u, style, hairFill, edge) + '</g>');
 
         // lábak, lábszár-viselet, cipő
-        var legBlock = legsBase(col) + legWear(u, kind.legs, col) + shoes(u, kind.shoes || '');
+        var legBlock = legsBase(col) + legWear(u, kind.legs, col), shoeBlock = shoes(u, kind.shoes || ''), tuck = /^(csizma|bakancs|magasszaru)$/.test(kind.shoes || '');
         // ülve a lábak összerövidülnek (előre nyúló comb és lábszár, szemből nézve)
         out.push(pose === 'sit' ? G(legBlock, 'translate(0 -52) scale(1 .5) translate(0 52)') : legBlock);
+        var sitLegs = function (g) { return pose === 'sit' ? G(g, 'translate(0 -52) scale(1 .5) translate(0 52)') : g; };
 
         // nyak + törzs (bőr), alsó ruha
         out.push(SH('M-4.8 -101 L4.8 -101 L4.8 -94 L-4.8 -94Z', col.skin, 1.2));
         out.push(SH(torsoShape(-94.6, -50, 0, { neckW: 5, neckDip: 1.4, sag: 0.8 }), col.skin, 1.2));
         out.push(P('M-4.8 -99 C-3 -95.4 3 -95.4 4.8 -99 L4.8 -94 L-4.8 -94Z', col.skinDD, 'opacity=".22"'));
-        var bw = bottomWear(u, kind.bottom || 'jeans');
+        var bw = bottomWear(u, kind.bottom || 'jeans', tuck);
         out.push(pose === 'sit' && /^(rovid|jogger|jeans|c_onesie|cargo)$/.test(kind.bottom || 'jeans') ? G(bw, 'translate(0 -52) scale(1 .5) translate(0 52)') : bw);
+        out.push(sitLegs(shoeBlock));   // a cipő a nadrág felett: a szár a bakancsba bújik, a mandzsetta a cipő fölött ér véget
         out.push(P('M-1.4 -78 Q0 -77 1.4 -78', 'none', 'stroke="' + col.skinDD + '" stroke-width=".7" stroke-linecap="round" opacity=".6"'));
 
         // felső
