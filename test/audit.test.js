@@ -61,3 +61,20 @@ test('szövegjavítások: vessző a „mind…, mind” és „ki a sus” szerk
     assert.match(read('events.html'), /derítsd ki, ki a sus!/);
     assert.match(read('rules.html'), /1–2 mondat/);
 });
+
+test('javított helyesírási hibák nem térnek vissza (értékteszt, femboy-teszt, események)', () => {
+    const files = ['ertektest-data.js', 'ertektest-items.js', 'ertektest-legacy.js', 'ertektest.js', 'femtest-data.js', 'events.html', 'eletut-data.js', 'eletut-events.js'];
+    const bad = [
+        [/szókincs-hiány/, 'szókincshiány'], [/idős kori/, 'időskori'], [/plüss állat/, 'plüssállat'], [/hit-erősítő/, 'hiterősítő'],
+        [/nem mond közbe/, 'nem vág/szól közbe'], [/sorbaállás/i, 'sorbanállás'], [/sorban állás, mert/, 'sorbanállás'],
+        [/\b3x hivatalos/, 'háromszor'], [/nem csak a (hosszú|magánügy)/, 'nemcsak'], [/és az „mindenre/, 'a „mindenre'],
+        [/A „ezt én is tudom”/, 'Az „ezt én is tudom”'], [/a #általános/, 'az #általános'], [/derítsd ki ki a sus/, 'derítsd ki, ki a sus'],
+        [/mind online mind IRL/, 'mind online, mind IRL'], [/ — /, 'nagykötőjel (–) a gondolatjelhez'],
+    ];
+    const found = [];
+    for (const f of files) {
+        const src = read(f);
+        for (const [re, hint] of bad) if (re.test(src)) found.push(f + ': ' + re + ' → ' + hint);
+    }
+    assert.deepEqual(found, []);
+});

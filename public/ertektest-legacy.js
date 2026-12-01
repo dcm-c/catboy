@@ -309,7 +309,7 @@
             "id": "hagyomany",
             "name": "Erőltetett hagyománytisztelet",
             "blurb": "amikor az az érv, hogy „mindig is így volt”",
-            "roast": "A mindig is így volt a legrégebbi kifogás: ráadásul ritkán igaz."
+            "roast": "A „mindig is így volt” a legrégebbi kifogás: ráadásul ritkán igaz."
         },
         {
             "id": "ujitas",
@@ -354,7 +354,7 @@
             "id": "tragar",
             "name": "Trágárság",
             "blurb": "amikor minden második szó káromkodás",
-            "roast": "Szerinted a káromkodás nem erő, hanem szókincs-hiány. Nálad a jó vita érvekből áll, nem sértésekből, és a gyerekek jelenlétében kétszer is."
+            "roast": "Szerinted a káromkodás nem erő, hanem szókincshiány. Nálad a jó vita érvekből áll, nem sértésekből, és a gyerekek jelenlétében kétszer is."
         },
         {
             "id": "szexizmus",
