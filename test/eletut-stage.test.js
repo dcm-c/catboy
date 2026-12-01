@@ -10,6 +10,7 @@ const D = require(path.join(pub, 'eletut-data.js'));
 const Ev = require(path.join(pub, 'eletut-events.js'));
 const E = require(path.join(pub, 'eletut-engine.js'));
 require(path.join(pub, 'eletut-assets.js'));
+require(path.join(pub, 'eletut-drawn.js'));
 require(path.join(pub, 'eletut-char.js'));
 const A = require(path.join(pub, 'eletut-art.js'));
 ['stage', 'props', 'sets-home', 'sets-places', 'sets-outdoor', 'shots'].forEach(f => require(path.join(pub, 'eletut-' + f + '.js')));
