@@ -88,3 +88,24 @@ test('eventView átadja a felvételt, felvétel nélkül is működik', () => {
     const v = E.eventView(s);
     assert.ok(v.shot && v.shot.key === 'e_video' && v.shot.set);
 });
+
+test('anime-réteg: az érzelem szerinti effekt, az anime-égbolt és az arc részletei megvannak', () => {
+    const K = (c, o) => St.cineKind(Object.assign({}, o || {}), [c], 0);
+    assert.equal(K({ mood: 'surprised' }), 'speed');
+    assert.equal(K({ mood: 'proud' }), 'shine');
+    assert.equal(K({ mood: 'happy', pose: 'cheer' }), 'shine');
+    assert.equal(K({ mood: 'shy' }), 'blush');
+    assert.equal(K({ mood: 'sad' }), 'gloom');
+    assert.equal(K({ mood: 'sad' }, { cine: '' }), '');   // a felvétel kikapcsolhatja
+    assert.equal(St.cineKind({}, [], -1), '');             // szereplő nélkül nincs effekt
+    // a szoba ablakában és a régi jelenetekben anime-felhő (lila árnyékú, fehér fénycsíkos) van
+    const room = A.room({ housing: 'szoba', month: 0, uid: 'an' });
+    assert.ok(/class="cloud"/.test(room) && /#(d6e2f6|f0d3c4|cdd6ea)/.test(room), 'a szoba ablakából hiányzik az anime-felhő');
+    const beach = A.scene('beach', Object.assign({}, VIEW, { uid: 'an2' }));
+    assert.ok(/#fff6d2/.test(beach), 'a strand napjából hiányoznak a fénysugarak');
+    check(room, 'szoba'); check(beach, 'strand');
+    // az avatar rajzában ott a kontyos tincs (ahoge) és a cakkos frufru
+    const av = A.avatar(Object.assign({}, VIEW, { uid: 'an3' }));
+    check(av, 'avatar');
+    assert.ok(av.length > 3000, 'gyanúsan üres avatar');
+});

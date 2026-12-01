@@ -394,8 +394,8 @@
         var view = '';
         var fx = !!v.fx, ph = fx ? (Number(v.clock) || 0) : 0;
         function adl(period, off) { return 'animation-delay:-' + (((ph + (off || 0)) % period + period) % period).toFixed(2) + 's'; }
-        view += ell(wx + ww * 0.3, wy + wh * 0.38, 20, 8, 'rgba(255,255,255,.88)', 'stroke="none" class="cloud"') + ell(wx + ww * 0.45, wy + wh * 0.34, 15, 7, 'rgba(255,255,255,.88)', 'stroke="none" class="cloud cl2"');
-        var sunC = circ(wx + ww * 0.8, wy + 22, 9, si === 3 ? '#f4f1ff' : '#ffe9a6', 'opacity=".95" stroke="none"');
+        view += acloud(wx + ww * 0.3, wy + wh * 0.38, ww * 0.42, si === 3 ? '#cdd6ea' : (si === 2 ? '#f0d3c4' : '#d6e2f6'), 'cloud') + acloud(wx + ww * 0.52, wy + wh * 0.26, ww * 0.26, si === 3 ? '#cdd6ea' : (si === 2 ? '#f0d3c4' : '#d6e2f6'), 'cloud cl2');
+        var sunC = circ(wx + ww * 0.8, wy + 22, 19, si === 3 ? '#f4f1ff' : '#fff3c4', 'opacity=".35" stroke="none"') + circ(wx + ww * 0.8, wy + 22, 9, si === 3 ? '#f4f1ff' : '#ffe9a6', 'opacity=".95" stroke="none"');
         view += fx ? '<g class="sunmove" style="' + adl(DAY) + '">' + sunC + '</g>' : sunC;
         if (fx) {
             // alkony és éjszaka: sötétkék fátyol, csillagok és hold (a nappal-éjszaka ciklust a CSS vezérli, a fázist az óra adja)
@@ -764,6 +764,23 @@
         s += rect(x0, by - 44 * k, w, 7 * k, '#e3c08f', 'rx="3"') + rect(x0, by - 32 * k, w, 6 * k, '#e3c08f', 'rx="3"') + rect(x0 - 2 * k, by - 20 * k, w + 4 * k, 8 * k, '#dcbd90', 'rx="3"');
         return s;
     }
+    // anime-felhő: körvonal nélküli lapos foltok, lilás alsó árnyékkal és fehér fénycsíkkal (a Stage-éhez hasonló)
+    function acloud(cx, cy, w, shadeCol, cls) {
+        var r = w / 100, sh = shadeCol || '#d6e2f6';
+        function blob(dy, col) {
+            return '<g fill="' + col + '" transform="translate(0 ' + n1(dy) + ')"><ellipse cx="0" cy="' + n1(8 * r) + '" rx="' + n1(50 * r) + '" ry="' + n1(11 * r) + '"/><circle cx="' + n1(-22 * r) + '" cy="' + n1(-1 * r) + '" r="' + n1(17 * r) + '"/><circle cx="' + n1(2 * r) + '" cy="' + n1(-12 * r) + '" r="' + n1(24 * r) + '"/><circle cx="' + n1(27 * r) + '" cy="' + n1(-2 * r) + '" r="' + n1(18 * r) + '"/></g>';
+        }
+        return '<g' + (cls ? ' class="' + cls + '"' : '') + '><g transform="translate(' + n1(cx) + ' ' + n1(cy) + ')" opacity=".96">' + blob(3.2 * r, sh) + blob(0, '#ffffff') + '<path d="M' + n1(-14 * r) + ' ' + n1(-26 * r) + ' Q' + n1(-3 * r) + ' ' + n1(-33 * r) + ' ' + n1(8 * r) + ' ' + n1(-29 * r) + '" fill="none" stroke="#fff" stroke-width="' + n1(2.4 * r) + '" stroke-linecap="round" opacity=".9"/></g></g>';
+    }
+    // anime-nap: lágy fénykoszorú és szétnyíló sugarak a nap mögött
+    function sunBurst(cx, cy, w) {
+        var r = w * 0.5, rs = '';
+        for (var q = 0; q < 8; q++) {
+            var a0 = (q * 45 + 12) * Math.PI / 180, a1 = a0 + 0.2, R = r * 4.2;
+            rs += '<path d="M' + n1(cx) + ' ' + n1(cy) + ' L' + n1(cx + Math.cos(a0) * R) + ' ' + n1(cy + Math.sin(a0) * R) + ' L' + n1(cx + Math.cos(a1) * R) + ' ' + n1(cy + Math.sin(a1) * R) + 'Z"/>';
+        }
+        return '<g pointer-events="none"><circle cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="' + n1(r * 2.3) + '" fill="#fff3c4" opacity=".28"/><circle cx="' + n1(cx) + '" cy="' + n1(cy) + '" r="' + n1(r * 1.55) + '" fill="#ffe9a6" opacity=".38"/><g fill="#fff6d2" opacity=".22">' + rs + '</g></g>' + prop('sun', cx, cy + r, w, { noShadow: true });
+    }
     // homokozó vödör és lapát a parton
     function beachBucket(x, by) {
         return gshadow(x, by, 17, 0.14) + path('M' + (x - 13) + ' ' + (by - 22) + ' L' + (x + 13) + ' ' + (by - 22) + ' L' + (x + 10) + ' ' + by + ' L' + (x - 10) + ' ' + by + 'Z', '#f5a9b8') +
@@ -816,8 +833,8 @@
 
         work: function (o) {
             var s = outdoorSet('#9fd6f5', '#d8f0fc', '#f3dfb7', { curb: true });
-            s += prop('sun', 350, 52, 40, { noShadow: true });
-            s += prop('cloud', 70, 62, 44, { noShadow: true });
+            s += sunBurst(350, 52, 40);
+            s += acloud(70, 62, 66);
             // fagyizó pavilon: pult + csíkos napellenző, a pult a földön áll
             s += gshadow(122, 200, 92, 0.16);
             s += rect(34, 118, 176, 82, '#fdf6fa', 'rx="5"');
@@ -939,7 +956,7 @@
 
         friends: function (o) {
             var s = outdoorSet('#bfe3f8', '#eaf6f0', '#b9dfae');
-            s += prop('sun', 346, 46, 38, { noShadow: true }) + prop('cloud', 90, 50, 44, { noShadow: true }) + prop('cloud', 160, 70, 30, { noShadow: true });
+            s += sunBurst(346, 46, 38) + acloud(90, 50, 66) + acloud(165, 72, 44);
             s += prop('tree', 34, 196, 96) + prop('tree', 392, 190, 80);
             // pad: háttámla + ülés, mindkettő a földre áll
             s += P_bench(300, 186, 1.05);
@@ -960,7 +977,7 @@
         // ----- Új helyszínek -----
         park: function (o) {
             var s = outdoorSet('#bfe3f8', '#eaf6f0', '#a9d99f');
-            s += prop('sun', 60, 44, 34, { noShadow: true }) + prop('cloud', 250, 48, 40, { noShadow: true }) + prop('cloud', 330, 74, 28, { noShadow: true });
+            s += sunBurst(60, 44, 34) + acloud(250, 48, 60) + acloud(330, 74, 42);
             s += prop('tree', 28, 190, 100) + prop('tree', 372, 188, 96) + prop('tree', 110, 180, 60, { noShadow: true });
             s += ell(300, 205, 52, 12, '#9fd6f5') + ell(296, 203, 38, 6.5, 'rgba(255,255,255,.55)', 'stroke="none"');
             s += prop('tulip', 150, 214, 22, { noShadow: true }) + prop('tulip', 164, 218, 18, { noShadow: true });
@@ -989,7 +1006,7 @@
         },
         train: function (o) {
             var s = stageSet('#e7edf7', '#8e8aa8');
-            [30, 150, 270].forEach(function (x) { s += rect(x, 30, 100, 90, '#bfe3f8', 'rx="6" stroke="#ffffff" stroke-width="4"') + path('M' + x + ' 104 Q' + (x + 30) + ' 88 ' + (x + 60) + ' 102 T' + (x + 100) + ' 98 V120 H' + x + 'Z', '#a9d99f', 'stroke="none"') + prop('cloud', x + 30, 62, 24, { noShadow: true, cls: 'cloud' }); });
+            [30, 150, 270].forEach(function (x) { s += rect(x, 30, 100, 90, '#a9dcf6', 'rx="6" stroke="#ffffff" stroke-width="4"') + rect(x + 2, 76, 96, 42, '#e6f6fd', 'opacity=".7" stroke="none"') + path('M' + x + ' 104 Q' + (x + 30) + ' 88 ' + (x + 60) + ' 102 T' + (x + 100) + ' 98 V120 H' + x + 'Z', '#a9d99f', 'stroke="none"') + acloud(x + 34, 58, 36) + acloud(x + 78, 76, 22); });
             s += line('M0 60 H400', '#b8aac8', 3, 'opacity=".5"');
             s += rect(0, 126, 400, 6, '#9a8cb0', 'stroke="none"') + rect(20, 140, 90, 28, '#c3adee', 'rx="8"') + rect(290, 140, 90, 28, '#c3adee', 'rx="8"');
             s += line('M0 24 H400', '#d9d2e6', 4) + [60, 140, 220, 300].map(function (x) { return line('M' + x + ' 24 v22 M' + (x - 6) + ' 46 h12', '#d9d2e6', 2.4); }).join('');
@@ -1015,7 +1032,7 @@
         },
         beach: function (o) {
             var s = flat(0, 0, 400, 80, '#9fdcf5') + flat(0, 80, 400, 40, '#6fc0ea') + flat(0, 120, 400, 20, '#9fdcf5') + flat(0, 140, 400, 100, '#f3e2b4');
-            s += prop('sun', 330, 40, 40, { noShadow: true }) + prop('cloud', 90, 40, 44, { noShadow: true });
+            s += sunBurst(330, 40, 40) + acloud(90, 42, 66);
             s += path('M0 128 Q50 118 100 128 T200 128 T300 128 T400 128 V140 H0Z', 'rgba(255,255,255,.65)', 'stroke="none"');
             s += line('M300 150 v70', '#b8935e', 3) + path('M262 152 Q300 108 338 152Z', '#f5a9b8', 'stroke="#ffffff" stroke-width="2"') + path('M282 152 Q300 118 318 152', '#ffffff', 'opacity=".5" stroke="none"');
             s += beachBucket(62, 226);
@@ -1072,7 +1089,7 @@
     // Az eseménykép-rendező (eletut-stage.js) ugyanezeket a rajzolókat használja
     A.kit = {
         rect: rect, circ: circ, ell: ell, path: path, line: line, flat: flat, gshadow: gshadow, prop: prop, figure: figure, npc: npc, NPC: NPC,
-        guestFigure: guestFigure, shade: shade, mix: mix, n1: n1, star8: star8, bunting: bunting, deskSet: deskSet, iconProp: iconProp, beachBucket: beachBucket
+        guestFigure: guestFigure, shade: shade, mix: mix, n1: n1, star8: star8, bunting: bunting, deskSet: deskSet, iconProp: iconProp, beachBucket: beachBucket, acloud: acloud, sunBurst: sunBurst
     };
 
     // o: {skin, hairStyle, hairColor, outfit, mood, scale, ...}  v: teljes szoba-nézet (csak a "room" jelenethez)
