@@ -360,11 +360,11 @@ test('állapotjelzés és hibatűrés: a Durable Object hibája értelmes válas
     const r = await idx.default.fetch(req('/api/stats/test', 'GET'), dead);
     assert.equal(r.status, 503);
     const j = await r.json();
-    assert.match(j.error, /nem érhető el/); assert.match(j.detail, /DO nem elérhető/);
+    assert.match(j.error, /nem érhető el/); assert.equal(j.detail, undefined, 'a belső hibaüzenet nem szivároghat ki');
     const h = await idx.default.fetch(req('/api/stats/health', 'GET'), dead);
     assert.equal(h.status, 200);
     const hj = await h.json();
-    assert.equal(hj.worker, true); assert.equal(hj.binding, true); assert.match(hj.durable, /hiba/);
+    assert.equal(hj.worker, true); assert.equal(hj.binding, true); assert.equal(hj.durable, 'hiba');   // részletek nélkül
     // kötés nélkül is válaszol
     const nb = await (await idx.default.fetch(req('/api/stats/health', 'GET'), { ASSETS: dead.ASSETS })).json();
     assert.equal(nb.binding, false); assert.equal(nb.durable, null);

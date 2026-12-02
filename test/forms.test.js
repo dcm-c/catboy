@@ -22,7 +22,7 @@ function net(opt) {
         if (u.startsWith('https://challenges.cloudflare.com/')) {
             if (opt.turnstileDown) throw new Error('hálózati hiba');
             const ok = new URLSearchParams(init.body).get('response') === 'jo-token-1234567890';
-            return new Response(JSON.stringify({ success: ok, 'error-codes': ok ? [] : ['invalid-input-response'] }), { status: 200 });
+            return new Response(JSON.stringify({ success: ok, 'error-codes': ok ? [] : ['invalid-input-response'], hostname: opt.hostname, action: opt.action }), { status: 200 });
         }
         if (u.startsWith('https://discord.com/')) return new Response(null, { status: opt.discordStatus || 204 });
         throw new Error('váratlan hívás: ' + u);
@@ -222,4 +222,20 @@ test('a végső szöveg tisztítása: vezérlőkarakterek ki, @ semlegesítve', 
     assert.equal(clean('  a\u0000b\tc  '), 'a b c');
     assert.equal(clean('a\r\n\r\n\r\n\r\nb', { multiline: true }), 'a\n\nb');
     assert.equal(defang('@here <@1>'), '@\u200bhere <@\u200b1>');
+});
+
+test('a captcha-token csak ehhez az oldalhoz és ehhez az űrlaphoz érvényes (hostname és action ellenőrzés)', async () => {
+    let n = net({ hostname: 'masik-oldal.example', action: 'contact' });
+    try {
+        const r = await post('contact', contact());
+        assert.equal(r.status, 403); assert.equal(r.body.code, 'captcha');
+        assert.ok(!n.calls.some((c) => c.url.startsWith('https://discord.com/')));
+    } finally { n.restore(); }
+    n = net({ hostname: 'femboy.hu', action: 'unban' });
+    try {
+        const r = await post('contact', contact());           // az unban-űrlaphoz kiadott token nem jó a kapcsolatfelvételhez
+        assert.equal(r.status, 403);
+    } finally { n.restore(); }
+    n = net({ hostname: 'femboy.hu', action: 'contact' });
+    try { assert.equal((await post('contact', contact())).status, 200); } finally { n.restore(); }
 });

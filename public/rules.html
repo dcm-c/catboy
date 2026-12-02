@@ -406,16 +406,7 @@
     <script src="script.js"></script>
     <script src="privacy-gate.js"></script>
     <script src="forms.js"></script>
-    <script>
-        // rules.html#unbanCollapse (pl. a GYIK-ból) közvetlenül kinyitja az unban-kérelmet
-        document.addEventListener('DOMContentLoaded', function () {
-            if (location.hash !== '#unbanCollapse' || !window.bootstrap) return;
-            var box = document.getElementById('unbanCollapse');
-            if (!box) return;
-            window.bootstrap.Collapse.getOrCreateInstance(box, { toggle: false }).show();
-            box.scrollIntoView({ block: 'center' });
-        });
-    </script>
+    <script src="rules-unban.js"></script>
 </body>
 
 </html>

@@ -195,7 +195,7 @@ async function rateCount(env, rc) {
 }
 
 // Turnstile: szerveroldali ellenőrzés. Hálózati hiba esetén NEM engedünk át (zárt hibakezelés).
-async function verifyCaptcha(env, request, token) {
+async function verifyCaptcha(env, request, token, kind, hostname) {
     if (typeof token !== 'string' || token.length < 10 || token.length > 4096) return { ok: false, reason: 'missing' };
     const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token });
     const ip = request.headers.get('CF-Connecting-IP');
@@ -209,7 +209,12 @@ async function verifyCaptcha(env, request, token) {
     if (!res.ok) return { ok: false, reason: 'unreachable' };
     let data = null;
     try { data = await res.json(); } catch { /* üres */ }
-    return data && data.success === true ? { ok: true } : { ok: false, reason: 'rejected' };
+    if (!data || data.success !== true) return { ok: false, reason: 'rejected' };
+    // A token ehhez az oldalhoz és ehhez az űrlaphoz készült-e (a nyilvános site key más oldalon is megjeleníthető, a token pedig
+    // egyik űrlapról a másikra átvihető lenne). Ha a Cloudflare nem ad ilyen mezőt (pl. a tesztkulcsok), nem kötünk bele.
+    if (data.hostname && data.hostname !== hostname) return { ok: false, reason: 'rejected' };
+    if (data.action && data.action !== kind) return { ok: false, reason: 'rejected' };
+    return { ok: true };
 }
 
 // ---------------------------------------------------------
@@ -280,7 +285,7 @@ export async function handleForms(request, env, url) {
     const rc = await rateCheck(env, request, kind);
     if (!rc.ok) return fail('rate_limited', 'Túl sok küldés rövid idő alatt, próbáld újra később.', 429, { retryAfter: rc.retryAfter }, { 'Retry-After': String(rc.retryAfter) });
 
-    const cap = await verifyCaptcha(env, request, raw.captcha);
+    const cap = await verifyCaptcha(env, request, raw.captcha, kind, url.hostname);
     if (!cap.ok) {
         if (cap.reason === 'unreachable') return fail('captcha_unavailable', 'A captcha-ellenőrzés most nem érhető el, próbáld újra egy perc múlva.', 503);
         return fail('captcha', 'A captcha ellenőrzése nem sikerült, oldd meg újra.', 403);

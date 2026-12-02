@@ -71,7 +71,7 @@ function triggerFullOverlay(type) {
             <div>C: MEGHAJTÓ - SEKTOR 7G</div>
             <div class="defrag-grid">${blocksHTML}</div>
             <div style="margin-top:20px;">Kérlek várj... <span id="defrag-percent">0</span>%</div>
-            <button onclick="this.parentElement.remove()" style="margin-top:20px;">MÉGSE (Nem működik)</button>
+            <button data-remove="parent" style="margin-top:20px;">MÉGSE (Nem működik)</button>
         `;
 
         // Animáció
@@ -90,7 +90,7 @@ function triggerFullOverlay(type) {
             i++;
             if (i >= 400) {
                 clearInterval(int);
-                overlay.innerHTML = `<h1>KÉSZ</h1><div>A lemez most 120%-kal töredezettebb.</div><button onclick="this.parentElement.remove()">KÖSZ</button>`;
+                overlay.innerHTML = `<h1>KÉSZ</h1><div>A lemez most 120%-kal töredezettebb.</div><button data-remove="parent">KÖSZ</button>`;
                 playFakeXPSound();
             }
         }, 20); // Gyors pörgés
@@ -207,7 +207,7 @@ function initListeners() {
         let w = 0; const bar = win.querySelector('.progress-blocks');
         const int = setInterval(() => {
             w++; if (bar) bar.style.width = w + '%';
-            if (w >= 100) { clearInterval(int); win.querySelector('.window-content-area').innerHTML = 'FORMAT COMPLETE.<br><button onclick="this.closest(\'.retro-window\').remove()">PÁNIK</button>'; playFakeXPSound(); }
+            if (w >= 100) { clearInterval(int); win.querySelector('.window-content-area').innerHTML = 'FORMAT COMPLETE.<br><button data-remove=".retro-window">PÁNIK</button>'; playFakeXPSound(); }
         }, 30);
     });
     const btnVirus = document.getElementById('btnVirus');
@@ -320,3 +320,16 @@ function triggerChatWindow() {
         i++;
     }, 1500);
 }
+
+// A beágyazott onclick="" helyett (a tartalombiztonsági irányelv (CSP) tiltja): egy közös, delegált kattintáskezelő
+document.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-glitch]');
+    if (g && window.setGlitchTheme) window.setGlitchTheme(g.dataset.glitch);
+    const a = e.target.closest('[data-alert]');
+    if (a) alert(a.dataset.alert);
+    const r = e.target.closest('[data-remove]');
+    if (r) {
+        const t = r.dataset.remove === 'parent' ? r.parentElement : r.closest(r.dataset.remove);
+        if (t) t.remove();
+    }
+});
