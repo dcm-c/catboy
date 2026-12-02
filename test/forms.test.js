@@ -52,7 +52,7 @@ async function post(kind, body, e, headers) {
 test('a config csak akkor "kész", ha a captcha és a webhook is be van állítva; titkot nem ad ki', async () => {
     const get = async (e) => (await worker.fetch(new Request('https://femboy.hu/api/form/config'), e)).json();
     const ok = await get(env());
-    assert.deepEqual(ok, { turnstileSiteKey: 'kulcs', ready: { contact: true, unban: true, image: false }, imageMaxBytes: 4194304 });
+    assert.deepEqual(ok, { turnstileSiteKey: 'kulcs', ready: { contact: true, unban: true, image: false }, imageMaxBytes: 4194304, imageMaxFiles: 3, imageMaxTotal: 8388608 });
     const noHook = await get(env({ DISCORD_WEBHOOK_UNBAN: undefined }));
     assert.deepEqual(noHook.ready, { contact: true, unban: false, image: false });
     const noCaptcha = await get(env({ TURNSTILE_SECRET: undefined }));

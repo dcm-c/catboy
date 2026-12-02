@@ -388,6 +388,7 @@ function createRedditCard(post) {
 // Minden szöveg textContent-tel kerül be. A hivatkozást (reddit / instagram / x) a modál megfelelő gombja kapja.
 const COMMUNITY_CATEGORIES = ['outfits', 'events', 'politics', 'art'];
 function createCommunityCard(item) {
+    const urls = item.urls;
     const col = document.createElement('div');
     col.className = `col-12 col-sm-6 col-lg-4 gallery-col community ${item.cat} all`;
 
@@ -399,7 +400,7 @@ function createCommunityCard(item) {
     wrapper.setAttribute('role', 'button');
     wrapper.setAttribute('aria-label', `${title} – megnyitás nagyban`);
     wrapper.tabIndex = 0;
-    wrapper.dataset.images = JSON.stringify([item.url]);
+    wrapper.dataset.images = JSON.stringify(urls);   // a modálban lapozható (legfeljebb 3 kép)
     wrapper.dataset.title = title;
     wrapper.dataset.author = `Beküldte: ${item.nick || 'névtelen'}`;
     const href = item.link && safeHttpUrl(item.link.url);
@@ -413,19 +414,50 @@ function createCommunityCard(item) {
         }
     });
 
-    const img = document.createElement('img');
-    img.src = item.url;
-    img.alt = title;
-    img.className = 'main-photo';
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    img.referrerPolicy = 'no-referrer';   // a Discordnak sem megy el, melyik oldalról töltik a képet
-    img.addEventListener('error', () => {
-        col.remove();
-        const grid = document.getElementById('gallery-grid');
-        if (grid) updateEmptyState(grid);
+    const makeImg = (src, className, alt) => {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = alt;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.referrerPolicy = 'no-referrer';   // a Discordnak sem megy el, melyik oldalról töltik a képet
+        if (className) img.className = className;
+        return img;
+    };
+
+    const count = urls.length;
+    const imgs = [];
+    if (count === 1) {
+        const img = makeImg(urls[0], 'main-photo', title);
+        imgs.push(img);
+        wrapper.appendChild(img);
+    } else {
+        const grid = document.createElement('div');
+        grid.className = `multi-photo-grid ${count === 2 ? 'grid-2' : 'grid-3'}`;
+        urls.forEach((u, i) => {
+            const img = makeImg(u, '', `${title} (${i + 1}. kép)`);
+            imgs.push(img);
+            grid.appendChild(img);
+        });
+        wrapper.appendChild(grid);
+
+        const badge = document.createElement('div');
+        badge.className = 'image-count-badge';
+        badge.append(makeIcon('far fa-images'), ` ${count}`);
+        wrapper.appendChild(badge);
+    }
+
+    // Ha egy kép már nem tölthető be (törölt/lejárt), nem hagyunk törött csempét a rácsban.
+    imgs.forEach((img) => {
+        img.addEventListener('error', () => {
+            img.remove();
+            if (!wrapper.querySelector('img')) {
+                col.remove();
+                const grid = document.getElementById('gallery-grid');
+                if (grid) updateEmptyState(grid);
+            }
+        });
     });
-    wrapper.appendChild(img);
 
     const overlay = document.createElement('div');
     overlay.className = 'photo-overlay';
@@ -449,7 +481,8 @@ async function loadCommunityImages(gridElement) {
         // A statikus kártyák után, a Reddit-betöltő előtt jelennek meg
         const trigger = document.getElementById('reddit-loader-trigger');
         items.forEach((item) => {
-            if (!item || typeof item.url !== 'string' || !/^https:\/\/(?:cdn|media)\.discordapp\.(?:com|net)\//.test(item.url) || !COMMUNITY_CATEGORIES.includes(item.cat)) return;
+            const okUrl = (u) => typeof u === 'string' && /^https:\/\/(?:cdn|media)\.discordapp\.(?:com|net)\//.test(u);
+            if (!item || !Array.isArray(item.urls) || item.urls.length < 1 || item.urls.length > 3 || !item.urls.every(okUrl) || !COMMUNITY_CATEGORIES.includes(item.cat)) return;
             const col = createCommunityCard(item);
             if (filter !== 'all' && !col.classList.contains(filter)) col.classList.add('d-none');
             const emptyEl = document.getElementById('gallery-empty');

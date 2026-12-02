@@ -141,28 +141,39 @@
         var feature = form.closest('[data-form-feature]');
         var fileInput = form.querySelector('input[type="file"]');
         var preview = form.querySelector('[data-img-preview]');
-        var maxBytes = 4 * 1024 * 1024;
-        var previewUrl = null;
+        var maxBytes = 4 * 1024 * 1024, maxFiles = 3, maxTotal = 8 * 1024 * 1024;
+        var previewUrls = [];
 
         function clearPreview() {
-            if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+            previewUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+            previewUrls = [];
             if (preview) { preview.hidden = true; preview.textContent = ''; }
         }
         if (fileInput) {
             fileInput.addEventListener('change', function () {
                 clearPreview();
-                var f = fileInput.files && fileInput.files[0];
-                if (!f) return;
-                if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { fileInput.value = ''; say('error', 'Csak PNG, JPEG vagy WebP kép tölthető fel.'); return; }
-                if (f.size > maxBytes) { fileInput.value = ''; say('error', 'A kép legfeljebb ' + Math.round(maxBytes / 1048576) + ' MB lehet.'); return; }
+                var files = Array.prototype.slice.call(fileInput.files || []);
+                if (!files.length) return;
+                var total = 0, problem = '';
+                if (files.length > maxFiles) problem = 'Legfeljebb ' + maxFiles + ' képet küldhetsz be egy posztban.';
+                files.forEach(function (f) {
+                    total += f.size;
+                    if (!problem && !/^image\/(png|jpeg|webp)$/.test(f.type)) problem = 'Csak PNG, JPEG vagy WebP kép tölthető fel.';
+                    if (!problem && f.size > maxBytes) problem = 'Egy kép legfeljebb ' + Math.round(maxBytes / 1048576) + ' MB lehet.';
+                });
+                if (!problem && total > maxTotal) problem = 'A képek együtt legfeljebb ' + Math.round(maxTotal / 1048576) + ' MB-ot tehetnek ki.';
+                if (problem) { fileInput.value = ''; say('error', problem); return; }
                 say('', '');
                 if (preview) {
                     // Az előnézet csak a böngészőben él (blob:), nem megy sehova
-                    previewUrl = URL.createObjectURL(f);
-                    var im = document.createElement('img');
-                    im.src = previewUrl; im.alt = 'A kiválasztott kép előnézete'; im.className = 'img-fluid rounded';
-                    im.style.maxHeight = '220px';
-                    preview.appendChild(im);
+                    files.forEach(function (f, i) {
+                        var u = URL.createObjectURL(f);
+                        previewUrls.push(u);
+                        var im = document.createElement('img');
+                        im.src = u; im.alt = 'A(z) ' + (i + 1) + '. kiválasztott kép előnézete'; im.className = 'img-fluid rounded me-2 mb-2';
+                        im.style.maxHeight = '140px';
+                        preview.appendChild(im);
+                    });
                     preview.hidden = false;
                 }
             });
@@ -175,6 +186,8 @@
                 if (!cfg || !cfg.ready || !cfg.ready[kind]) return null;   // kikapcsolva: marad rejtve, nincs hibaüzenet
                 feature.hidden = false;
                 if (cfg.imageMaxBytes) maxBytes = cfg.imageMaxBytes;
+                if (cfg.imageMaxFiles) maxFiles = cfg.imageMaxFiles;
+                if (cfg.imageMaxTotal) maxTotal = cfg.imageMaxTotal;
             }
             if (!cfg || !cfg.turnstileSiteKey || !(cfg.ready && cfg.ready[kind])) {
                 lock('Az űrlap most nem érhető el. Kérjük, próbáld később, vagy keress minket a Discordon.');
@@ -199,7 +212,7 @@
             var fd = new FormData();
             Array.prototype.forEach.call(form.elements, function (n) {
                 if (!n.name || n.type === 'submit' || n.type === 'button' || n.disabled) return;
-                if (n.type === 'file') { if (n.files && n.files[0]) fd.append(n.name, n.files[0]); return; }
+                if (n.type === 'file') { Array.prototype.forEach.call(n.files || [], function (f) { fd.append(n.name, f); }); return; }
                 fd.append(n.name, n.type === 'checkbox' ? String(n.checked) : n.value);
             });
             fd.append('captcha', token);
