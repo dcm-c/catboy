@@ -86,6 +86,7 @@ function page(title, bodyHtml, status = 200) {
             'Content-Type': 'text/html; charset=utf-8',
             'Cache-Control': 'no-store',
             'X-Robots-Tag': 'noindex, nofollow',
+            'Referrer-Policy': 'same-origin',   // így az űrlap-POST-hoz a böngésző a valódi Origin-t küldi (no-referrer mellett „null” lenne)
             'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
         },
     });
@@ -146,9 +147,15 @@ async function handleMod(request, env, url, action) {
 
     let ref, sig;
     if (isPost) {
+        // Azonos eredet: az Origin fejléc, vagy ha a böngésző nem küldi / „null” (ez a Referrer-Policy: no-referrer miatt előfordul űrlap-POST-nál),
+        // akkor a böngésző által hamisíthatatlanul beállított Sec-Fetch-Site: same-origin. Az aláírt link egyébként is titok, ez a második védvonal.
         const origin = request.headers.get('Origin');
         let same = false;
-        try { same = !!origin && new URL(origin).host === url.host; } catch { /* érvénytelen */ }
+        if (origin && origin !== 'null') {
+            try { same = new URL(origin).host === url.host; } catch { /* érvénytelen */ }
+        } else {
+            same = request.headers.get('Sec-Fetch-Site') === 'same-origin';
+        }
         if (!same) return page('Tiltva', '<h1>A kérés nem erről az oldalról érkezett.</h1>', 403);
         const len = Number(request.headers.get('Content-Length'));
         if (len > 2048) return page('Hiba', '<h1>Túl hosszú kérés.</h1>', 413);

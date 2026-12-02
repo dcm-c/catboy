@@ -413,7 +413,7 @@ function hardenApi(response) {
     headers.set('X-Content-Type-Options', 'nosniff');
     if (!headers.has('Content-Security-Policy')) headers.set('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");   // a moderátori oldal saját, szigorú CSP-t ad
     headers.set('X-Frame-Options', 'DENY');
-    headers.set('Referrer-Policy', 'no-referrer');
+    if (!headers.has('Referrer-Policy')) headers.set('Referrer-Policy', 'no-referrer');
     headers.set('Cross-Origin-Resource-Policy', 'same-origin');
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }

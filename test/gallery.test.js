@@ -96,6 +96,7 @@ test('GET csak megerősítő oldalt ad (nem módosít), a tartalom HTML-escape-e
         const html = await r.text();
         assert.ok(html.includes('Szép &lt;b&gt;kép&lt;/b&gt;') && !html.includes('<b>kép</b>'));
         assert.equal(r.headers.get('Cache-Control'), 'no-store');
+        assert.equal(r.headers.get('Referrer-Policy'), 'same-origin', 'különben az űrlap-POST Origin-je „null” lenne');
         assert.match(r.headers.get('X-Robots-Tag'), /noindex/);
         assert.match(r.headers.get('Content-Security-Policy'), /default-src 'none'/);
         assert.equal(d.calls.length, 0, 'a GET nem hív Discordot');
@@ -112,7 +113,14 @@ test('POST: azonos eredet kell; jóváhagyáskor bekerül a listába, a Discord-
         assert.equal((await post(e, 'approve', REF, sig, { Origin: 'https://evil.example' })).status, 403);
         const noOrigin = new Request('https://femboy.hu/api/mod/approve', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ ref: REF, sig }).toString() });
         assert.equal((await worker.fetch(noOrigin, e)).status, 403);
+        // Origin: null (no-referrer mellett a böngésző ezt küldi): csak Sec-Fetch-Site: same-origin esetén fogadjuk el
+        assert.equal((await post(e, 'approve', REF, sig, { Origin: 'null', 'Sec-Fetch-Site': 'cross-site' })).status, 403);
+        assert.equal((await post(e, 'approve', REF, sig, { Origin: 'null' })).status, 403);
         assert.equal(e.REDDIT_CACHE.m.has('gallery:index'), false, 'a tiltott kérés nem módosított semmit');
+        const viaFetchMeta = await post(e, 'approve', REF, sig, { Origin: 'null', 'Sec-Fetch-Site': 'same-origin' });
+        assert.equal(viaFetchMeta.status, 200);
+        seed(e); await post(e, 'remove', REF, (await link(e, 'remove')).searchParams.get('sig'), { Origin: 'https://femboy.hu' });
+        seed(e);
         const r = await post(e, 'approve', REF, sig);
         assert.equal(r.status, 200);
         const idx = JSON.parse(e.REDDIT_CACHE.m.get('gallery:index'));
