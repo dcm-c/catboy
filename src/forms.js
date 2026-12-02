@@ -20,7 +20,11 @@
 // A body-olvasó már a multipart/form-data-t is érti, a fájlok a `files` listába kerülnek.
 // =========================================================
 
+import { inspectImage } from './image.js';
+
 const MAX_BODY_BYTES = 24 * 1024;
+const IMAGE_MAX_FILE = 4 * 1024 * 1024;          // a kép legfeljebb 4 MB
+const IMAGE_MAX_BODY = IMAGE_MAX_FILE + 64 * 1024; // + a szöveges mezők és a multipart keret
 const MIN_FILL_MS = 1500;                 // ennél gyorsabban kitöltött űrlap bot
 const RATE_LIMIT = { max: 3, windowSec: 900 };
 const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
@@ -94,7 +98,7 @@ const KINDS = {
             pledge2: checked('A végleges tiltás'),
         },
         success: 'A kérelmedet elküldtük a moderátoroknak. Türelmedet kérjük, a döntésről a Discordon vagy a Redditen értesítünk.',
-        track: true,   // követési azonosítót kap (véletlen, a kérelmező adatából nem képezhető vissza)
+        track: 'UB',   // követési azonosítót kap (véletlen, a kérelmező adatából nem képezhető vissza)
         threadName: (f, ref) => `${ref} · ${f.platform === 'reddit' ? 'Reddit' : 'Discord'} · ${f.username}`,
         embed: (f) => ({
             title: '📜 Új unban-kérelem',
@@ -107,6 +111,38 @@ const KINDS = {
             ],
         }),
     },
+};
+
+// Képbeküldés: alapból KI van kapcsolva (IMAGE_SUBMISSIONS = "on" kell hozzá), külön, privát moderációs csatornára megy
+// (DISCORD_WEBHOOK_IMAGE; szándékosan nincs közös tartalék-webhook). A fájl a Workerben ellenőrzésre és metaadat-tisztításra kerül.
+const optText = (label, max) => (raw) => {
+    const v = clean(raw);
+    return v.length > max ? { error: `A(z) ${label} legfeljebb ${max} karakter lehet.` } : { value: v };
+};
+KINDS.image = {
+    webhookEnv: ['DISCORD_WEBHOOK_IMAGE'],
+    enabledVar: 'IMAGE_SUBMISSIONS',
+    track: 'KP',
+    maxBody: IMAGE_MAX_BODY,
+    rate: { max: 2, windowSec: 1800 },
+    fields: {
+        credit: optText('megjelenítendő név', 40),
+        caption: optText('leírás', 200),
+        rights: checked('A jogosultsági nyilatkozat'),
+        consent: checked('A közzétételi hozzájárulás'),
+    },
+    success: 'Megkaptuk a képedet! A moderátorok átnézik, és ha rendben van, felkerülhet a galériába. Ha vissza szeretnéd vonni, hivatkozz az azonosítóra.',
+    embed: (f, extra) => ({
+        title: '🖼️ Új képbeküldés',
+        color: 0xa98be8,
+        description: f.caption ? defang(clip(f.caption, 300)) : '(nincs leírás)',
+        fields: [
+            { name: 'Megjelenítendő név', value: f.credit ? defang(clip(f.credit, 100)) : '(névtelen)', inline: true },
+            { name: 'Fájl', value: `${extra.type.toUpperCase()} · ${extra.width}×${extra.height} · ${Math.ceil(extra.size / 1024)} KB`, inline: true },
+            { name: 'Nyilatkozatok', value: 'Saját alkotás / engedéllyel; a galériában való közzétételhez hozzájárult.' },
+        ],
+        image: { url: 'attachment://' + extra.filename },
+    }),
 };
 
 // ---------------------------------------------------------
@@ -133,26 +169,30 @@ function webhookFor(env, kind) {
     return '';
 }
 const captchaReady = (env) => !!(env.TURNSTILE_SECRET && env.TURNSTILE_SITEKEY);
-const isReady = (env, kind) => captchaReady(env) && !!webhookFor(env, kind);
+const kindEnabled = (env, kind) => !KINDS[kind].enabledVar || env[KINDS[kind].enabledVar] === 'on';
+const isReady = (env, kind) => kindEnabled(env, kind) && captchaReady(env) && !!webhookFor(env, kind);
 
 // ---------------------------------------------------------
 // Body-olvasás (JSON, urlencoded, multipart)
 // ---------------------------------------------------------
 
-async function readBody(request) {
+async function readBody(request, maxBytes = MAX_BODY_BYTES) {
     const declared = Number(request.headers.get('Content-Length'));
-    if (declared > MAX_BODY_BYTES) return { tooLarge: true };
+    if (declared > maxBytes) return { tooLarge: true };
     const type = (request.headers.get('Content-Type') || '').toLowerCase();
     let fields = {};
     const files = [];
     if (type.includes('application/json')) {
         const raw = await request.text();
-        if (raw.length > MAX_BODY_BYTES) return { tooLarge: true };
+        if (raw.length > maxBytes) return { tooLarge: true };
         let data;
         try { data = JSON.parse(raw); } catch { return { bad: true }; }
         if (!data || typeof data !== 'object' || Array.isArray(data)) return { bad: true };
         fields = data;
     } else if (type.includes('application/x-www-form-urlencoded') || type.includes('multipart/form-data')) {
+        // A formData() a teljes testet memóriába olvassa, ezért a hosszt előre meg kell ismernünk (chunked kérést nem fogadunk)
+        if (type.includes('multipart/form-data') && !(declared > 0)) return { bad: true };
+        if (declared > 0 && declared > maxBytes) return { tooLarge: true };
         let form;
         try { form = await request.formData(); } catch { return { bad: true }; }
         for (const [k, v] of form.entries()) {
@@ -182,8 +222,9 @@ async function rateCheck(env, request, kind) {
     try {
         const cur = await env.REDDIT_CACHE.get(key, 'json');
         const now = Math.floor(Date.now() / 1000);
-        if (cur && cur.n >= RATE_LIMIT.max && cur.exp > now) return { ok: false, retryAfter: cur.exp - now, key, cur };
-        return { ok: true, key, cur: cur && cur.exp > now ? cur : null };
+        const lim = KINDS[kind].rate || RATE_LIMIT;
+        if (cur && cur.n >= lim.max && cur.exp > now) return { ok: false, retryAfter: cur.exp - now, key, cur };
+        return { ok: true, key, kind, cur: cur && cur.exp > now ? cur : null };
     } catch (e) {
         console.error('forms: a sebességkorlát olvasása nem sikerült');
         return { ok: true };
@@ -192,7 +233,7 @@ async function rateCheck(env, request, kind) {
 async function rateCount(env, rc) {
     if (!rc || !rc.key) return;
     const now = Math.floor(Date.now() / 1000);
-    const next = rc.cur ? { n: rc.cur.n + 1, exp: rc.cur.exp } : { n: 1, exp: now + RATE_LIMIT.windowSec };
+    const next = rc.cur ? { n: rc.cur.n + 1, exp: rc.cur.exp } : { n: 1, exp: now + (KINDS[rc.kind].rate || RATE_LIMIT).windowSec };
     try { await env.REDDIT_CACHE.put(rc.key, JSON.stringify(next), { expirationTtl: Math.max(60, next.exp - now) }); } catch { /* a korlát hibája ne akadályozza a küldést */ }
 }
 
@@ -238,19 +279,28 @@ function makeRef(prefix) {
 // Discord
 // ---------------------------------------------------------
 
-async function sendToDiscord(env, webhook, kind, f, readAt, ref) {
+async function sendToDiscord(env, webhook, kind, f, readAt, ref, image) {
     const def = KINDS[kind];
-    const embed = def.embed(f);
+    const embed = def.embed(f, image);
     const foot = 'femboy.hu űrlap · adatkezelési tájékoztató elolvasva: ' + readAt.slice(0, 16).replace('T', ' ') + ' UTC';
     embed.footer = { text: ref ? `Azonosító: ${ref} · ${foot}` : foot };
     embed.timestamp = new Date().toISOString();
     if (ref) embed.fields = [...(embed.fields || []), { name: 'Azonosító', value: '`' + ref + '`', inline: true }];
     const payload = { username: 'MFSZ űrlap', allowed_mentions: { parse: [] }, embeds: [embed] };
-    const post = (extra) => fetch(webhook, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...payload, ...extra }),
-    });
+    const post = (extra) => {
+        if (image) {
+            // Képes üzenet: multipart, a kép a megtisztított bájtokból áll, a fájlnév véletlen (az eredeti név nem kerül tovább)
+            const fd = new FormData();
+            fd.append('payload_json', JSON.stringify({ ...payload, ...extra, attachments: [{ id: 0, filename: image.filename }] }));
+            fd.append('files[0]', new Blob([image.bytes], { type: image.mime }), image.filename);
+            return fetch(webhook, { method: 'POST', body: fd });
+        }
+        return fetch(webhook, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...payload, ...extra }),
+        });
+    };
     // Fórumcsatorna esetén minden kérelem külön szálat kap (UNBAN_THREADS=on). Hibás beállításnál (a csatorna nem fórum)
     // a Discord 400-zal válaszol: ilyenkor szál nélkül újrapróbáljuk, hogy a kérelem el ne vesszen.
     if (ref && def.threadName && env.UNBAN_THREADS === 'on' && kind === 'unban') {
@@ -273,7 +323,7 @@ export async function handleForms(request, env, url) {
 
     if (kind === 'config') {
         if (request.method !== 'GET' && request.method !== 'HEAD') return fail('method', 'Csak GET engedélyezett.', 405, {}, { Allow: 'GET, HEAD' });
-        return reply({ turnstileSiteKey: captchaReady(env) ? String(env.TURNSTILE_SITEKEY) : null, ready: { contact: isReady(env, 'contact'), unban: isReady(env, 'unban') } });
+        return reply({ turnstileSiteKey: captchaReady(env) ? String(env.TURNSTILE_SITEKEY) : null, ready: { contact: isReady(env, 'contact'), unban: isReady(env, 'unban'), image: isReady(env, 'image') }, imageMaxBytes: IMAGE_MAX_FILE });
     }
     if (!Object.prototype.hasOwnProperty.call(KINDS, kind)) return fail('unknown', 'Ismeretlen űrlap.', 404);
     if (request.method !== 'POST') return fail('method', 'Csak POST engedélyezett.', 405, {}, { Allow: 'POST' });
@@ -286,9 +336,10 @@ export async function handleForms(request, env, url) {
         if (!same) return fail('origin', 'A kérés nem erről az oldalról érkezett.', 403);
     }
 
+    if (!kindEnabled(env, kind)) return fail('disabled', 'Ez a funkció jelenleg ki van kapcsolva.', 404);
     if (!isReady(env, kind)) return fail('not_configured', 'Az űrlap még nincs beállítva, kérjük, próbáld később, vagy írj a Discordon.', 503);
 
-    const body = await readBody(request);
+    const body = await readBody(request, KINDS[kind].maxBody || MAX_BODY_BYTES);
     if (body.tooLarge) return fail('too_large', 'Túl hosszú kérés.', 413);
     if (body.bad) return fail('bad_body', 'Érvénytelen kérés.', 400);
     const raw = body.fields;
@@ -310,6 +361,19 @@ export async function handleForms(request, env, url) {
     }
     if (Object.keys(errors).length) return fail('validation', 'Néhány mező javításra szorul.', 422, { fields: errors });
 
+    // Kép: pontosan egy fájl, tartalom alapján ellenőrizve, metaadatoktól megtisztítva
+    let image = null;
+    if (kind === 'image') {
+        const uploads = body.files.filter((x) => x.field === 'image');
+        if (uploads.length !== 1 || body.files.length !== 1) return fail('validation', 'Válassz ki pontosan egy képet.', 422, { fields: { image: 'Válassz ki pontosan egy képet.' } });
+        const file = uploads[0].file;
+        if (!(file.size > 0) || file.size > IMAGE_MAX_FILE) return fail('validation', 'A kép legfeljebb 4 MB lehet.', 422, { fields: { image: 'A kép legfeljebb 4 MB lehet.' } });
+        const info = inspectImage(new Uint8Array(await file.arrayBuffer()));
+        if (!info.ok) return fail('validation', info.error, 422, { fields: { image: info.error } });
+        const rnd = [...crypto.getRandomValues(new Uint8Array(6))].map((x) => x.toString(16).padStart(2, '0')).join('');
+        image = { bytes: info.bytes, mime: info.mime, type: info.type, width: info.width, height: info.height, size: info.bytes.length, filename: `kep-${rnd}.${info.ext}` };
+    }
+
     // Sebességkorlát, majd captcha (a captcha-token egyszer használható, ezért a korlát előbb jön)
     const rc = await rateCheck(env, request, kind);
     if (!rc.ok) return fail('rate_limited', 'Túl sok küldés rövid idő alatt, próbáld újra később.', 429, { retryAfter: rc.retryAfter }, { 'Retry-After': String(rc.retryAfter) });
@@ -320,10 +384,10 @@ export async function handleForms(request, env, url) {
         return fail('captcha', 'A captcha ellenőrzése nem sikerült, oldd meg újra.', 403);
     }
 
-    const ref = KINDS[kind].track ? makeRef('UB') : '';
+    const ref = KINDS[kind].track ? makeRef(KINDS[kind].track) : '';
     let res;
     try {
-        res = await sendToDiscord(env, webhookFor(env, kind), kind, values, new Date(readAtMs).toISOString(), ref);
+        res = await sendToDiscord(env, webhookFor(env, kind), kind, values, new Date(readAtMs).toISOString(), ref, image);
     } catch {
         console.error('forms: a Discord nem érhető el');
         return fail('upstream', 'Most nem sikerült továbbítani, próbáld újra később.', 502);
@@ -337,4 +401,4 @@ export async function handleForms(request, env, url) {
     return reply(ref ? { ok: true, message: KINDS[kind].success, ref } : { ok: true, message: KINDS[kind].success });
 }
 
-export const _internals = { makeRef, clean, defang, KINDS, WEBHOOK_RE, RATE_LIMIT, MIN_FILL_MS };
+export const _internals = { inspectImage, makeRef, clean, defang, KINDS, WEBHOOK_RE, RATE_LIMIT, MIN_FILL_MS };

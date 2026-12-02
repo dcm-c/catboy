@@ -46,6 +46,7 @@
     }
     // Űrlapok (docs/FORMS.md): a Turnstile NYILVÁNOS site key-ét ide kell írni (vagy az irányítópulton a Worker változói közé):
     //   "vars": { "TURNSTILE_SITEKEY": "0x4AAA..." }
+    // Képbeküldés (alapból ki): "vars": { "IMAGE_SUBMISSIONS": "on" } + secret DISCORD_WEBHOOK_IMAGE  (lásd: docs/FORMS.md)
     // Unban-szálak Discord-fórumcsatornán: "vars": { "UNBAN_THREADS": "on" }  (lásd: docs/FORMS.md)
     // Titkok (nem ide): wrangler secret put TURNSTILE_SECRET, DISCORD_WEBHOOK_CONTACT, DISCORD_WEBHOOK_UNBAN (vagy közös: DISCORD_WEBHOOK_URL)
     // A használati statisztika megtekintéséhez titok kell: wrangler secret put STATS_TOKEN

@@ -52,16 +52,16 @@ async function post(kind, body, e, headers) {
 test('a config csak akkor "kész", ha a captcha és a webhook is be van állítva; titkot nem ad ki', async () => {
     const get = async (e) => (await worker.fetch(new Request('https://femboy.hu/api/form/config'), e)).json();
     const ok = await get(env());
-    assert.deepEqual(ok, { turnstileSiteKey: 'kulcs', ready: { contact: true, unban: true } });
+    assert.deepEqual(ok, { turnstileSiteKey: 'kulcs', ready: { contact: true, unban: true, image: false }, imageMaxBytes: 4194304 });
     const noHook = await get(env({ DISCORD_WEBHOOK_UNBAN: undefined }));
-    assert.deepEqual(noHook.ready, { contact: true, unban: false });
+    assert.deepEqual(noHook.ready, { contact: true, unban: false, image: false });
     const noCaptcha = await get(env({ TURNSTILE_SECRET: undefined }));
     assert.equal(noCaptcha.turnstileSiteKey, null);
-    assert.deepEqual(noCaptcha.ready, { contact: false, unban: false });
+    assert.deepEqual(noCaptcha.ready, { contact: false, unban: false, image: false });
     assert.ok(!JSON.stringify(ok).includes('titok') && !JSON.stringify(ok).includes('discord.com'));
     // a közös webhook mindkettőre elég
     const shared = await get(env({ DISCORD_WEBHOOK_CONTACT: undefined, DISCORD_WEBHOOK_UNBAN: undefined, DISCORD_WEBHOOK_URL: HOOK }));
-    assert.deepEqual(shared.ready, { contact: true, unban: true });
+    assert.deepEqual(shared.ready, { contact: true, unban: true, image: false });
     // elgépelt (nem Discord) webhook nem számít érvényesnek
     const bad = await get(env({ DISCORD_WEBHOOK_CONTACT: 'https://evil.example/api/webhooks/1/x' }));
     assert.equal(bad.ready.contact, false);

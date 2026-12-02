@@ -1943,3 +1943,6 @@ footer {
 .form-ref-label { font-size: .85rem; opacity: .8; margin-bottom: .25rem; }
 .form-ref-code { font-size: 1.3rem; font-weight: 800; letter-spacing: .08em; user-select: all; }
 .form-ref-note { font-size: .8rem; opacity: .75; margin-top: .35rem; }
+
+/* Képbeküldés: előnézet */
+.form-img-preview img { border: 2px solid rgba(245, 169, 184, .6); }
