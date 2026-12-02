@@ -94,6 +94,8 @@ const KINDS = {
             pledge2: checked('A végleges tiltás'),
         },
         success: 'A kérelmedet elküldtük a moderátoroknak. Türelmedet kérjük, a döntésről a Discordon vagy a Redditen értesítünk.',
+        track: true,   // követési azonosítót kap (véletlen, a kérelmező adatából nem képezhető vissza)
+        threadName: (f, ref) => `${ref} · ${f.platform === 'reddit' ? 'Reddit' : 'Discord'} · ${f.username}`,
         embed: (f) => ({
             title: '📜 Új unban-kérelem',
             color: 0xe0566e,
@@ -218,19 +220,46 @@ async function verifyCaptcha(env, request, token, kind, hostname) {
 }
 
 // ---------------------------------------------------------
+// Követési azonosító
+// ---------------------------------------------------------
+
+// Véletlen, 8 karakteres azonosító (Crockford-féle ábécé: nincs benne 0/O/1/I/L), pl. „UB-7K3M9QXD”.
+// Szándékosan semmilyen kérelmezői adatból nem származtatjuk (se IP, se név, se időbélyeg), és a Worker nem tárolja:
+// kizárólag a Discord-üzenetben és a kérelmezőnek visszaadott válaszban szerepel.
+const REF_ALPHABET = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
+function makeRef(prefix) {
+    const bytes = crypto.getRandomValues(new Uint8Array(8));
+    let out = '';
+    for (const b of bytes) out += REF_ALPHABET[b % REF_ALPHABET.length];
+    return `${prefix}-${out}`;
+}
+
+// ---------------------------------------------------------
 // Discord
 // ---------------------------------------------------------
 
-async function sendToDiscord(webhook, kind, f, readAt) {
-    const embed = KINDS[kind].embed(f);
-    embed.footer = { text: 'femboy.hu űrlap · adatkezelési tájékoztató elolvasva: ' + readAt.slice(0, 16).replace('T', ' ') + ' UTC' };
+async function sendToDiscord(env, webhook, kind, f, readAt, ref) {
+    const def = KINDS[kind];
+    const embed = def.embed(f);
+    const foot = 'femboy.hu űrlap · adatkezelési tájékoztató elolvasva: ' + readAt.slice(0, 16).replace('T', ' ') + ' UTC';
+    embed.footer = { text: ref ? `Azonosító: ${ref} · ${foot}` : foot };
     embed.timestamp = new Date().toISOString();
-    const res = await fetch(webhook, {
+    if (ref) embed.fields = [...(embed.fields || []), { name: 'Azonosító', value: '`' + ref + '`', inline: true }];
+    const payload = { username: 'MFSZ űrlap', allowed_mentions: { parse: [] }, embeds: [embed] };
+    const post = (extra) => fetch(webhook, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: 'MFSZ űrlap', allowed_mentions: { parse: [] }, embeds: [embed] }),
+        body: JSON.stringify({ ...payload, ...extra }),
     });
-    return res;
+    // Fórumcsatorna esetén minden kérelem külön szálat kap (UNBAN_THREADS=on). Hibás beállításnál (a csatorna nem fórum)
+    // a Discord 400-zal válaszol: ilyenkor szál nélkül újrapróbáljuk, hogy a kérelem el ne vesszen.
+    if (ref && def.threadName && env.UNBAN_THREADS === 'on' && kind === 'unban') {
+        const name = defang(clip(def.threadName(f, ref), 100));
+        const res = await post({ thread_name: name });
+        if (res.status !== 400) return res;
+        console.error('forms: a webhook nem fórumcsatornára mutat, szál nélkül küldjük');
+    }
+    return post({});
 }
 
 // ---------------------------------------------------------
@@ -291,9 +320,10 @@ export async function handleForms(request, env, url) {
         return fail('captcha', 'A captcha ellenőrzése nem sikerült, oldd meg újra.', 403);
     }
 
+    const ref = KINDS[kind].track ? makeRef('UB') : '';
     let res;
     try {
-        res = await sendToDiscord(webhookFor(env, kind), kind, values, new Date(readAtMs).toISOString());
+        res = await sendToDiscord(env, webhookFor(env, kind), kind, values, new Date(readAtMs).toISOString(), ref);
     } catch {
         console.error('forms: a Discord nem érhető el');
         return fail('upstream', 'Most nem sikerült továbbítani, próbáld újra később.', 502);
@@ -304,7 +334,7 @@ export async function handleForms(request, env, url) {
     }
 
     await rateCount(env, rc);
-    return reply({ ok: true, message: KINDS[kind].success });
+    return reply(ref ? { ok: true, message: KINDS[kind].success, ref } : { ok: true, message: KINDS[kind].success });
 }
 
-export const _internals = { clean, defang, KINDS, WEBHOOK_RE, RATE_LIMIT, MIN_FILL_MS };
+export const _internals = { makeRef, clean, defang, KINDS, WEBHOOK_RE, RATE_LIMIT, MIN_FILL_MS };

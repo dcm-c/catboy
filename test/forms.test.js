@@ -239,3 +239,65 @@ test('a captcha-token csak ehhez az oldalhoz és ehhez az űrlaphoz érvényes (
     n = net({ hostname: 'femboy.hu', action: 'contact' });
     try { assert.equal((await post('contact', contact())).status, 200); } finally { n.restore(); }
 });
+
+// ---------- Unban-kérelem követése ----------
+test('az unban-kérelem véletlen követési azonosítót kap: a válaszban és a Discord-üzenetben is ugyanaz', async () => {
+    const n = net();
+    try {
+        const r = await post('unban', unban());
+        assert.equal(r.status, 200);
+        assert.match(r.body.ref, /^UB-[2-9A-HJKMNP-TV-Z]{8}$/);
+        const sent = JSON.parse(n.calls.find((c) => c.url.startsWith('https://discord.com/')).init.body);
+        assert.ok(sent.embeds[0].footer.text.includes(r.body.ref));
+        assert.ok(sent.embeds[0].fields.some((f) => f.value.includes(r.body.ref)));
+        assert.equal(sent.thread_name, undefined, 'szál csak UNBAN_THREADS=on esetén');
+    } finally { n.restore(); }
+});
+
+test('a követési azonosító nem származtatható a kérelmező adatából, és a kapcsolatfelvételnek nincs', async () => {
+    const n = net();
+    try {
+        const a = await post('unban', unban({ username: 'ugyanaz' }), env(), { 'CF-Connecting-IP': '198.51.100.9' });
+        const b = await post('unban', unban({ username: 'ugyanaz' }), env(), { 'CF-Connecting-IP': '198.51.100.10' });
+        assert.notEqual(a.body.ref, b.body.ref);
+        const c = await post('contact', contact());
+        assert.equal(c.body.ref, undefined);
+        const sent = JSON.parse(n.calls.filter((x) => x.url.startsWith('https://discord.com/')).pop().init.body);
+        assert.ok(!JSON.stringify(sent).includes('Azonosító'));
+        // az azonosító eloszlása: 200 generálás után legalább 190 egyedi
+        const set = new Set();
+        for (let i = 0; i < 200; i++) set.add(forms._internals.makeRef('UB'));
+        assert.ok(set.size >= 190);
+    } finally { n.restore(); }
+});
+
+test('UNBAN_THREADS=on: fórumcsatornán külön szál, a neve semlegesített és legfeljebb 100 karakter', async () => {
+    const n = net();
+    try {
+        const r = await post('unban', unban({ username: '@everyone ' + 'x'.repeat(50) }), env({ UNBAN_THREADS: 'on' }));
+        assert.equal(r.status, 200);
+        const sent = JSON.parse(n.calls.find((c) => c.url.startsWith('https://discord.com/')).init.body);
+        assert.ok(sent.thread_name.startsWith(r.body.ref + ' · Discord · '));
+        assert.ok(sent.thread_name.length <= 100);
+        assert.ok(!sent.thread_name.includes('@everyone'));
+        assert.deepEqual(sent.allowed_mentions, { parse: [] });
+    } finally { n.restore(); }
+});
+
+test('UNBAN_THREADS=on, de a webhook nem fórumra mutat (400): szál nélkül újrapróbáljuk, a kérelem nem vész el', async () => {
+    const calls = [];
+    const orig = globalThis.fetch;
+    globalThis.fetch = async (url, init) => {
+        const u = String(url);
+        if (u.startsWith('https://challenges.cloudflare.com/')) return new Response(JSON.stringify({ success: true }), { status: 200 });
+        calls.push(JSON.parse(init.body));
+        return new Response(null, { status: calls.length === 1 ? 400 : 204 });
+    };
+    try {
+        const r = await post('unban', unban(), env({ UNBAN_THREADS: 'on' }));
+        assert.equal(r.status, 200);
+        assert.equal(calls.length, 2);
+        assert.ok(calls[0].thread_name);
+        assert.equal(calls[1].thread_name, undefined);
+    } finally { globalThis.fetch = orig; }
+});

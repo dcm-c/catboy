@@ -58,3 +58,9 @@ A kliens a siker után külön visszajelző panelt mutat („Sikeresen elküldve
 1. Worker: új bejegyzés a `KINDS` táblában (`src/forms.js`): `webhookEnv`, `fields` (ellenőrzők), `success`, `embed`. A body-olvasó már érti a `multipart/form-data`-t is, a fájlok a `files` listába kerülnek; a Discord-webhook multipart kérésben csatolmányt is tud fogadni (`files[0]`), ezt a `sendToDiscord` bővítésével lehet bekötni (típus-, méret- és képtartalom-ellenőrzéssel, a méretkorlát emeléssel az új típusra).
 2. Oldal: `<form data-mfsz-form="az-uj-tipus" data-privacy-gate>` + `<div data-form-captcha></div>` + `forms.js` – a captcha, a visszajelzés és az adatkezelési kapu ugyanúgy működik.
 3. Teszt: `test/forms.test.js` mintájára.
+
+## Unban-kérelem követése
+
+- A sikeres `POST /api/form/unban` válasza tartalmaz egy `ref` mezőt (`UB-` + 8 karakter, pl. `UB-7K3M9QXD`). A kliens a sikerpanelen megmutatja, másolható. A moderátorok ugyanezt látják az üzenet „Azonosító” mezőjében és láblécében, így a kérelmező hivatkozhat rá.
+- **Adatvédelem:** az azonosító tisztán véletlen (`crypto.getRandomValues`), nem származik IP-ből, névből vagy időből, és a Worker nem tárolja sehol. Nincs állapotlekérdezés (ahhoz tárolni kellene a kérelmezőhöz kötve); a döntésről a moderátorok értesítenek.
+- **Szál fórumcsatornán:** ha az unban-webhook Discord-**fórum**csatornára mutat, állítsd be a `UNBAN_THREADS` változót `"on"`-ra (`wrangler.jsonc` `vars`), így minden kérelem külön szálat kap (`UB-… · Platform · felhasználónév`). Ha a webhook mégsem fórumra mutat, a Discord 400-zal válaszol, ilyenkor a Worker szál nélkül újraküldi, a kérelem nem vész el.

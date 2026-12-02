@@ -191,7 +191,7 @@
             }).then(function (res) {
                 setBusy(false);
                 var d = res.data || {};
-                if (res.status === 200 && d.ok) { success(d.message); return; }
+                if (res.status === 200 && d.ok) { success(d.message, d.ref); return; }
                 resetCaptcha();   // a captcha-token egyszer használható
                 if (d.code === 'validation') { say('error', d.error || 'Néhány mező javításra szorul.'); showFieldErrors(d.fields); return; }
                 if (d.code === 'rate_limited') {
@@ -207,12 +207,27 @@
             });
         });
 
-        function success(message) {
+        function success(message, ref) {
             say('', '');
             panel.innerHTML = '<div class="form-success-emoji" aria-hidden="true">💌</div>' +
                 '<h3 class="h4 fw-bold mb-2">Sikeresen elküldve!</h3><p class="mb-3"></p>' +
                 '<button type="button" class="btn btn-sm btn-outline-primary rounded-pill">Új ' + (kind === 'unban' ? 'kérelem' : 'üzenet') + '</button>';
             panel.querySelector('p').textContent = message || 'Köszönjük, megkaptuk!';
+            if (ref && /^[A-Z]{2}-[A-Z0-9]{8}$/.test(String(ref))) {
+                // Követési azonosító: csak a Discord-üzenetben és itt él, a szerver nem tárolja
+                var box = el('div', 'form-ref');
+                box.innerHTML = '<div class="form-ref-label">Az azonosítód (hivatkozz rá, ha rákérdezel)</div><code class="form-ref-code" data-no-uwu></code>' +
+                    '<div class="form-ref-note">Jegyezd fel vagy másold ki: ez az oldal bezárása után már nem látszik, és mi sem tároljuk a neveddel összekötve.</div>';
+                box.querySelector('code').textContent = ref;
+                var copy = el('button', 'btn btn-sm btn-outline-secondary rounded-pill ms-2', 'Másolás');
+                copy.type = 'button';
+                copy.addEventListener('click', function () {
+                    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ref).then(function () { copy.textContent = 'Másolva'; }, function () { copy.textContent = 'Jelöld ki'; });
+                    else copy.textContent = 'Jelöld ki';
+                });
+                box.querySelector('code').after(copy);
+                panel.querySelector('p').after(box);
+            }
             panel.querySelector('button').addEventListener('click', function () {
                 form.reset();
                 refreshGate();
