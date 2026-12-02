@@ -35,9 +35,9 @@ test('az űrlapok honeypot mezőt kapnak, a mezők címkéi létező azonosító
     }
 });
 
-test('a _headers fájl védelmi fejléceket állít (keretezés, HSTS, nosniff, form-action)', () => {
+test('a _headers fájl védelmi fejléceket állít (keretezés, HSTS, nosniff, form-action: csak saját eredet)', () => {
     const h = fs.readFileSync(path.join(pub, '_headers'), 'utf8');
-    for (const re of [/X-Content-Type-Options:\s*nosniff/, /X-Frame-Options:\s*DENY/, /Strict-Transport-Security:/, /frame-ancestors 'none'/, /object-src 'none'/, /base-uri 'self'/, /form-action 'self' https:\/\/formspree\.io/])
+    for (const re of [/X-Content-Type-Options:\s*nosniff/, /X-Frame-Options:\s*DENY/, /Strict-Transport-Security:/, /frame-ancestors 'none'/, /object-src 'none'/, /base-uri 'self'/, /form-action 'self';/])
         assert.match(h, re);
 });
 

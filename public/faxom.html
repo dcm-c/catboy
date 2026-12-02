@@ -63,13 +63,13 @@
             <div class="panel">
                 <span class="panel-title">Rendszer ikontéma (Vigyázz!)</span>
                 <div class="grid-row">
-                    <button class="btn-nt btn-icon-switch" onclick="setGlitchTheme('win11')">Wind0ws 11 ikonoks
+                    <button class="btn-nt btn-icon-switch" data-glitch="win11">Wind0ws 11 ikonoks
                         🟦</button>
-                    <button class="btn-nt btn-icon-switch" onclick="setGlitchTheme('win98')">Wíndóws 98 ikdonok
+                    <button class="btn-nt btn-icon-switch" data-glitch="win98">Wíndóws 98 ikdonok
                         💾</button>
-                    <button class="btn-nt btn-icon-switch" onclick="setGlitchTheme('win7')">Widndowds 7 ikonos
+                    <button class="btn-nt btn-icon-switch" data-glitch="win7">Widndowds 7 ikonos
                         🔮</button>
-                    <button class="btn-nt btn-icon-switch" onclick="setGlitchTheme('fox')">
+                    <button class="btn-nt btn-icon-switch" data-glitch="fox">
                         FaXomm 3 ikonok <span class="fake-gif-new">Nagyon új</span>
                     </button>
                 </div>
@@ -156,7 +156,7 @@
                         <span class="toggle-switch">ON ⏻</span><br>Óra másodpercek
                     </div>
                     <div style="text-align: right; margin-top: 10px; color: #888; font-size: 10px;">
-                        <button onclick="alert('Kékhalál...')"
+                        <button data-alert="Kékhalál..."
                             style="background:blue; color:white; border:2px outset white;">Kijelentkezés</button>
                     </div>
                 </div>
@@ -169,7 +169,7 @@
             <div style="font-size: 10px; color: #aaa; margin-bottom: 10px;">
                 *JCM = Jobb click menü | <a href="#" style="color: magenta">Vendégkönyv</a>
             </div>
-            <div class="update-icon" onclick="alert('HIBA: A rendszer túl optimalizált a frissítéshez!')">
+            <div class="update-icon" data-alert="HIBA: A rendszer túl optimalizált a frissítéshez!">
                 🔄
             </div>
             <span class="blink-text">Mentés és összeomlás</span>

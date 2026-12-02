@@ -146,6 +146,7 @@
             return loadTurnstile().then(function (ts) {
                 widgetId = ts.render(captchaMount, {
                     sitekey: cfg.turnstileSiteKey,
+                    action: kind,   // a token csak ehhez az űrlaphoz érvényes (a szerver ellenőrzi)
                     language: 'hu',
                     theme: 'auto',
                     callback: function (t) { token = t; if (status.classList.contains('is-error') && /captcha/i.test(status.textContent)) say('', ''); },

@@ -257,10 +257,13 @@ async function sha(text) {
     return [...new Uint8Array(buf).slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-function safeEqual(a, b) {
-    if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+// Időzítés-biztos összehasonlítás: előbb lehashelve, így a hossz sem derül ki a válaszidőből.
+async function digestEqual(a, b) {
+    const enc = new TextEncoder();
+    const [x, y] = await Promise.all([crypto.subtle.digest('SHA-256', enc.encode(String(a))), crypto.subtle.digest('SHA-256', enc.encode(String(b)))]);
+    const p = new Uint8Array(x), q = new Uint8Array(y);
     let d = 0;
-    for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    for (let i = 0; i < p.length; i++) d |= p[i] ^ q[i];
     return d === 0;
 }
 
@@ -271,6 +274,7 @@ export class Stats {
         this.sql = state.storage.sql;
         this.rate = new Map();       // memóriában, soha nem kerül lemezre
         this.lastPurge = 0;
+        this.testCache = null;       // a nyilvános teszt-összesítő rövid ideig tartó gyorsítótára (memóriában)
         this.dayRows = { day: '', n: 0 };
         if (state.blockConcurrencyWhile) state.blockConcurrencyWhile(async () => { this.init(); });
         else this.init();
@@ -388,7 +392,9 @@ export class Stats {
                 return json({ ok: true, sqlite: true, submissions: c ? c.n : 0 });
             }
             if (url.pathname === ROUTES.test && request.method === 'GET') {
-                return json(aggregateTest(this.testRows()), 200, { 'Cache-Control': 'public, max-age=300' });
+                // A nyilvános összesítő akár 50 000 sort olvas: 60 másodpercig memóriában tartjuk, hogy a kérések özöne ne terhelje az adatbázist
+                if (!this.testCache || now - this.testCache.at > 60000) this.testCache = { at: now, body: aggregateTest(this.testRows()) };
+                return json(this.testCache.body, 200, { 'Cache-Control': 'public, max-age=300' });
             }
             if (url.pathname === ROUTES.usage && request.method === 'GET') {
                 const days = int(Number(url.searchParams.get('days') || 30), 1, LIMITS.retentionDays) || 30;
@@ -427,7 +433,7 @@ export async function handleStats(request, env, url) {
             try {
                 const r = await env.STATS.get(env.STATS.idFromName('global')).fetch(request);
                 out.durable = r.ok ? 'ok' : 'HTTP ' + r.status;
-            } catch (e) { out.durable = 'hiba: ' + String((e && e.message) || e).slice(0, 160); }
+            } catch (e) { console.error('stats health hiba', e && e.message ? e.message : e); out.durable = 'hiba'; }   // a részlet csak a naplóban
         }
         return json(out);
     }
@@ -448,7 +454,7 @@ export async function handleStats(request, env, url) {
         const token = env.STATS_TOKEN;
         if (!token) return json({ error: 'A használati statisztika nincs bekapcsolva (hiányzik a STATS_TOKEN).' }, 503);
         const auth = request.headers.get('Authorization') || '';
-        if (!safeEqual(auth, 'Bearer ' + token)) return json({ error: 'Jogosulatlan.' }, 401, { 'WWW-Authenticate': 'Bearer' });
+        if (!(await digestEqual(auth, 'Bearer ' + token))) return json({ error: 'Jogosulatlan.' }, 401, { 'WWW-Authenticate': 'Bearer' });
     }
     return stub().fetch(request);
 }

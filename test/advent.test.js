@@ -52,9 +52,11 @@ test('az adventi igék karácsonyi/adventi tartalmúak (kulcsversek megvannak)',
     for (const r of ['Ésaiás 9:6', 'Lukács 2:10', 'Lukács 2:11', 'Lukács 2:14', 'János 1:14', 'Máté 1:23', 'Zakariás 9:9', 'Máté 24:42']) assert.ok(refs.includes(r), r);
 });
 
-test('az events.html betölti a season.js-t az igét kezelő szkript előtt', () => {
+test('az events.html betölti a season.js-t az igét kezelő szkript előtt (a szkript külön fájlban van, a CSP miatt)', () => {
     const h = fs.readFileSync(pub('events.html'), 'utf8');
-    const a = h.indexOf('<script src="season.js">'), b = h.indexOf("MFSZSeason.versesFile");
-    assert.ok(a > 0 && b > a);
-    assert.match(h, /data\/verses\.json/, 'tartalék: rendes igék, ha a season.js nem tölt be');
+    const a = h.indexOf('<script src="season.js">'), b = h.indexOf('<script src="events-verse.js">');
+    assert.ok(a > 0 && b > a, 'a season.js az events-verse.js előtt töltődjön');
+    const js = fs.readFileSync(pub('events-verse.js'), 'utf8');
+    assert.match(js, /MFSZSeason\.versesFile/);
+    assert.match(js, /data\/verses\.json/, 'tartalék: rendes igék, ha a season.js nem tölt be');
 });

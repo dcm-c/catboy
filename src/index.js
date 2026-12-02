@@ -59,8 +59,10 @@ function cleanTitle(title, decode = false) {
     return (decode ? decodeEntities(title) : String(title == null ? '' : title)).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300) || 'Reddit Poszt';
 }
 
+// A Reddit-felhasználónév csak betű, szám, kötőjel és aláhúzás lehet: minden más (pl. HTML-töredék) "Ismeretlen" lesz.
 function cleanAuthor(author, decode = false) {
-    return (decode ? decodeEntities(author) : String(author == null ? '' : author)).replace(/^\/?u\//i, '').trim().slice(0, 50) || 'Ismeretlen';
+    const name = (decode ? decodeEntities(author) : String(author == null ? '' : author)).replace(/^\/?u\//i, '').trim();
+    return /^[A-Za-z0-9_-]{1,50}$/.test(name) ? name : 'Ismeretlen';
 }
 
 function normalizeId(raw) {
@@ -403,8 +405,26 @@ async function handleIngest(request, env) {
     return json({ ok: true, ...result, total: next.posts.length });
 }
 
+// Az /api/* válaszokra szigorú védőfejlécek kerülnek (a statikus fájlokéit a public/_headers adja):
+// nem értelmezhetők oldalként (nosniff, üres CSP), nem keretezhetők, a hivatkozó nem szivárog.
+function hardenApi(response) {
+    const headers = new Headers(response.headers);
+    headers.set('X-Content-Type-Options', 'nosniff');
+    headers.set('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+    headers.set('X-Frame-Options', 'DENY');
+    headers.set('Referrer-Policy', 'no-referrer');
+    headers.set('Cross-Origin-Resource-Policy', 'same-origin');
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 export default {
     async fetch(request, env) {
+        const response = await route(request, env);
+        return new URL(request.url).pathname.startsWith('/api/') ? hardenApi(response) : response;
+    },
+};
+
+async function route(request, env) {
         const url = new URL(request.url);
 
         if (url.pathname === '/api/reddit') {
@@ -439,13 +459,12 @@ export default {
             // A statisztika hibája (pl. a Durable Object nem érhető el) ne dobjon el nyers hálózati hibát: a kliens értelmes választ kap
             console.error('stats hiba', e && e.stack ? e.stack : e);
             if (url.pathname.startsWith('/api/')) {
-                return json({ error: 'A statisztika háttere most nem érhető el.', detail: String((e && e.message) || e).slice(0, 160) }, 503);
+                return json({ error: 'A statisztika háttere most nem érhető el.' }, 503);   // a részlet csak a naplóba kerül, a válaszba nem
             }
         }
 
         return env.ASSETS.fetch(request);
-    },
-};
+}
 
 // A Durable Object osztályt a Worker belépési pontjából kell exportálni (lásd wrangler.jsonc: durable_objects, migrations)
 export { Stats };

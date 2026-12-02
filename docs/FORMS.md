@@ -32,6 +32,7 @@ Amíg valami hiányzik, az űrlap magától letiltja a küldést, és „most ne
 ## Védelmek
 
 - **Captcha:** a Turnstile-token szerveroldali ellenőrzése a Cloudflare `siteverify` végpontján. Ha az ellenőrzés nem elérhető, a küldés elbukik (nem enged át).
+- **Token-kötés:** a Turnstile-token az oldal hosztnevéhez és az űrlaphoz (`action`) van kötve: más oldalról vagy másik űrlapról nem használható fel.
 - **Csalimező és idő:** a láthatatlan `website` mező kitöltése vagy 1,5 mp-nél gyorsabb kitöltés elutasítva. A válasz nem árulja el pontosan az okot.
 - **Sebességkorlát:** IP-nként és űrlaptípusonként 3 sikeres küldés / 15 perc (KV, `REDDIT_CACHE`; a kulcsban az IP egyirányú lenyomata van). Sikertelen küldés nem számít bele.
 - **Azonos eredet, méretkorlát (24 KB), szigorú mezőellenőrzés** (hossz, e-mail, platform, kötelező ígéretek, az adatkezelési tájékoztató elolvasásának ideje).
