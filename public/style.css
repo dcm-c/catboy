@@ -1937,3 +1937,12 @@ footer {
 .an-notice .btn-outline-secondary { border-radius: 999px; }
 [data-bs-theme="dark"] .an-notice, [data-theme="buzi"] .an-notice { background: #231b33; color: #eee; }
 @media (max-width: 520px) { .an-notice { left: 8px; right: 8px; bottom: 8px; } .an-notice-actions { width: 100%; } .an-notice-actions .btn { flex: 1; } }
+
+/* Követési azonosító a sikerpanelen */
+.form-ref { margin: 0 0 1rem; }
+.form-ref-label { font-size: .85rem; opacity: .8; margin-bottom: .25rem; }
+.form-ref-code { font-size: 1.3rem; font-weight: 800; letter-spacing: .08em; user-select: all; }
+.form-ref-note { font-size: .8rem; opacity: .75; margin-top: .35rem; }
+
+/* Képbeküldés: előnézet */
+.form-img-preview img { border: 2px solid rgba(245, 169, 184, .6); }

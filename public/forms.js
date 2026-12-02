@@ -137,8 +137,45 @@
             captchaMount.textContent = '';
         }
 
+        // Opcionális funkció (pl. képbeküldés): amíg a szerver nem jelzi késznek, az egész szakasz rejtve marad
+        var feature = form.closest('[data-form-feature]');
+        var fileInput = form.querySelector('input[type="file"]');
+        var preview = form.querySelector('[data-img-preview]');
+        var maxBytes = 4 * 1024 * 1024;
+        var previewUrl = null;
+
+        function clearPreview() {
+            if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+            if (preview) { preview.hidden = true; preview.textContent = ''; }
+        }
+        if (fileInput) {
+            fileInput.addEventListener('change', function () {
+                clearPreview();
+                var f = fileInput.files && fileInput.files[0];
+                if (!f) return;
+                if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { fileInput.value = ''; say('error', 'Csak PNG, JPEG vagy WebP kép tölthető fel.'); return; }
+                if (f.size > maxBytes) { fileInput.value = ''; say('error', 'A kép legfeljebb ' + Math.round(maxBytes / 1048576) + ' MB lehet.'); return; }
+                say('', '');
+                if (preview) {
+                    // Az előnézet csak a böngészőben él (blob:), nem megy sehova
+                    previewUrl = URL.createObjectURL(f);
+                    var im = document.createElement('img');
+                    im.src = previewUrl; im.alt = 'A kiválasztott kép előnézete'; im.className = 'img-fluid rounded';
+                    im.style.maxHeight = '220px';
+                    preview.appendChild(im);
+                    preview.hidden = false;
+                }
+            });
+            form.addEventListener('reset', clearPreview);
+        }
+
         // Captcha és beállítás betöltése
         loadConfig().then(function (cfg) {
+            if (feature) {
+                if (!cfg || !cfg.ready || !cfg.ready[kind]) return null;   // kikapcsolva: marad rejtve, nincs hibaüzenet
+                feature.hidden = false;
+                if (cfg.imageMaxBytes) maxBytes = cfg.imageMaxBytes;
+            }
             if (!cfg || !cfg.turnstileSiteKey || !(cfg.ready && cfg.ready[kind])) {
                 lock('Az űrlap most nem érhető el. Kérjük, próbáld később, vagy keress minket a Discordon.');
                 return null;
@@ -157,6 +194,18 @@
                 say('error', 'A captcha nem töltődött be (tiltja valamilyen böngészőbővítmény?). Engedélyezd a challenges.cloudflare.com-ot, majd frissíts.');
             });
         });
+
+        function collectMultipart() {
+            var fd = new FormData();
+            Array.prototype.forEach.call(form.elements, function (n) {
+                if (!n.name || n.type === 'submit' || n.type === 'button' || n.disabled) return;
+                if (n.type === 'file') { if (n.files && n.files[0]) fd.append(n.name, n.files[0]); return; }
+                fd.append(n.name, n.type === 'checkbox' ? String(n.checked) : n.value);
+            });
+            fd.append('captcha', token);
+            fd.append('fill_ms', String(Date.now() - startedAt));
+            return fd;
+        }
 
         function collect() {
             var data = {};
@@ -181,17 +230,15 @@
 
             setBusy(true);
             say('info', 'Küldés folyamatban…');
-            var payload = collect();
-            fetch(ENDPOINT + kind, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-                body: JSON.stringify(payload)
-            }).then(function (r) {
+            var req = fileInput
+                ? { method: 'POST', headers: { Accept: 'application/json' }, body: collectMultipart() }   // a Content-Type-ot (boundary) a böngésző adja
+                : { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(collect()) };
+            fetch(ENDPOINT + kind, req).then(function (r) {
                 return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, data: d }; });
             }).then(function (res) {
                 setBusy(false);
                 var d = res.data || {};
-                if (res.status === 200 && d.ok) { success(d.message); return; }
+                if (res.status === 200 && d.ok) { success(d.message, d.ref); return; }
                 resetCaptcha();   // a captcha-token egyszer használható
                 if (d.code === 'validation') { say('error', d.error || 'Néhány mező javításra szorul.'); showFieldErrors(d.fields); return; }
                 if (d.code === 'rate_limited') {
@@ -207,12 +254,27 @@
             });
         });
 
-        function success(message) {
+        function success(message, ref) {
             say('', '');
             panel.innerHTML = '<div class="form-success-emoji" aria-hidden="true">💌</div>' +
                 '<h3 class="h4 fw-bold mb-2">Sikeresen elküldve!</h3><p class="mb-3"></p>' +
-                '<button type="button" class="btn btn-sm btn-outline-primary rounded-pill">Új ' + (kind === 'unban' ? 'kérelem' : 'üzenet') + '</button>';
+                '<button type="button" class="btn btn-sm btn-outline-primary rounded-pill">Új ' + (kind === 'unban' ? 'kérelem' : kind === 'image' ? 'kép' : 'üzenet') + '</button>';
             panel.querySelector('p').textContent = message || 'Köszönjük, megkaptuk!';
+            if (ref && /^[A-Z]{2}-[A-Z0-9]{8}$/.test(String(ref))) {
+                // Követési azonosító: csak a Discord-üzenetben és itt él, a szerver nem tárolja
+                var box = el('div', 'form-ref');
+                box.innerHTML = '<div class="form-ref-label">' + (kind === 'image' ? 'Az azonosítód (ha vissza akarod vonni a képet, hivatkozz rá)' : 'Az azonosítód (hivatkozz rá, ha rákérdezel)') + '</div><code class="form-ref-code" data-no-uwu></code>' +
+                    '<div class="form-ref-note">' + (kind === 'image' ? 'Jegyezd fel vagy másold ki: ez az oldal bezárása után már nem látszik, és a kép visszavonásához erre lesz szükség.' : 'Jegyezd fel vagy másold ki: ez az oldal bezárása után már nem látszik, és mi sem tároljuk a neveddel összekötve.') + '</div>';
+                box.querySelector('code').textContent = ref;
+                var copy = el('button', 'btn btn-sm btn-outline-secondary rounded-pill ms-2', 'Másolás');
+                copy.type = 'button';
+                copy.addEventListener('click', function () {
+                    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ref).then(function () { copy.textContent = 'Másolva'; }, function () { copy.textContent = 'Jelöld ki'; });
+                    else copy.textContent = 'Jelöld ki';
+                });
+                box.querySelector('code').after(copy);
+                panel.querySelector('p').after(box);
+            }
             panel.querySelector('button').addEventListener('click', function () {
                 form.reset();
                 refreshGate();
