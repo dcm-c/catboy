@@ -8,7 +8,9 @@
     },
     "assets": {
         "directory": "./public",
-        "not_found_handling": "404-page"
+        "not_found_handling": "404-page",
+        // A /api/* kéréseket mindig a Worker kapja meg (a böngészős navigáció is, pl. a moderátori jóváhagyó linkek), nem a statikus 404-oldal
+        "run_worker_first": ["/api/*"]
     },
     "compatibility_flags": [
         "nodejs_compat"

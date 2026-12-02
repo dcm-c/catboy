@@ -170,7 +170,8 @@ async function handleMod(request, env, url, action) {
     const pending = published ? null : await getPending(env, ref);
     const rec = published || pending;
 
-    if (!rec) return page('Már feldolgozva', '<h1>Ez a beküldés már feldolgozva vagy lejárt</h1><p>Nincs további teendő.</p>', 404);
+    if (!rec) console.error('gallery: nincs függő beküldés ehhez az azonosítóhoz (lejárt, feldolgozva, vagy a KV-mentés nem sikerült)');
+    if (!rec) return page('Már feldolgozva', '<h1>Ez a beküldés már feldolgozva vagy lejárt</h1><p>Nincs további teendő. (Ha most küldték be, és mégsem találjuk, nézd meg a Worker naplóját: a függő beküldés KV-mentése nem sikerült.)</p>', 404);
     if (action === 'remove' && !published) return page('Nincs kint', '<h1>Ez a kép nincs kint a galérián</h1>', 409);
     if (action !== 'remove' && published) return page('Már kint van', '<h1>Ez a kép már kint van a galérián</h1><p>Levételhez használd a Discord-üzenet „Levétel” linkjét.</p>', 409);
 
