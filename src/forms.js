@@ -25,8 +25,10 @@ import { screenText, normalizeLink, aiScreen } from './moderation.js';
 import { modReady, modLink, savePending, CATEGORY_LABELS } from './gallery.js';
 
 const MAX_BODY_BYTES = 24 * 1024;
-const IMAGE_MAX_FILE = 4 * 1024 * 1024;          // a kép legfeljebb 4 MB
-const IMAGE_MAX_BODY = IMAGE_MAX_FILE + 64 * 1024; // + a szöveges mezők és a multipart keret
+const IMAGE_MAX_FILE = 4 * 1024 * 1024;          // egy kép legfeljebb 4 MB
+const IMAGE_MAX_FILES = 3;                       // egy galériaposzt legfeljebb 3 képből állhat
+const IMAGE_MAX_TOTAL = 8 * 1024 * 1024;         // a képek együtt legfeljebb 8 MB (a Discord-üzenet feltöltési korlátja miatt, és a CPU-idő miatt is)
+const IMAGE_MAX_BODY = IMAGE_MAX_TOTAL + 64 * 1024; // + a szöveges mezők és a multipart keret
 const MIN_FILL_MS = 1500;                 // ennél gyorsabban kitöltött űrlap bot
 const RATE_LIMIT = { max: 3, windowSec: 900 };
 const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
@@ -153,7 +155,7 @@ KINDS.image = {
             { name: 'Kategória', value: CATEGORY_LABELS[f.category] || f.category, inline: true },
             { name: 'Becenév', value: f.nick ? defang(clip(f.nick, 100)) : '(névtelen)', inline: true },
             { name: 'Hivatkozás', value: f.link ? '<' + f.link + '>' : '(nincs)' },
-            { name: 'Fájl', value: `${extra.type.toUpperCase()} · ${extra.width}×${extra.height} · ${Math.ceil(extra.size / 1024)} KB`, inline: true },
+            { name: extra.items.length > 1 ? `Fájlok (${extra.items.length} kép)` : 'Fájl', value: extra.items.map((x) => `${x.type.toUpperCase()} · ${x.width}×${x.height} · ${Math.ceil(x.size / 1024)} KB`).join('\n'), inline: true },
             { name: 'Automatikus előszűrés', value: extra.ai === 'safe' ? '🤖 a képi előszűrő nem jelzett problémát' : extra.ai === 'unsafe' ? '🚩 a képi előszűrő jelzett' : 'a képi előszűrő nem fut (a moderátor dönt)', inline: true },
             { name: 'Nyilatkozatok', value: '✔ SFW (nincs meztelenség, szexuális tartalom, kiskorú sérthető helyzetben) · ✔ saját alkotás / engedéllyel, a képen látható mindenki beleegyezett · ✔ galériában való közzététel' },
         ],
@@ -330,8 +332,8 @@ async function sendToDiscord(env, webhook, kind, f, readAt, ref, image, content)
         if (image) {
             // Képes üzenet: multipart, a kép a megtisztított bájtokból áll, a fájlnév véletlen (az eredeti név nem kerül tovább)
             const fd = new FormData();
-            fd.append('payload_json', JSON.stringify({ ...payload, ...extra, attachments: [{ id: 0, filename: image.filename }] }));
-            fd.append('files[0]', new Blob([image.bytes], { type: image.mime }), image.filename);
+            fd.append('payload_json', JSON.stringify({ ...payload, ...extra, attachments: image.items.map((x, i) => ({ id: i, filename: x.filename })) }));
+            image.items.forEach((x, i) => fd.append(`files[${i}]`, new Blob([x.bytes], { type: x.mime }), x.filename));
             return fetch(webhook + '?wait=true', { method: 'POST', body: fd });   // wait=true: visszakapjuk az üzenet azonosítóját (a galériához kell)
         }
         return fetch(webhook, {
@@ -362,7 +364,7 @@ export async function handleForms(request, env, url) {
 
     if (kind === 'config') {
         if (request.method !== 'GET' && request.method !== 'HEAD') return fail('method', 'Csak GET engedélyezett.', 405, {}, { Allow: 'GET, HEAD' });
-        return reply({ turnstileSiteKey: captchaReady(env) ? String(env.TURNSTILE_SITEKEY) : null, ready: { contact: isReady(env, 'contact'), unban: isReady(env, 'unban'), image: isReady(env, 'image') }, imageMaxBytes: IMAGE_MAX_FILE });
+        return reply({ turnstileSiteKey: captchaReady(env) ? String(env.TURNSTILE_SITEKEY) : null, ready: { contact: isReady(env, 'contact'), unban: isReady(env, 'unban'), image: isReady(env, 'image') }, imageMaxBytes: IMAGE_MAX_FILE, imageMaxFiles: IMAGE_MAX_FILES, imageMaxTotal: IMAGE_MAX_TOTAL });
     }
     if (!Object.prototype.hasOwnProperty.call(KINDS, kind)) return fail('unknown', 'Ismeretlen űrlap.', 404);
     if (request.method !== 'POST') return fail('method', 'Csak POST engedélyezett.', 405, {}, { Allow: 'POST' });
@@ -414,23 +416,29 @@ export async function handleForms(request, env, url) {
         }
     }
 
-    // Kép: pontosan egy fájl, tartalom alapján ellenőrizve, metaadatoktól megtisztítva
+    // Képek: 1–3 fájl, tartalom alapján ellenőrizve, metaadatoktól megtisztítva
     let image = null;
     if (kind === 'image') {
+        const bad = (msg) => fail('validation', msg, 422, { fields: { image: msg } });
         const uploads = body.files.filter((x) => x.field === 'image');
-        if (uploads.length !== 1 || body.files.length !== 1) return fail('validation', 'Válassz ki pontosan egy képet.', 422, { fields: { image: 'Válassz ki pontosan egy képet.' } });
-        const file = uploads[0].file;
-        if (!(file.size > 0) || file.size > IMAGE_MAX_FILE) return fail('validation', 'A kép legfeljebb 4 MB lehet.', 422, { fields: { image: 'A kép legfeljebb 4 MB lehet.' } });
-        const info = inspectImage(new Uint8Array(await file.arrayBuffer()));
-        if (!info.ok) return fail('validation', info.error, 422, { fields: { image: info.error } });
-        const rnd = [...crypto.getRandomValues(new Uint8Array(6))].map((x) => x.toString(16).padStart(2, '0')).join('');
-        // A SPOILER_ előtag miatt a Discord a mellékletet elhomályosítva mutatja: a moderátor csak szándékosan nyitja meg
-        image = { bytes: info.bytes, mime: info.mime, type: info.type, width: info.width, height: info.height, size: info.bytes.length, filename: `SPOILER_kep-${rnd}.${info.ext}`, ai: 'skipped' };
-        image.ai = await aiScreen(env, info.bytes);
-        if (image.ai === 'unsafe') {
-            await strikeAdd(env, request, STRIKE.limit);
-            return fail('content_rules', 'A kép nem felel meg a tartalmi szabályoknak. Csak SFW tartalmat fogadunk el.', 422, { fields: { image: 'A kép nem felel meg a tartalmi szabályoknak.' } });
+        if (uploads.length < 1 || uploads.length > IMAGE_MAX_FILES || body.files.length !== uploads.length) return bad(`Válassz ki 1–${IMAGE_MAX_FILES} képet.`);
+        if (uploads.some((u) => !(u.file.size > 0) || u.file.size > IMAGE_MAX_FILE)) return bad('Egy kép legfeljebb 4 MB lehet.');
+        if (uploads.reduce((n, u) => n + u.file.size, 0) > IMAGE_MAX_TOTAL) return bad('A képek együtt legfeljebb 8 MB-ot tehetnek ki.');
+        image = { items: [], ai: 'safe' };
+        for (const u of uploads) {
+            const info = inspectImage(new Uint8Array(await u.file.arrayBuffer()));
+            if (!info.ok) return bad(info.error);
+            const rnd = [...crypto.getRandomValues(new Uint8Array(6))].map((x) => x.toString(16).padStart(2, '0')).join('');
+            // A SPOILER_ előtag miatt a Discord a mellékletet elhomályosítva mutatja: a moderátor csak szándékosan nyitja meg
+            image.items.push({ bytes: info.bytes, mime: info.mime, type: info.type, width: info.width, height: info.height, size: info.bytes.length, filename: `SPOILER_kep-${rnd}.${info.ext}` });
+            const ai = await aiScreen(env, info.bytes);
+            if (ai === 'unsafe') {
+                await strikeAdd(env, request, STRIKE.limit);
+                return fail('content_rules', 'A kép nem felel meg a tartalmi szabályoknak. Csak SFW tartalmat fogadunk el.', 422, { fields: { image: 'A kép nem felel meg a tartalmi szabályoknak.' } });
+            }
+            if (ai === 'skipped') image.ai = 'skipped';   // ha bármelyik kép előszűrése kimaradt, az egész beküldésnél jelezzük
         }
+        if (image.ai === 'safe' && env.IMAGE_AI_SCREEN !== 'on') image.ai = 'skipped';
     }
 
     // Sebességkorlát, majd captcha (a captcha-token egyszer használható, ezért a korlát előbb jön)
@@ -467,7 +475,7 @@ export async function handleForms(request, env, url) {
         try {
             const msg = await res.json();
             if (msg && /^\d{5,25}$/.test(String(msg.id))) {
-                await savePending(env, ref, { mid: String(msg.id), cat: values.category, nick: values.nick, caption: values.caption, link: values.link, ts: Math.floor(Date.now() / 1000) });
+                await savePending(env, ref, { mid: String(msg.id), cat: values.category, nick: values.nick, caption: values.caption, link: values.link, n: image.items.length, ts: Math.floor(Date.now() / 1000) });
             } else console.error('forms: a Discord nem adott üzenetazonosítót');
         } catch { console.error('forms: a függő beküldés mentése nem sikerült'); }
     }

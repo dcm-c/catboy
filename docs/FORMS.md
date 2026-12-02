@@ -70,7 +70,7 @@ A kliens a siker után külön visszajelző panelt mutat („Sikeresen elküldve
 Végpontok: `POST /api/form/image` (beküldés), `GET /api/gallery` (nyilvános lista), `GET|POST /api/mod/{approve|reject|remove}` (moderátori linkek). A galéria oldalon (`gallery.html`, `#kepbekuldes`) az űrlap **rejtett**, és csak akkor jelenik meg, ha a `/api/form/config` `ready.image` értéke igaz.
 
 ### Mit ad meg a beküldő?
-`image` (PNG/JPEG/WebP, ≤ 4 MB), `category` (**kötelező**: outfits / events / politics / art, ezek a galéria szűrői), `nick` (becenév, ≤ 30), `caption` (leírás, ≤ 140), `link` (legfeljebb **egy** Reddit / Instagram / X hivatkozás), és három kötelező nyilatkozat: `sfw` (a kép és a link SFW), `rights` (saját/engedéllyel, mindenki beleegyezett), `consent` (közzététel). Plusz a szokásos: `privacy_read`, `captcha`, `fill_ms`, `website` (csalimező).
+`image` (**1–3 fájl**, PNG/JPEG/WebP, egyenként ≤ 4 MB, együtt ≤ 8 MB; többes `image` mező egy multipart kérésben), `category` (**kötelező**: outfits / events / politics / art, ezek a galéria szűrői), `nick` (becenév, ≤ 30), `caption` (leírás, ≤ 140), `link` (legfeljebb **egy** Reddit / Instagram / X hivatkozás), és három kötelező nyilatkozat: `sfw` (a kép és a link SFW), `rights` (saját/engedéllyel, mindenki beleegyezett), `consent` (közzététel). Plusz a szokásos: `privacy_read`, `captcha`, `fill_ms`, `website` (csalimező).
 
 ### Bekapcsolás (mind ingyenes)
 1. Privát Discord-csatorna a moderátoroknak + webhook: `wrangler secret put DISCORD_WEBHOOK_IMAGE` (nincs közös tartalék-webhook).
@@ -82,7 +82,7 @@ Végpontok: `POST /api/form/image` (beküldés), `GET /api/gallery` (nyilvános 
 1. A beküldés a moderációs csatornára kerül: a kép **`SPOILER_`** melléklet (elhomályosítva, a moderátort nem éri váratlanul), mellette az adatok, az automatikus előszűrés eredménye és két aláírt link: **✅ Jóváhagyás**, **🗑️ Elutasítás**.
 2. A link megerősítő oldalt nyit (GET semmit nem módosít), a „Megerősítem” gomb (POST, azonos eredet) hajtja végre.
 3. **Jóváhagyás**: a beküldés bekerül a `gallery:index` listába, a Discord-üzenet átíródik egy **↩️ Levétel** linkre. **Elutasítás / levétel**: a Discord-üzenet (és a kép) törlődik, a beküldés kikerül a listából.
-4. A galéria `GET /api/gallery` listát olvas (10 percig gyorsítótárban; jóváhagyás után legfeljebb ennyi a késés), és a képeket a **Discord CDN-URL-jükkel** jeleníti meg. Új kártyák a statikus képek után, a Reddit-feed előtt jelennek meg, a kategória szerint szűrhetők; a hivatkozás a modál megfelelő gombjára kerül (Reddit / Instagram / X).
+4. A galéria `GET /api/gallery` listát olvas (elemenként `urls`: 1–3 Discord-CDN-URL) (10 percig gyorsítótárban; jóváhagyás után legfeljebb ennyi a késés), és a képeket a **Discord CDN-URL-jükkel** jeleníti meg. Új kártyák a statikus képek után, a Reddit-feed előtt jelennek meg, a kategória szerint szűrhetők; a hivatkozás a modál megfelelő gombjára kerül (Reddit / Instagram / X).
 5. A Discord CDN-linkek lejárnak (`ex` paraméter, kb. 24 óra). A Worker ezért a webhook-üzenetet kérdezi le (`GET /webhooks/{id}/{token}/messages/{mid}`, bot nélkül), és az onnan kapott friss, aláírt URL-t adja ki; legfeljebb 12 óráig tárolja (`gallery:urls`, egyetlen KV-kulcs). **Ezt a Discord viselkedését nem tudtam éles környezetben kipróbálni**, ezért a kód csak akkor ad ki URL-t, ha az `ex` szerint még legalább 10 percig érvényes, és csak a Discord saját CDN-gazdáit fogadja el. Ha a képek egy nap után eltűnnének a galériából, itt kell keresni (naplózás: a Worker `gallery:urls` kulcsa üres marad).
 
 ### Szűrők (cp / NSFW ellen), rétegesen
@@ -102,3 +102,9 @@ Nincs tévedhetetlen automatikus szűrő, ezért a végső védelem mindig az **
 
 ### Moderáció
 A webhook nem tud gombokat adni, ezért a linkek az üzenet szövegében vannak. Ne oszd meg a csatornát nem moderátorokkal: a linkeket bárki végrehajthatja, aki látja az üzenetet. A `MOD_SECRET` cseréje az összes nyitott linket érvényteleníti.
+
+### Galériaposzt több képpel
+- Egy poszt legfeljebb 3 képet tartalmazhat. A 3 kép egy Discord-üzenetben érkezik, így egy jóváhagyás/elutasítás/levétel az egész poszt sorsát dönti el.
+- Mindegyik kép végigmegy a tartalom-ellenőrzésen és a metaadat-törlésen, és (ha be van kapcsolva) a képi előszűrésen: egyetlen „unsafe” az egész beküldést elutasítja.
+- A galérián a poszt több képes kártyaként jelenik meg (mint a Reddit-posztok), a modálban lapozható. Ha a képek egyike sem tölthető be, a kártya eltűnik; ha a feloldott URL-ek bármelyike hibás vagy lejáró, a Worker az egész posztot kihagyja (félkész poszt nem jelenik meg).
+- Ingyenes keret / CPU: a 8 MB-os összméretkorlát a Discord feltöltési korlátja és az ingyenes csomag CPU-ideje miatt van; ha a naplóban „exceeded CPU” hibát látsz, csökkentsd az `IMAGE_MAX_TOTAL` (`src/forms.js`) értékét.

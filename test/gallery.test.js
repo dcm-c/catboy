@@ -181,9 +181,9 @@ test('/api/gallery: friss Discord-URL-ekkel, csak a szükséges mezőkkel; a bek
         const j = await r.json();
         assert.equal(j.items.length, 1);
         const it = j.items[0];
-        assert.deepEqual(Object.keys(it).sort(), ['caption', 'cat', 'id', 'link', 'nick', 'ts', 'url']);
+        assert.deepEqual(Object.keys(it).sort(), ['caption', 'cat', 'id', 'link', 'nick', 'ts', 'urls']);
         assert.equal(it.link.platform, 'x');
-        assert.ok(it.url.startsWith('https://cdn.discordapp.com/'));
+        assert.ok(it.urls.length === 1 && it.urls[0].startsWith('https://cdn.discordapp.com/'));
         const raw = JSON.stringify(j);
         assert.ok(!raw.includes('KP-7K3M9QXD') && !raw.includes(MID));
         // a feloldott URL a KV-ban egyetlen kulcson él (kevés írás)
@@ -224,4 +224,60 @@ test('ingyenes keret: egy kérés legfeljebb 20 Discord-lekérdezést indít, é
 test('expiryOf: a Discord-URL ex paraméterét hexadecimálisként értelmezi', () => {
     assert.equal(gal._internals.expiryOf('https://cdn.discordapp.com/a.jpg?ex=65f2a3b0&is=1'), 0x65f2a3b0);
     assert.equal(gal._internals.expiryOf('https://cdn.discordapp.com/a.jpg'), 0);
+});
+
+test('többképes poszt (legfeljebb 3): minden kép friss URL-lel jön, egy hibás URL az egész posztot kihagyja', async () => {
+    const mk = (n, urls) => {
+        const e = env();
+        const d0 = discord(() => ok());
+        return { e, d0, n, urls };
+    };
+    // 3 képes poszt
+    {
+        const e = env();
+        const d0 = discord(() => ok()); await approved(e, { n: 3 }); d0.restore();
+        const idx = JSON.parse(e.REDDIT_CACHE.m.get('gallery:index'));
+        assert.equal(idx[0].n, 3);
+        const atts = [1, 2, 3].map((i) => ({ url: cdn(nowSec() + 86400).replace('/2/', '/' + (i + 10) + '/') }));
+        const d = discord((u) => (u.includes('/messages/') ? new Response(JSON.stringify({ attachments: atts }), { status: 200 }) : ok()));
+        try {
+            const j = await (await get(e, 'https://femboy.hu/api/gallery')).json();
+            assert.equal(j.items.length, 1);
+            assert.equal(j.items[0].urls.length, 3);
+            assert.equal(d.calls.length, 1, 'egy üzenet-lekérdezés elég az összes képhez');
+        } finally { d.restore(); }
+    }
+    // a 4. melléklet (ha valaki kézzel hozzátenne) nem jelenik meg, a beküldött darabszám a mérvadó
+    {
+        const e = env();
+        const d0 = discord(() => ok()); await approved(e, { n: 2 }); d0.restore();
+        const atts = [1, 2, 3, 4].map(() => ({ url: cdn(nowSec() + 86400) }));
+        const d = discord((u) => (u.includes('/messages/') ? new Response(JSON.stringify({ attachments: atts }), { status: 200 }) : ok()));
+        try {
+            const j = await (await get(e, 'https://femboy.hu/api/gallery')).json();
+            assert.equal(j.items[0].urls.length, 2);
+        } finally { d.restore(); }
+    }
+    // egy lejárt URL az egész posztot kihagyja
+    {
+        const e = env();
+        const d0 = discord(() => ok()); await approved(e, { n: 2 }); d0.restore();
+        const atts = [{ url: cdn(nowSec() + 86400) }, { url: cdn(nowSec() - 5) }];
+        const d = discord((u) => (u.includes('/messages/') ? new Response(JSON.stringify({ attachments: atts }), { status: 200 }) : ok()));
+        try {
+            assert.deepEqual((await (await get(e, 'https://femboy.hu/api/gallery')).json()).items, []);
+        } finally { d.restore(); }
+    }
+    // a régi, egyképes gyorsítótár-formátum is érvényes marad
+    {
+        const e = env();
+        const d0 = discord(() => ok()); await approved(e); d0.restore();
+        e.REDDIT_CACHE.m.set('gallery:urls', JSON.stringify({ [REF]: { url: cdn(nowSec() + 86400), exp: nowSec() + 3600 } }));
+        const d = discord(() => { throw new Error('nem kellene hívni'); });
+        try {
+            const j = await (await get(e, 'https://femboy.hu/api/gallery')).json();
+            assert.equal(j.items.length, 1, 'a régi formátum is megjelenik, amíg a frissítés nem sikerül');
+            assert.equal(j.items[0].urls.length, 1);
+        } finally { d.restore(); }
+    }
 });

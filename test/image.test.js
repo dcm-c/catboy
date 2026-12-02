@@ -292,7 +292,7 @@ test('letiltás: gyermekvédelmi találat után az IP 24 órára ki van zárva a
     } finally { n.restore(); }
 });
 
-test('két fájl vagy rossz mezőnév nem fogadható el', async () => {
+test('rossz mezőnév (nem "image") nem fogadható el, akkor sem, ha mellette érvényes kép is van', async () => {
     const n = net();
     try {
         const fd = new FormData();
@@ -330,5 +330,65 @@ test('opcionális AI-előszűrés: "unsafe" elutasít és letilt, "safe" jelzi a
         assert.match(JSON.parse(discordCalls(n)[0].init.body.get('payload_json')).embeds[0].fields.map((f) => f.value).join(' '), /nem jelzett problémát/);
         assert.equal((await send(jpeg(100, 80), {}, mk('ERR'))).status, 200, 'AI-hiba nem akadályoz, az ember dönt');
         assert.equal((await send(jpeg(100, 80), {}, env({ IMAGE_AI_SCREEN: 'on' }))).status, 200, 'binding nélkül kihagyja');
+    } finally { n.restore(); }
+});
+
+// ---------- Több képes poszt ----------
+async function sendMany(files, over, e) {
+    const fd = new FormData();
+    const fields = Object.assign({}, GOOD, { privacy_read: READ(), captcha: 'jo-token-1234567890', website: '', fill_ms: '9000' }, over || {});
+    for (const [k, v] of Object.entries(fields)) if (v !== undefined) fd.append(k, v);
+    files.forEach((f, i) => fd.append('image', new Blob([f]), `a${i}.jpg`));
+    const req0 = new Request('https://femboy.hu/api/form/image', { method: 'POST', body: fd });
+    const buf = Buffer.from(await req0.arrayBuffer());
+    const res = await worker.fetch(new Request(req0.url, { method: 'POST', headers: { 'Content-Type': req0.headers.get('Content-Type'), 'Content-Length': String(buf.length), 'CF-Connecting-IP': '203.0.113.' + Math.floor(Math.random() * 200) }, body: buf }), e || env());
+    return { status: res.status, body: await res.json() };
+}
+
+test('galériaposzt: legfeljebb 3 kép, mind megtisztítva és spoileresen, egyetlen Discord-üzenetben', async () => {
+    const n = net();
+    const e = env();
+    try {
+        const r = await sendMany([jpeg(100, 80, { app1: true }), png(90, 90, { before: [chunk('tEXt', Buffer.from('Author\0Valaki'))] }), webp(80, 80, { exif: true })], {}, e);
+        assert.equal(r.status, 200, JSON.stringify(r.body));
+        assert.equal(discordCalls(n).length, 1, 'egy üzenet');
+        const hook = discordCalls(n)[0];
+        const payload = JSON.parse(hook.init.body.get('payload_json'));
+        assert.equal(payload.attachments.length, 3);
+        const names = [0, 1, 2].map((i) => hook.init.body.get('files[' + i + ']').name);
+        assert.deepEqual(names.map((x) => x.split('.').pop()), ['jpg', 'png', 'webp']);
+        assert.ok(names.every((x) => /^SPOILER_kep-[0-9a-f]{12}\./.test(x)));
+        assert.equal(new Set(names).size, 3);
+        for (let i = 0; i < 3; i++) {
+            const bytes = Buffer.from(await hook.init.body.get('files[' + i + ']').arrayBuffer());
+            for (const t of ['GPS', 'Valaki']) assert.ok(!bytes.includes(Buffer.from(t)), t);
+        }
+        assert.match(payload.embeds[0].fields.map((f) => f.name + f.value).join(' '), /Fájlok \(3 kép\)/);
+        assert.equal(JSON.parse(e.REDDIT_CACHE.m.get('gallery:pend:' + r.body.ref)).n, 3);
+    } finally { n.restore(); }
+});
+
+test('galériaposzt: 0 vagy 4 kép, túl nagy összméret, vagy egy hibás kép a többi között elutasítva; semmi nem megy ki', async () => {
+    const n = net();
+    try {
+        assert.equal((await sendMany([])).status, 422);
+        assert.equal((await sendMany([jpeg(100, 80), jpeg(100, 80), jpeg(100, 80), jpeg(100, 80)])).status, 422, '4 kép');
+        const pad = (b, extra) => Buffer.concat([b, Buffer.alloc(extra)]);
+        const big = pad(jpeg(100, 80), 3 * 1024 * 1024);
+        assert.ok([413, 422].includes((await sendMany([big, big, big])).status), 'összesen 9 MB');
+        assert.equal((await sendMany([jpeg(100, 80), Buffer.from('<svg onload=alert(1)>'.padEnd(80))])).status, 422, 'egy hamis kép a jók között');
+        assert.equal(discordCalls(n).length, 0);
+    } finally { n.restore(); }
+});
+
+test('galériaposzt: a képi előszűrés minden képre lefut, egyetlen "unsafe" az egész beküldést elutasítja', async () => {
+    const n = net();
+    try {
+        let calls = 0;
+        const e = env({ IMAGE_AI_SCREEN: 'on', AI: { run: async () => ({ description: ++calls === 2 ? 'UNSAFE' : 'SAFE' }) } });
+        const r = await sendMany([jpeg(100, 80), jpeg(100, 80), jpeg(100, 80)], {}, e);
+        assert.equal(r.status, 422);
+        assert.equal(calls, 2, 'a második kép után megáll');
+        assert.equal(discordCalls(n).length, 0);
     } finally { n.restore(); }
 });

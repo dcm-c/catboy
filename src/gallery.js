@@ -194,7 +194,7 @@ async function handleMod(request, env, url, action) {
     const origin = url.origin;
     if (action === 'approve') {
         if (!MID_RE.test(String(rec.mid))) return page('Hiba', '<h1>A beküldéshez nem tartozik Discord-üzenet</h1>', 409);
-        const entry = { id: (await sha256Hex('mfsz-gal|' + ref)).slice(0, 12), ref, mid: rec.mid, cat: rec.cat, nick: rec.nick || '', caption: rec.caption || '', link: rec.link || '', ts: Math.floor(Date.now() / 1000) };
+        const entry = { id: (await sha256Hex('mfsz-gal|' + ref)).slice(0, 12), ref, mid: rec.mid, cat: rec.cat, nick: rec.nick || '', caption: rec.caption || '', link: rec.link || '', n: Math.min(3, Math.max(1, Number(rec.n) || 1)), ts: Math.floor(Date.now() / 1000) };
         await putIndex(env, [entry, ...index.filter((x) => x.ref !== ref)]);
         await env.REDDIT_CACHE.delete(`gallery:pend:${ref}`);
         const rm = await modLink(env, origin, 'remove', ref);
@@ -227,20 +227,27 @@ function expiryOf(u) {
     return ex && /^[0-9a-f]{1,12}$/i.test(ex) ? parseInt(ex, 16) : 0;
 }
 
-// Friss, aláírt CDN-URL a webhook-üzenetből; csak a Discord saját CDN-gazdái fogadhatók el
+// Friss, aláírt CDN-URL-ek a webhook-üzenetből (egy poszt legfeljebb 3 képe); csak a Discord saját CDN-gazdái fogadhatók el.
+// Ha bármelyik kép URL-je érvénytelen vagy mindjárt lejár, az egész posztot kihagyjuk (félkész poszt nem jelenik meg).
 async function resolveUrl(env, entry) {
     const msg = await discordGet(env, entry.mid);
-    const att = msg && Array.isArray(msg.attachments) && msg.attachments[0];
-    if (!att || typeof att.url !== 'string') return null;
-    let u;
-    try { u = new URL(att.url); } catch { return null; }
-    if (u.protocol !== 'https:' || !CDN_HOST_RE.test(u.hostname)) return null;
+    const atts = msg && Array.isArray(msg.attachments) ? msg.attachments.slice(0, Math.min(3, Number(entry.n) || 1)) : [];
+    if (!atts.length) return null;
     const now = Math.floor(Date.now() / 1000);
-    const ex = expiryOf(att.url);
-    if (ex && ex < now + 600) return null;   // lejárt vagy mindjárt lejár: nem adjuk ki
-    const ttl = Math.min(URL_TTL_MAX, ex ? ex - now - 1800 : URL_TTL_MAX);
+    const urls = [];
+    let ttl = URL_TTL_MAX;
+    for (const att of atts) {
+        if (!att || typeof att.url !== 'string') return null;
+        let u;
+        try { u = new URL(att.url); } catch { return null; }
+        if (u.protocol !== 'https:' || !CDN_HOST_RE.test(u.hostname)) return null;
+        const ex = expiryOf(att.url);
+        if (ex && ex < now + 600) return null;   // lejárt vagy mindjárt lejár: nem adjuk ki
+        if (ex) ttl = Math.min(ttl, ex - now - 1800);
+        urls.push(att.url);
+    }
     if (ttl < 60) return null;
-    return { url: att.url, exp: now + ttl };
+    return { urls, exp: now + ttl };
 }
 
 async function handleList(request, env) {
@@ -262,7 +269,7 @@ async function handleList(request, env) {
     let map = {};
     try { map = (await env.REDDIT_CACHE.get(URLS_KEY, 'json')) || {}; } catch { /* üres */ }
 
-    const need = index.filter((e) => !(map[e.ref] && map[e.ref].exp > now + 300)).slice(0, RESOLVE_MAX);
+    const need = index.filter((e) => !(map[e.ref] && Array.isArray(map[e.ref].urls) && map[e.ref].exp > now + 300)).slice(0, RESOLVE_MAX);
     if (need.length) {
         const results = await Promise.all(need.map((e) => resolveUrl(env, e).catch(() => null)));
         let changed = false;
@@ -277,9 +284,10 @@ async function handleList(request, env) {
     const items = [];
     for (const e of index) {
         const r = map[e.ref];
-        if (!r || r.exp <= now || !CATEGORIES.includes(e.cat)) continue;
+        const urls = r && (Array.isArray(r.urls) ? r.urls : r.url ? [r.url] : []);
+        if (!r || r.exp <= now || !urls.length || !CATEGORIES.includes(e.cat)) continue;
         const link = e.link ? normalizeLink(e.link) : { value: '' };
-        items.push({ id: e.id, url: r.url, cat: e.cat, nick: e.nick || '', caption: e.caption || '', link: link.value ? { url: link.value, platform: link.platform } : null, ts: e.ts });
+        items.push({ id: e.id, urls, cat: e.cat, nick: e.nick || '', caption: e.caption || '', link: link.value ? { url: link.value, platform: link.platform } : null, ts: e.ts });
     }
     const res = jsonReply({ items }, 200, { 'Cache-Control': 'public, max-age=300, s-maxage=600' });
     if (cache) { try { await cache.put(cacheKey, res.clone()); } catch { /* nem baj */ } }
