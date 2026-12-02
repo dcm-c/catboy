@@ -135,9 +135,14 @@ test('túl kicsi vagy túl nagy felbontás elutasítva (kicsomagolási bomba ell
 // ---------- Végpont ----------
 const HOOK = 'https://discord.com/api/webhooks/323456789012345678/abcDEF_ghi-JKL';
 const READ = () => new Date(Date.now() - 60000).toISOString();
+const kvMock = () => {
+    const m = new Map();
+    return { m, get: async (k, t) => (m.has(k) ? (t === 'json' ? JSON.parse(m.get(k)) : m.get(k)) : null), put: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } };
+};
 const env = (over) => Object.assign({
     ASSETS: { fetch: async () => new Response('nf', { status: 404 }) },
     DISCORD_WEBHOOK_IMAGE: HOOK, TURNSTILE_SECRET: 'titok', TURNSTILE_SITEKEY: 'kulcs', IMAGE_SUBMISSIONS: 'on',
+    MOD_SECRET: 'egy-eleg-hosszu-moderatori-titok-1234', REDDIT_CACHE: kvMock(),
 }, over || {});
 
 function net() {
@@ -147,28 +152,26 @@ function net() {
         const u = String(url);
         calls.push({ url: u, init });
         if (u.startsWith('https://challenges.cloudflare.com/')) return new Response(JSON.stringify({ success: new URLSearchParams(init.body).get('response') === 'jo-token-1234567890' }), { status: 200 });
-        if (u.startsWith('https://discord.com/')) return new Response(null, { status: 204 });
+        if (u.startsWith('https://discord.com/')) return new Response(JSON.stringify({ id: '999000111222333444' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
         throw new Error('váratlan hívás: ' + u);
     };
     return { calls, restore: () => { globalThis.fetch = orig; } };
 }
 
-function upload(file, over, e, headers) {
+const GOOD = { nick: 'Cica', caption: 'Egy szép kép', category: 'outfits', link: 'https://www.instagram.com/cica_valaki/?igsh=TRACKING', sfw: 'true', rights: 'true', consent: 'true' };
+
+async function send(file, over, e, ip) {
     const fd = new FormData();
-    const fields = Object.assign({ credit: 'Cica', caption: 'Egy szép kép', rights: 'true', consent: 'true', privacy_read: READ(), captcha: 'jo-token-1234567890', website: '', fill_ms: '9000' }, over || {});
+    const fields = Object.assign({}, GOOD, { privacy_read: READ(), captcha: 'jo-token-1234567890', website: '', fill_ms: '9000' }, over || {});
     for (const [k, v] of Object.entries(fields)) if (v !== undefined) fd.append(k, v);
     if (file) fd.append('image', new Blob([file], { type: 'image/jpeg' }), 'IMG_20241201_TITKOS_nev.jpg');
-    const req = new Request('https://femboy.hu/api/form/image', { method: 'POST', headers: headers || {}, body: fd });
-    return req;
-}
-async function send(file, over, e) {
-    // a Content-Length-et a Request nem számolja ki magától: a valós kéréshez hasonlóan beállítjuk
-    const req0 = upload(file, over);
+    const req0 = new Request('https://femboy.hu/api/form/image', { method: 'POST', body: fd });
     const buf = Buffer.from(await req0.arrayBuffer());
-    const req = new Request(req0.url, { method: 'POST', headers: { 'Content-Type': req0.headers.get('Content-Type'), 'Content-Length': String(buf.length), 'CF-Connecting-IP': '203.0.113.' + Math.floor(Math.random() * 200) }, body: buf });
+    const req = new Request(req0.url, { method: 'POST', headers: { 'Content-Type': req0.headers.get('Content-Type'), 'Content-Length': String(buf.length), 'CF-Connecting-IP': ip || '203.0.113.' + Math.floor(Math.random() * 200) }, body: buf });
     const res = await worker.fetch(req, e || env());
     return { status: res.status, body: await res.json() };
 }
+const discordCalls = (n) => n.calls.filter((c) => c.url.startsWith('https://discord.com/'));
 
 test('alapból KI van kapcsolva: IMAGE_SUBMISSIONS nélkül a config nem jelzi késznek, a végpont 404', async () => {
     const e = env({ IMAGE_SUBMISSIONS: undefined });
@@ -183,41 +186,109 @@ test('alapból KI van kapcsolva: IMAGE_SUBMISSIONS nélkül a config nem jelzi k
     } finally { n.restore(); }
 });
 
-test('bekapcsolva: a kép megtisztítva, véletlen fájlnévvel megy a Discordra, az eredeti név és a GPS nem', async () => {
+test('moderátori titok (vagy KV) nélkül nem lesz "kész": a kép nem kerülhet olyan csatornára, ahol nincs mód jóváhagyni', async () => {
+    for (const over of [{ MOD_SECRET: undefined }, { MOD_SECRET: 'rovid' }, { REDDIT_CACHE: undefined }]) {
+        const cfg = await (await worker.fetch(new Request('https://femboy.hu/api/form/config'), env(over))).json();
+        assert.equal(cfg.ready.image, false);
+    }
+});
+
+test('bekapcsolva: spoileres, véletlen nevű, megtisztított kép megy a Discordra; az eredeti név, GPS és a követőparaméter nem', async () => {
     const n = net();
+    const e = env();
     try {
-        const r = await send(jpeg(100, 80, { app1: true, com: true, trailing: true }));
+        const r = await send(jpeg(100, 80, { app1: true, com: true, trailing: true }), {}, e);
         assert.equal(r.status, 200, JSON.stringify(r.body));
         assert.match(r.body.ref, /^KP-[2-9A-HJKMNP-TV-Z]{8}$/);
-        const hook = n.calls.find((c) => c.url.startsWith('https://discord.com/'));
+        const hook = discordCalls(n)[0];
+        assert.ok(hook.url.endsWith('?wait=true'));
         assert.ok(hook.init.body instanceof FormData);
         const payload = JSON.parse(hook.init.body.get('payload_json'));
         const file = hook.init.body.get('files[0]');
-        assert.match(file.name, /^kep-[0-9a-f]{12}\.jpg$/);
-        assert.equal(payload.embeds[0].image.url, 'attachment://' + file.name);
+        assert.match(file.name, /^SPOILER_kep-[0-9a-f]{12}\.jpg$/);
+        assert.equal(payload.embeds[0].image, undefined, 'az embedben nincs kép: csak a spoileres melléklet');
         assert.deepEqual(payload.allowed_mentions, { parse: [] });
         const bytes = Buffer.from(await file.arrayBuffer());
         for (const t of ['GPS', 'TitkosTelefon', 'TITKOS']) assert.ok(!bytes.includes(Buffer.from(t)), t);
         const all = JSON.stringify(payload) + file.name;
         assert.ok(!all.includes('TITKOS_nev') && !all.includes('IMG_2024'), 'az eredeti fájlnév nem kerül tovább');
-        assert.ok(payload.embeds[0].fields.some((f) => f.value.includes('`' + r.body.ref + '`')));
+        assert.ok(all.includes('<https://www.instagram.com/cica_valaki>'), 'a link normalizált');
+        assert.ok(!all.includes('TRACKING') && !all.includes('igsh'), 'a követőparaméter eldobva');
+        assert.match(payload.content, /\/api\/mod\/approve\?ref=KP-/);
+        assert.match(payload.content, /\/api\/mod\/reject\?ref=KP-/);
+        // a függő beküldés a KV-ban, a Discord-üzenet azonosítójával
+        const pend = JSON.parse(e.REDDIT_CACHE.m.get('gallery:pend:' + r.body.ref));
+        assert.deepEqual([pend.mid, pend.cat, pend.nick, pend.link], ['999000111222333444', 'outfits', 'Cica', 'https://www.instagram.com/cica_valaki']);
     } finally { n.restore(); }
 });
 
-test('a végpont elutasítja: hiányzó kép, hamis kép, túl nagy fájl, hiányzó nyilatkozat; a hibás beküldés nem megy a Discordra', async () => {
+test('a végpont elutasítja: hiányzó kép, hamis kép, túl nagy fájl, hiányzó nyilatkozat (SFW is); a hibás beküldés nem megy a Discordra', async () => {
     const n = net();
     try {
         assert.equal((await send(null)).status, 422);
         assert.equal((await send(Buffer.from('<svg onload=alert(1)>'.padEnd(80)))).status, 422);
         const big = Buffer.concat([jpeg(100, 80).subarray(0, 100), Buffer.alloc(4 * 1024 * 1024 + 10)]);
-        const rBig = await send(big);
-        assert.ok([413, 422].includes(rBig.status));
-        const noRights = await send(jpeg(100, 80), { rights: undefined });
-        assert.equal(noRights.status, 422);
-        assert.ok(noRights.body.fields.rights);
-        const noConsent = await send(jpeg(100, 80), { consent: 'false' });
-        assert.equal(noConsent.status, 422);
-        assert.equal(n.calls.filter((c) => c.url.startsWith('https://discord.com/')).length, 0);
+        assert.ok([413, 422].includes((await send(big)).status));
+        for (const k of ['sfw', 'rights', 'consent']) {
+            const r = await send(jpeg(100, 80), { [k]: undefined });
+            assert.equal(r.status, 422, k);
+            assert.ok(r.body.fields[k], k + ' hibaüzenete');
+        }
+        assert.equal((await send(jpeg(100, 80), { sfw: 'false' })).status, 422);
+        assert.equal((await send(jpeg(100, 80), { category: undefined })).status, 422, 'a kategória kötelező');
+        assert.equal((await send(jpeg(100, 80), { category: 'nsfw' })).status, 422, 'csak a felsorolt kategóriák');
+        assert.equal(discordCalls(n).length, 0);
+    } finally { n.restore(); }
+});
+
+test('hivatkozás: csak egy reddit/instagram/x link, https, paraméterek nélkül; más gazda, két link, főoldal elutasítva', async () => {
+    const n = net();
+    try {
+        for (const bad of ['https://evil.example/x', 'https://instagram.com.evil.example/a', 'javascript:alert(1)', 'https://reddit.com/r/a https://x.com/b', 'https://x.com/', 'https://user:pw@x.com/a', 'https://x.com:8443/a']) {
+            const r = await send(jpeg(100, 80), { link: bad });
+            assert.equal(r.status, 422, bad);
+            assert.ok(r.body.fields.link, bad);
+        }
+        const ok = await send(jpeg(100, 80), { link: 'twitter.com/valaki/status/1?s=20#x' });
+        assert.equal(ok.status, 200);
+        const payload = JSON.parse(discordCalls(n)[0].init.body.get('payload_json'));
+        assert.ok(JSON.stringify(payload).includes('<https://x.com/valaki/status/1>'));
+        const none = await send(jpeg(100, 80), { link: '' });
+        assert.equal(none.status, 200);
+    } finally { n.restore(); }
+});
+
+test('szűrő: NSFW / gyermekvédelmi szöveg a becenévben, leírásban vagy linkben elutasítva, semmi nem megy a Discordra', async () => {
+    const n = net();
+    try {
+        for (const over of [{ caption: 'ez egy nsfw kép' }, { nick: 'p.o.r.n' }, { caption: 'N5FW tartalom' }, { link: 'https://www.reddit.com/r/nsfw_gifs/comments/abc' }, { caption: 'meztelen' }]) {
+            const r = await send(jpeg(100, 80), over);
+            assert.equal(r.status, 422, JSON.stringify(over));
+            assert.equal(r.body.code, 'content_rules');
+        }
+        assert.equal(discordCalls(n).length, 0);
+        // ártalmatlan szövegek átmennek (nincs téves találat)
+        for (const caption of ['Pasztell outfit a Pride-on', 'Essex-i kirándulás', 'Cosplay a hétvégén 😊']) {
+            assert.equal((await send(jpeg(100, 80), { caption })).status, 200, caption);
+        }
+    } finally { n.restore(); }
+});
+
+test('letiltás: gyermekvédelmi találat után az IP 24 órára ki van zárva a képbeküldésből (az IP csak lenyomatként él)', async () => {
+    const n = net();
+    const e = env();
+    try {
+        const ip = '198.51.100.55';
+        const hit = await send(jpeg(100, 80), { caption: 'preteen' }, e, ip);
+        assert.equal(hit.status, 422);
+        const after = await send(jpeg(100, 80), {}, e, ip);
+        assert.equal(after.status, 429);
+        assert.equal(after.body.code, 'blocked');
+        assert.equal((await send(jpeg(100, 80), {}, e, '198.51.100.56')).status, 200, 'másik IP-t nem érinti');
+        const keys = [...e.REDDIT_CACHE.m.keys()].join(' ');
+        assert.ok(!keys.includes(ip), 'az IP nem szerepel a kulcsban');
+        const val = [...e.REDDIT_CACHE.m.entries()].filter(([k]) => k.startsWith('strike:')).map(([, v]) => v).join(' ');
+        assert.ok(!val.includes('preteen'), 'a tartalmat nem tároljuk');
     } finally { n.restore(); }
 });
 
@@ -225,7 +296,7 @@ test('két fájl vagy rossz mezőnév nem fogadható el', async () => {
     const n = net();
     try {
         const fd = new FormData();
-        for (const [k, v] of Object.entries({ rights: 'true', consent: 'true', privacy_read: READ(), captcha: 'jo-token-1234567890', website: '', fill_ms: '9000' })) fd.append(k, v);
+        for (const [k, v] of Object.entries(Object.assign({}, GOOD, { privacy_read: READ(), captcha: 'jo-token-1234567890', website: '', fill_ms: '9000' }))) fd.append(k, v);
         fd.append('image', new Blob([jpeg(100, 80)]), 'a.jpg');
         fd.append('masik', new Blob([jpeg(100, 80)]), 'b.jpg');
         const req0 = new Request('https://femboy.hu/api/form/image', { method: 'POST', body: fd });
@@ -237,18 +308,27 @@ test('két fájl vagy rossz mezőnév nem fogadható el', async () => {
 
 test('képbeküldés: szigorúbb sebességkorlát (2 / 30 perc), IP-nként', async () => {
     const n = net();
-    const m = new Map();
-    const kv = { get: async (k) => (m.has(k) ? JSON.parse(m.get(k)) : null), put: async (k, v) => { m.set(k, v); } };
     try {
-        const e = env({ REDDIT_CACHE: kv });
-        const go = async () => {
-            const req0 = upload(jpeg(100, 80));
-            const buf = Buffer.from(await req0.arrayBuffer());
-            const res = await worker.fetch(new Request(req0.url, { method: 'POST', headers: { 'Content-Type': req0.headers.get('Content-Type'), 'Content-Length': String(buf.length), 'CF-Connecting-IP': '198.51.100.77' }, body: buf }), e);
-            return res.status;
-        };
-        assert.equal(await go(), 200);
-        assert.equal(await go(), 200);
-        assert.equal(await go(), 429);
+        const e = env();
+        const ip = '198.51.100.77';
+        assert.equal((await send(jpeg(100, 80), {}, e, ip)).status, 200);
+        assert.equal((await send(jpeg(100, 80), {}, e, ip)).status, 200);
+        assert.equal((await send(jpeg(100, 80), {}, e, ip)).status, 429);
+    } finally { n.restore(); }
+});
+
+test('opcionális AI-előszűrés: "unsafe" elutasít és letilt, "safe" jelzi a moderátornak, hiba/hiányzó binding esetén a moderátor dönt', async () => {
+    const n = net();
+    try {
+        const mk = (answer) => env({ IMAGE_AI_SCREEN: 'on', AI: { run: async () => { if (answer === 'ERR') throw new Error('x'); return { description: answer }; } } });
+        const bad = await send(jpeg(100, 80), {}, mk('UNSAFE'), '198.51.100.90');
+        assert.equal(bad.status, 422);
+        assert.equal(bad.body.code, 'content_rules');
+        assert.equal(discordCalls(n).length, 0);
+        const ok = await send(jpeg(100, 80), {}, mk('SAFE'));
+        assert.equal(ok.status, 200);
+        assert.match(JSON.parse(discordCalls(n)[0].init.body.get('payload_json')).embeds[0].fields.map((f) => f.value).join(' '), /nem jelzett problémát/);
+        assert.equal((await send(jpeg(100, 80), {}, mk('ERR'))).status, 200, 'AI-hiba nem akadályoz, az ember dönt');
+        assert.equal((await send(jpeg(100, 80), {}, env({ IMAGE_AI_SCREEN: 'on' }))).status, 200, 'binding nélkül kihagyja');
     } finally { n.restore(); }
 });

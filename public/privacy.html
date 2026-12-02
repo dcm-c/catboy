@@ -154,16 +154,24 @@
                                 Az unban-kérelem kap egy véletlenszerű követési azonosítót (pl. <code>UB-7K3M9QXD</code>), amelyet a küldés után
                                 megkapsz, és a moderátorok is látnak a kérelem mellett. Az azonosító semmilyen adatodból nem
                                 számolódik, és a szerverünk nem tárolja, csak a Discord-üzenetben és a te képernyődön létezik.</li>
-                            <li><strong>Képbeküldés (a galériában, ha be van kapcsolva):</strong> Ha képet küldesz be, a szerverünk
-                                ellenőrzi a fájl típusát (csak PNG, JPEG, WebP), <em>kitörli belőle a rejtett metaadatokat</em> (helyadat, készülék
-                                típusa, szerzői és megjegyzés-mezők, beágyazott bélyegkép), az eredeti fájlnevet pedig eldobja. Ezután a kép, az
-                                általad megadott (nem kötelező) név és leírás, a két nyilatkozatod, valamint egy véletlen azonosító a Discord
-                                moderációs csatornánkra kerül, ahol csak a moderátorok látják. A képet a szerverünk nem tárolja. Az IP-címedet nem
-                                továbbítjuk, és nem tároljuk a képpel. Ha a moderátorok elfogadják, a galériában a megadott néven (vagy név nélkül)
-                                jelenhet meg; ha elutasítják, törlik. A beküldött képet és a hozzájárulásodat bármikor visszavonhatod: írj nekünk a
-                                Discordon vagy a kapcsolati űrlapon, és hivatkozz a beküldéskor kapott azonosítóra, a képet töröljük.
-                                A képen látható mindenki beleegyezése a te felelősséged, ezért kérjük, csak olyan képet küldj, amelyen mindenki
-                                beleegyezett a megjelenésbe.</li>
+                            <li><strong>Képbeküldés (a galériában, ha be van kapcsolva):</strong> Ha képet küldesz be, megadhatsz egy becenevet, egy rövid leírást és
+                                egyetlen Reddit/Instagram/X hivatkozást, kategóriát kell választanod, és nyilatkoznod kell arról, hogy a tartalom
+                                SFW, hogy a tiéd vagy engedélyed van rá, és hogy hozzájárulsz a közzétételhez. A szerverünk ellenőrzi a fájl típusát
+                                (csak PNG, JPEG, WebP), <em>kitörli belőle a rejtett metaadatokat</em> (helyadat, készülék típusa, szerzői és
+                                megjegyzés-mezők), az eredeti fájlnevet eldobja, a hivatkozásból pedig a követőparamétereket. A szövegek és a hivatkozás
+                                automatikus tartalmi szűrőn mennek át (nyilvánvalóan nem SFW kifejezések ellen); találat esetén a beküldést nem
+                                fogadjuk el, és az IP-címedből képzett, visszafejthetetlen lenyomatot 24 órára zároljuk a képbeküldésből (a kizárt
+                                szöveget nem tároljuk). Ezután a kép (elhomályosított melléklet), az általad megadott adatok, a nyilatkozataid és
+                                egy véletlen azonosító a Discord moderációs csatornánkra kerül, ahol csak a moderátorok látják. A beküldés adatait
+                                (kép-azonosító, kategória, becenév, leírás, hivatkozás) legfeljebb 30 napig, a jóváhagyás/elutasítás döntéséig őrizzük
+                                a Cloudflare tárhelyén; az IP-címedet nem továbbítjuk, és nem tároljuk a beküldéssel. <strong>Semmi sem kerül ki
+                                automatikusan:</strong> minden beküldést moderátor néz át. Elutasításkor a kép törlődik a Discordról. Jóváhagyás esetén a kép
+                                a Discord képszerverén tárolva, a galériában a megadott becenévvel és hivatkozással (vagy név nélkül) jelenik meg;
+                                ilyenkor az oldal látogatóinak böngészője közvetlenül a Discord képszerveréről tölti le a képet, így a Discord látja
+                                a látogató IP-címét (a hivatkozó oldal nevét nem küldjük el neki). A beküldött képet és a hozzájárulásodat bármikor
+                                visszavonhatod: írj nekünk a Discordon vagy a kapcsolati űrlapon, és hivatkozz a beküldéskor kapott azonosítóra,
+                                a képet töröljük a galériából és a Discordról. A képen látható mindenki beleegyezése a te felelősséged.
+                                Ha a képi előszűrés be van kapcsolva, a képet a Cloudflare Workers AI szolgáltatása is megvizsgálja, tárolás nélkül.</li>
                             <li><strong>Cloudflare Turnstile:</strong> Az űrlapok visszaélés elleni védelmét (captcha) a Cloudflare Turnstile adja. Ez
                                 a böngésződről és az IP-címedről technikai adatokat olvashat ki, hogy eldöntse, ember vagy-e. A küldések számolásához
                                 az IP-címed egyirányú lenyomatát legfeljebb 15 percig őrizzük.</li>

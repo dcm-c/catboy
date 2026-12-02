@@ -21,6 +21,8 @@
 // =========================================================
 
 import { inspectImage } from './image.js';
+import { screenText, normalizeLink, aiScreen } from './moderation.js';
+import { modReady, modLink, savePending, CATEGORY_LABELS } from './gallery.js';
 
 const MAX_BODY_BYTES = 24 * 1024;
 const IMAGE_MAX_FILE = 4 * 1024 * 1024;          // a kép legfeljebb 4 MB
@@ -114,34 +116,47 @@ const KINDS = {
 };
 
 // Képbeküldés: alapból KI van kapcsolva (IMAGE_SUBMISSIONS = "on" kell hozzá), külön, privát moderációs csatornára megy
-// (DISCORD_WEBHOOK_IMAGE; szándékosan nincs közös tartalék-webhook). A fájl a Workerben ellenőrzésre és metaadat-tisztításra kerül.
+// (DISCORD_WEBHOOK_IMAGE; szándékosan nincs közös tartalék-webhook). A fájl a Workerben ellenőrzésre és metaadat-tisztításra kerül,
+// a szövegek és a hivatkozás tartalmi szűrőn mennek át (src/moderation.js), és semmi nem kerül ki az oldalra moderátori jóváhagyás nélkül
+// (src/gallery.js). Bekapcsoláshoz kell még: MOD_SECRET (>= 24 karakter) és a KV (REDDIT_CACHE).
 const optText = (label, max) => (raw) => {
     const v = clean(raw);
     return v.length > max ? { error: `A(z) ${label} legfeljebb ${max} karakter lehet.` } : { value: v };
 };
+const IMAGE_CATEGORIES = Object.keys(CATEGORY_LABELS);
+const link = (raw) => {
+    const r = normalizeLink(raw);
+    return r.error ? { error: r.error } : { value: r.value };
+};
 KINDS.image = {
     webhookEnv: ['DISCORD_WEBHOOK_IMAGE'],
     enabledVar: 'IMAGE_SUBMISSIONS',
+    extraReady: modReady,
     track: 'KP',
     maxBody: IMAGE_MAX_BODY,
     rate: { max: 2, windowSec: 1800 },
     fields: {
-        credit: optText('megjelenítendő név', 40),
-        caption: optText('leírás', 200),
+        nick: optText('becenév', 30),
+        caption: optText('leírás', 140),
+        category: oneOf('kategória', IMAGE_CATEGORIES),
+        link,
+        sfw: checked('Az SFW-nyilatkozat'),
         rights: checked('A jogosultsági nyilatkozat'),
         consent: checked('A közzétételi hozzájárulás'),
     },
-    success: 'Megkaptuk a képedet! A moderátorok átnézik, és ha rendben van, felkerülhet a galériába. Ha vissza szeretnéd vonni, hivatkozz az azonosítóra.',
+    success: 'Megkaptuk a képedet! A moderátorok átnézik, és ha rendben van, kikerül a galériára. Ha vissza szeretnéd vonni, hivatkozz az azonosítóra.',
     embed: (f, extra) => ({
-        title: '🖼️ Új képbeküldés',
+        title: '🖼️ Új képbeküldés (a kép spoiler mögött van)',
         color: 0xa98be8,
         description: f.caption ? defang(clip(f.caption, 300)) : '(nincs leírás)',
         fields: [
-            { name: 'Megjelenítendő név', value: f.credit ? defang(clip(f.credit, 100)) : '(névtelen)', inline: true },
+            { name: 'Kategória', value: CATEGORY_LABELS[f.category] || f.category, inline: true },
+            { name: 'Becenév', value: f.nick ? defang(clip(f.nick, 100)) : '(névtelen)', inline: true },
+            { name: 'Hivatkozás', value: f.link ? '<' + f.link + '>' : '(nincs)' },
             { name: 'Fájl', value: `${extra.type.toUpperCase()} · ${extra.width}×${extra.height} · ${Math.ceil(extra.size / 1024)} KB`, inline: true },
-            { name: 'Nyilatkozatok', value: 'Saját alkotás / engedéllyel; a galériában való közzétételhez hozzájárult.' },
+            { name: 'Automatikus előszűrés', value: extra.ai === 'safe' ? '🤖 a képi előszűrő nem jelzett problémát' : extra.ai === 'unsafe' ? '🚩 a képi előszűrő jelzett' : 'a képi előszűrő nem fut (a moderátor dönt)', inline: true },
+            { name: 'Nyilatkozatok', value: '✔ SFW (nincs meztelenség, szexuális tartalom, kiskorú sérthető helyzetben) · ✔ saját alkotás / engedéllyel, a képen látható mindenki beleegyezett · ✔ galériában való közzététel' },
         ],
-        image: { url: 'attachment://' + extra.filename },
     }),
 };
 
@@ -170,7 +185,7 @@ function webhookFor(env, kind) {
 }
 const captchaReady = (env) => !!(env.TURNSTILE_SECRET && env.TURNSTILE_SITEKEY);
 const kindEnabled = (env, kind) => !KINDS[kind].enabledVar || env[KINDS[kind].enabledVar] === 'on';
-const isReady = (env, kind) => kindEnabled(env, kind) && captchaReady(env) && !!webhookFor(env, kind);
+const isReady = (env, kind) => kindEnabled(env, kind) && captchaReady(env) && !!webhookFor(env, kind) && (!KINDS[kind].extraReady || KINDS[kind].extraReady(env));
 
 // ---------------------------------------------------------
 // Body-olvasás (JSON, urlencoded, multipart)
@@ -237,6 +252,29 @@ async function rateCount(env, rc) {
     try { await env.REDDIT_CACHE.put(rc.key, JSON.stringify(next), { expirationTtl: Math.max(60, next.exp - now) }); } catch { /* a korlát hibája ne akadályozza a küldést */ }
 }
 
+// Szűrő-találatok (NSFW / gyermekvédelmi) utáni letiltás: IP-lenyomatonként 24 óra alatt 2 pont után a képbeküldés 24 órára zárolva.
+// Gyermekvédelmi találat 2 pont (azonnali zárolás), NSFW 1 pont. A tartalmat nem tároljuk, csak a pontszámot (KV, 24 órás lejárattal).
+const STRIKE = { limit: 2, ttl: 24 * 3600 };
+async function strikeKey(request) {
+    const ip = request.headers.get('CF-Connecting-IP') || 'ismeretlen';
+    return `strike:img:${(await sha256Hex('mfsz-strike|' + ip)).slice(0, 24)}`;
+}
+async function strikeBlocked(env, request) {
+    if (!env.REDDIT_CACHE) return false;
+    try {
+        const cur = await env.REDDIT_CACHE.get(await strikeKey(request), 'json');
+        return !!(cur && cur.n >= STRIKE.limit);
+    } catch { return false; }
+}
+async function strikeAdd(env, request, weight) {
+    if (!env.REDDIT_CACHE) return;
+    try {
+        const key = await strikeKey(request);
+        const cur = await env.REDDIT_CACHE.get(key, 'json');
+        await env.REDDIT_CACHE.put(key, JSON.stringify({ n: (cur ? cur.n : 0) + weight }), { expirationTtl: STRIKE.ttl });
+    } catch { /* nem baj */ }
+}
+
 // Turnstile: szerveroldali ellenőrzés. Hálózati hiba esetén NEM engedünk át (zárt hibakezelés).
 async function verifyCaptcha(env, request, token, kind, hostname) {
     if (typeof token !== 'string' || token.length < 10 || token.length > 4096) return { ok: false, reason: 'missing' };
@@ -279,7 +317,7 @@ function makeRef(prefix) {
 // Discord
 // ---------------------------------------------------------
 
-async function sendToDiscord(env, webhook, kind, f, readAt, ref, image) {
+async function sendToDiscord(env, webhook, kind, f, readAt, ref, image, content) {
     const def = KINDS[kind];
     const embed = def.embed(f, image);
     const foot = 'femboy.hu űrlap · adatkezelési tájékoztató elolvasva: ' + readAt.slice(0, 16).replace('T', ' ') + ' UTC';
@@ -287,13 +325,14 @@ async function sendToDiscord(env, webhook, kind, f, readAt, ref, image) {
     embed.timestamp = new Date().toISOString();
     if (ref) embed.fields = [...(embed.fields || []), { name: 'Azonosító', value: '`' + ref + '`', inline: true }];
     const payload = { username: 'MFSZ űrlap', allowed_mentions: { parse: [] }, embeds: [embed] };
+    if (content) payload.content = content;
     const post = (extra) => {
         if (image) {
             // Képes üzenet: multipart, a kép a megtisztított bájtokból áll, a fájlnév véletlen (az eredeti név nem kerül tovább)
             const fd = new FormData();
             fd.append('payload_json', JSON.stringify({ ...payload, ...extra, attachments: [{ id: 0, filename: image.filename }] }));
             fd.append('files[0]', new Blob([image.bytes], { type: image.mime }), image.filename);
-            return fetch(webhook, { method: 'POST', body: fd });
+            return fetch(webhook + '?wait=true', { method: 'POST', body: fd });   // wait=true: visszakapjuk az üzenet azonosítóját (a galériához kell)
         }
         return fetch(webhook, {
             method: 'POST',
@@ -339,6 +378,10 @@ export async function handleForms(request, env, url) {
     if (!kindEnabled(env, kind)) return fail('disabled', 'Ez a funkció jelenleg ki van kapcsolva.', 404);
     if (!isReady(env, kind)) return fail('not_configured', 'Az űrlap még nincs beállítva, kérjük, próbáld később, vagy írj a Discordon.', 503);
 
+    if (kind === 'image' && await strikeBlocked(env, request)) {
+        return fail('blocked', 'Ebből a hálózatból most nem fogadunk képbeküldést. Próbáld újra később, vagy keress minket a Discordon.', 429);
+    }
+
     const body = await readBody(request, KINDS[kind].maxBody || MAX_BODY_BYTES);
     if (body.tooLarge) return fail('too_large', 'Túl hosszú kérés.', 413);
     if (body.bad) return fail('bad_body', 'Érvénytelen kérés.', 400);
@@ -361,6 +404,16 @@ export async function handleForms(request, env, url) {
     }
     if (Object.keys(errors).length) return fail('validation', 'Néhány mező javításra szorul.', 422, { fields: errors });
 
+    // Tartalmi szűrő (NSFW / gyermekvédelmi). Nem áruljuk el, melyik kifejezés akadt fenn; a tartalmat nem tároljuk és nem továbbítjuk.
+    if (kind === 'image') {
+        const hit = screenText([values.nick, values.caption, values.link]);
+        if (!hit.ok) {
+            await strikeAdd(env, request, hit.severity === 'child' ? STRIKE.limit : 1);
+            const msg = 'Ez a szöveg vagy hivatkozás nem felel meg a tartalmi szabályoknak. Csak SFW tartalmat fogadunk el.';
+            return fail('content_rules', msg, 422, { fields: { caption: msg } });
+        }
+    }
+
     // Kép: pontosan egy fájl, tartalom alapján ellenőrizve, metaadatoktól megtisztítva
     let image = null;
     if (kind === 'image') {
@@ -371,7 +424,13 @@ export async function handleForms(request, env, url) {
         const info = inspectImage(new Uint8Array(await file.arrayBuffer()));
         if (!info.ok) return fail('validation', info.error, 422, { fields: { image: info.error } });
         const rnd = [...crypto.getRandomValues(new Uint8Array(6))].map((x) => x.toString(16).padStart(2, '0')).join('');
-        image = { bytes: info.bytes, mime: info.mime, type: info.type, width: info.width, height: info.height, size: info.bytes.length, filename: `kep-${rnd}.${info.ext}` };
+        // A SPOILER_ előtag miatt a Discord a mellékletet elhomályosítva mutatja: a moderátor csak szándékosan nyitja meg
+        image = { bytes: info.bytes, mime: info.mime, type: info.type, width: info.width, height: info.height, size: info.bytes.length, filename: `SPOILER_kep-${rnd}.${info.ext}`, ai: 'skipped' };
+        image.ai = await aiScreen(env, info.bytes);
+        if (image.ai === 'unsafe') {
+            await strikeAdd(env, request, STRIKE.limit);
+            return fail('content_rules', 'A kép nem felel meg a tartalmi szabályoknak. Csak SFW tartalmat fogadunk el.', 422, { fields: { image: 'A kép nem felel meg a tartalmi szabályoknak.' } });
+        }
     }
 
     // Sebességkorlát, majd captcha (a captcha-token egyszer használható, ezért a korlát előbb jön)
@@ -385,9 +444,15 @@ export async function handleForms(request, env, url) {
     }
 
     const ref = KINDS[kind].track ? makeRef(KINDS[kind].track) : '';
+    // A moderátori gombok (aláírt linkek) az üzenet szövegében vannak; a végrehajtás megerősítő oldalon, POST-tal történik (src/gallery.js)
+    let content = '';
+    if (kind === 'image') {
+        const [ok, no] = await Promise.all([modLink(env, url.origin, 'approve', ref), modLink(env, url.origin, 'reject', ref)]);
+        content = `**Moderáció:** [✅ Jóváhagyás](${ok}) · [🗑️ Elutasítás](${no})\nNézd meg a képet (spoiler), és csak akkor hagyd jóvá, ha SFW, nincs rajta meztelenség, szexuális tartalom vagy sérthető helyzetben lévő kiskorú.`;
+    }
     let res;
     try {
-        res = await sendToDiscord(env, webhookFor(env, kind), kind, values, new Date(readAtMs).toISOString(), ref, image);
+        res = await sendToDiscord(env, webhookFor(env, kind), kind, values, new Date(readAtMs).toISOString(), ref, image, content);
     } catch {
         console.error('forms: a Discord nem érhető el');
         return fail('upstream', 'Most nem sikerült továbbítani, próbáld újra később.', 502);
@@ -397,8 +462,18 @@ export async function handleForms(request, env, url) {
         return fail('upstream', 'Most nem sikerült továbbítani, próbáld újra később.', 502);
     }
 
+    if (kind === 'image') {
+        // A beküldés adatai (a közzétételhez hozzájárult szövegek) 30 napra a KV-ba kerülnek, a jóváhagyásig; a kép a Discordon marad
+        try {
+            const msg = await res.json();
+            if (msg && /^\d{5,25}$/.test(String(msg.id))) {
+                await savePending(env, ref, { mid: String(msg.id), cat: values.category, nick: values.nick, caption: values.caption, link: values.link, ts: Math.floor(Date.now() / 1000) });
+            } else console.error('forms: a Discord nem adott üzenetazonosítót');
+        } catch { console.error('forms: a függő beküldés mentése nem sikerült'); }
+    }
+
     await rateCount(env, rc);
     return reply(ref ? { ok: true, message: KINDS[kind].success, ref } : { ok: true, message: KINDS[kind].success });
 }
 
-export const _internals = { inspectImage, makeRef, clean, defang, KINDS, WEBHOOK_RE, RATE_LIMIT, MIN_FILL_MS };
+export const _internals = { screenText, normalizeLink, inspectImage, makeRef, clean, defang, KINDS, WEBHOOK_RE, RATE_LIMIT, MIN_FILL_MS };

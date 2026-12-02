@@ -1946,3 +1946,7 @@ footer {
 
 /* Képbeküldés: előnézet */
 .form-img-preview img { border: 2px solid rgba(245, 169, 184, .6); }
+
+/* Modál: X (Twitter) gomb */
+.btn-x-link { background: #14171a; color: #fff; border: 0; }
+.btn-x-link:hover { background: #2b3036; color: #fff; }

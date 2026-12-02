@@ -20,6 +20,7 @@
 
 import { Stats, handleStats } from './stats.js';
 import { handleForms } from './forms.js';
+import { handleGallery } from './gallery.js';
 
 const ARCHIVE_KEY = 'devvit_archive_v1';
 const ARCHIVE_LIMIT = 300;            // legfeljebb ennyi Devvit-poszt marad a KV-ben
@@ -410,7 +411,7 @@ async function handleIngest(request, env) {
 function hardenApi(response) {
     const headers = new Headers(response.headers);
     headers.set('X-Content-Type-Options', 'nosniff');
-    headers.set('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+    if (!headers.has('Content-Security-Policy')) headers.set('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");   // a moderátori oldal saját, szigorú CSP-t ad
     headers.set('X-Frame-Options', 'DENY');
     headers.set('Referrer-Policy', 'no-referrer');
     headers.set('Cross-Origin-Resource-Policy', 'same-origin');
@@ -445,7 +446,9 @@ async function route(request, env) {
         }
 
         try {
-            const forms = await handleForms(request, env, url);   // kapcsolat és unban-kérelem -> Discord (src/forms.js)
+            const gallery = await handleGallery(request, env, url);   // közösségi galéria: nyilvános lista és moderátori jóváhagyás (src/gallery.js)
+            if (gallery) return gallery;
+            const forms = await handleForms(request, env, url);   // kapcsolat, unban-kérelem, képbeküldés -> Discord (src/forms.js)
             if (forms) return forms;
         } catch (e) {
             console.error('forms hiba', e && e.stack ? e.stack : e);

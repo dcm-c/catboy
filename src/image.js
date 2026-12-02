@@ -81,9 +81,12 @@ function cleanJpeg(b) {
         if (b[i] !== 0xff) {
             if (!sawSos) return fail('A JPEG-fájl sérült.');
             // Tömörített képadat: a következő jelölőig változtatás nélkül másoljuk
+            // (a natív indexOf gyors: a Cloudflare ingyenes csomagjában a CPU-idő rövid, a bájtonkénti JS-ciklus 4 MB-nál sok volna)
             let j = i;
-            while (j < b.length) {
-                if (b[j] === 0xff && j + 1 < b.length && b[j + 1] !== 0x00 && !(b[j + 1] >= 0xd0 && b[j + 1] <= 0xd7)) break;
+            for (;;) {
+                j = b.indexOf(0xff, j);
+                if (j < 0) { j = b.length; break; }
+                if (j + 1 < b.length && b[j + 1] !== 0x00 && !(b[j + 1] >= 0xd0 && b[j + 1] <= 0xd7)) break;
                 j++;
             }
             out.push(b.subarray(i, j));

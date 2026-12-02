@@ -156,6 +156,10 @@
                                     class="btn btn-sm btn-social btn-instagram d-none">
                                     <i class="fab fa-instagram"></i> Megnyitás
                                 </a>
+                                <a href="#" target="_blank" rel="noopener noreferrer nofollow" id="modalXLink"
+                                    class="btn btn-sm btn-social btn-x-link d-none">
+                                    <i class="fab fa-x-twitter"></i> Megnyitás
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -179,13 +183,35 @@
                                 <div class="form-img-preview mt-2" data-img-preview hidden></div>
                             </div>
                             <div class="mb-3">
-                                <label class="form-label fw-bold small" for="imgCredit">Hogyan nevezzünk meg? (nem kötelező):</label>
-                                <input type="text" id="imgCredit" name="credit" class="form-control rounded-pill" maxlength="40"
-                                    placeholder="pl. becenév, vagy hagyd üresen, ha névtelen maradnál">
+                                <label class="form-label fw-bold small" for="imgCategory">Kategória:</label>
+                                <select id="imgCategory" name="category" class="form-select rounded-pill" required>
+                                    <option value="" selected disabled>Válassz kategóriát…</option>
+                                    <option value="outfits">Outfitek</option>
+                                    <option value="events">Események</option>
+                                    <option value="politics">Politika</option>
+                                    <option value="art">Art</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small" for="imgNick">Becenév (nem kötelező):</label>
+                                <input type="text" id="imgNick" name="nick" class="form-control rounded-pill" maxlength="30" autocomplete="off"
+                                    placeholder="így nevezünk meg; üresen névtelen marad">
                             </div>
                             <div class="mb-3">
                                 <label class="form-label fw-bold small" for="imgCaption">Rövid leírás (nem kötelező):</label>
-                                <input type="text" id="imgCaption" name="caption" class="form-control rounded-pill" maxlength="200">
+                                <input type="text" id="imgCaption" name="caption" class="form-control rounded-pill" maxlength="140" autocomplete="off">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small" for="imgLink">Hivatkozás (nem kötelező, legfeljebb egy):</label>
+                                <input type="text" id="imgLink" name="link" class="form-control rounded-pill" maxlength="200" inputmode="url" autocomplete="off"
+                                    placeholder="Reddit, Instagram vagy X bejegyzés / profil linkje">
+                                <div class="form-text small">Csak Reddit, Instagram vagy X (Twitter) hivatkozás, és csak SFW tartalomra mutathat. A link végi követőparamétereket töröljük.</div>
+                            </div>
+                            <div class="mb-2 form-check small">
+                                <input type="checkbox" class="form-check-input" id="imgSfw" name="sfw" required>
+                                <label class="form-check-label text-muted" for="imgSfw"><strong>Kijelentem, hogy a kép és a megadott hivatkozás SFW:</strong>
+                                    nincs rajta meztelenség, szexuális vagy kiskorút sértő tartalom, erőszak. A szabályt sértő beküldést töröljük,
+                                    és a küldőt kizárhatjuk.</label>
                             </div>
                             <div class="mb-2 form-check small">
                                 <input type="checkbox" class="form-check-input" id="imgRights" name="rights" required>
@@ -194,7 +220,7 @@
                             </div>
                             <div class="mb-4 form-check small">
                                 <input type="checkbox" class="form-check-input" id="imgConsent" name="consent" required>
-                                <label class="form-check-label text-muted" for="imgConsent">Hozzájárulok, hogy a kép a megadott névvel (vagy név nélkül)
+                                <label class="form-check-label text-muted" for="imgConsent">Hozzájárulok, hogy a kép a megadott adatokkal (vagy név nélkül)
                                     megjelenjen a galériában. Ezt bármikor visszavonhatom.</label>
                             </div>
                             <div data-form-captcha class="mb-3"></div>
