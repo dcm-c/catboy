@@ -189,3 +189,8 @@ test('forráskód: nincs titok a repóban (webhook-URL, privát kulcs, token)', 
     const ign = fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
     assert.match(ign, /\.dev\.vars/, 'a .dev.vars nincs a .gitignore-ban');
 });
+
+test('a /api/* kéréseket (böngészős navigációt is) a Worker kapja, nem a statikus 404-oldal', () => {
+    const cfg = fs.readFileSync(path.join(__dirname, '..', 'wrangler.jsonc'), 'utf8');
+    assert.match(cfg, /"run_worker_first"\s*:\s*\[[^\]]*"\/api\/\*"/);
+});
