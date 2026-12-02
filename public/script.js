@@ -249,6 +249,7 @@ function initGalleryPage(gridElement) {
     }
 
     updateEmptyState(gridElement);
+    loadCommunityImages(gridElement);
 }
 
 function applyFilter(gridElement, filterValue) {
@@ -381,6 +382,82 @@ function createRedditCard(post) {
 
     col.appendChild(wrapper);
     return col;
+}
+
+// --- Közösségi képek (a moderátorok által jóváhagyott beküldések; a kép Discord-linkről jön) ---
+// Minden szöveg textContent-tel kerül be. A hivatkozást (reddit / instagram / x) a modál megfelelő gombja kapja.
+const COMMUNITY_CATEGORIES = ['outfits', 'events', 'politics', 'art'];
+function createCommunityCard(item) {
+    const col = document.createElement('div');
+    col.className = `col-12 col-sm-6 col-lg-4 gallery-col community ${item.cat} all`;
+
+    const title = item.caption || 'Közösségi kép';
+    const wrapper = document.createElement('div');
+    wrapper.className = 'photo-wrapper';
+    wrapper.setAttribute('data-bs-toggle', 'modal');
+    wrapper.setAttribute('data-bs-target', '#imageModal');
+    wrapper.setAttribute('role', 'button');
+    wrapper.setAttribute('aria-label', `${title} – megnyitás nagyban`);
+    wrapper.tabIndex = 0;
+    wrapper.dataset.images = JSON.stringify([item.url]);
+    wrapper.dataset.title = title;
+    wrapper.dataset.author = `Beküldte: ${item.nick || 'névtelen'}`;
+    const href = item.link && safeHttpUrl(item.link.url);
+    if (href && item.link.platform === 'reddit') wrapper.dataset.postUrl = href;
+    if (href && item.link.platform === 'instagram') wrapper.dataset.instaUrl = href;
+    if (href && item.link.platform === 'x') wrapper.dataset.xUrl = href;
+    wrapper.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            wrapper.click();
+        }
+    });
+
+    const img = document.createElement('img');
+    img.src = item.url;
+    img.alt = title;
+    img.className = 'main-photo';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';   // a Discordnak sem megy el, melyik oldalról töltik a képet
+    img.addEventListener('error', () => {
+        col.remove();
+        const grid = document.getElementById('gallery-grid');
+        if (grid) updateEmptyState(grid);
+    });
+    wrapper.appendChild(img);
+
+    const overlay = document.createElement('div');
+    overlay.className = 'photo-overlay';
+    const h = document.createElement('h5');
+    h.className = 'text-truncate px-2';
+    h.textContent = title;
+    overlay.append(makeIcon('far fa-images fa-2x mb-2'), h);
+    wrapper.appendChild(overlay);
+
+    col.appendChild(wrapper);
+    return col;
+}
+
+async function loadCommunityImages(gridElement) {
+    try {
+        const res = await fetch('/api/gallery', { headers: { Accept: 'application/json' }, credentials: 'omit' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = Array.isArray(data && data.items) ? data.items : [];
+        const filter = getActiveFilter();
+        // A statikus kártyák után, a Reddit-betöltő előtt jelennek meg
+        const trigger = document.getElementById('reddit-loader-trigger');
+        items.forEach((item) => {
+            if (!item || typeof item.url !== 'string' || !/^https:\/\/(?:cdn|media)\.discordapp\.(?:com|net)\//.test(item.url) || !COMMUNITY_CATEGORIES.includes(item.cat)) return;
+            const col = createCommunityCard(item);
+            if (filter !== 'all' && !col.classList.contains(filter)) col.classList.add('d-none');
+            const emptyEl = document.getElementById('gallery-empty');
+            gridElement.insertBefore(col, emptyEl || null);
+            setTimeout(() => col.classList.add('animate-in'), 50);
+        });
+        updateEmptyState(gridElement);
+    } catch (e) { /* a közösségi képek hiánya nem akadályozza az oldalt */ }
 }
 
 async function loadRedditImages(gridElement, spinner, statusText, callback) {
@@ -600,6 +677,7 @@ function initModal() {
             const author = wrapper.getAttribute('data-author');
             const postUrl = wrapper.getAttribute('data-post-url');
             const instaUrl = wrapper.getAttribute('data-insta-url');
+            const xUrl = wrapper.getAttribute('data-x-url');
             const dataImagesStr = wrapper.getAttribute('data-images');
 
             let imgs = [];
@@ -625,6 +703,7 @@ function initModal() {
                     author: author,
                     postUrl: postUrl,
                     instaUrl: instaUrl,
+                    xUrl: xUrl,
                     counterText: imgs.length > 1 ? `(${subIndex + 1}/${imgs.length})` : ''
                 });
             });
@@ -653,6 +732,7 @@ function updateModalContent(dataObj) {
     const modalDesc = document.getElementById('modalDesc');
     const modalRedditLink = document.getElementById('modalRedditLink');
     const modalInstaLink = document.getElementById('modalInstaLink');
+    const modalXLink = document.getElementById('modalXLink');
 
     // Itt töltődik be a NAGY kép
     if (modalImage) modalImage.src = dataObj.imgSrc;
@@ -676,6 +756,16 @@ function updateModalContent(dataObj) {
             modalInstaLink.classList.remove('d-none');
         } else {
             modalInstaLink.classList.add('d-none');
+        }
+    }
+
+    if (modalXLink) {
+        const xHref = safeHttpUrl(dataObj.xUrl);
+        if (xHref) {
+            modalXLink.href = xHref;
+            modalXLink.classList.remove('d-none');
+        } else {
+            modalXLink.classList.add('d-none');
         }
     }
 }

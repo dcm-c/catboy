@@ -65,22 +65,40 @@ A kliens a siker után külön visszajelző panelt mutat („Sikeresen elküldve
 - **Adatvédelem:** az azonosító tisztán véletlen (`crypto.getRandomValues`), nem származik IP-ből, névből vagy időből, és a Worker nem tárolja sehol. Nincs állapotlekérdezés (ahhoz tárolni kellene a kérelmezőhöz kötve); a döntésről a moderátorok értesítenek.
 - **Szál fórumcsatornán:** ha az unban-webhook Discord-**fórum**csatornára mutat, állítsd be a `UNBAN_THREADS` változót `"on"`-ra (`wrangler.jsonc` `vars`), így minden kérelem külön szálat kap (`UB-… · Platform · felhasználónév`). Ha a webhook mégsem fórumra mutat, a Discord 400-zal válaszol, ilyenkor a Worker szál nélkül újraküldi, a kérelem nem vész el.
 
-## Képbeküldés (alapból KI van kapcsolva)
+## Képbeküldés és közösségi galéria (alapból KI van kapcsolva)
 
-Végpont: `POST /api/form/image` (multipart/form-data, mezők: `image`, `credit`, `caption`, `rights`, `consent`, `privacy_read`, `captcha`, `fill_ms`, `website`). A galéria oldalon (`gallery.html`, `#kepbekuldes`) a szakasz **rejtett**, és csak akkor jelenik meg, ha a `/api/form/config` `ready.image` értéke igaz.
+Végpontok: `POST /api/form/image` (beküldés), `GET /api/gallery` (nyilvános lista), `GET|POST /api/mod/{approve|reject|remove}` (moderátori linkek). A galéria oldalon (`gallery.html`, `#kepbekuldes`) az űrlap **rejtett**, és csak akkor jelenik meg, ha a `/api/form/config` `ready.image` értéke igaz.
 
-### Bekapcsolás
-1. Hozz létre egy **privát** Discord-csatornát a moderátoroknak, és készíts hozzá webhookot.
-2. `wrangler secret put DISCORD_WEBHOOK_IMAGE` (szándékosan nincs közös tartalék-webhook: kép ne kerüljön általános csatornára).
-3. `wrangler.jsonc` → `vars`: `"IMAGE_SUBMISSIONS": "on"`. Kikapcsolás: töröld vagy írd át `"off"`-ra, a végpont ekkor 404 (`disabled`), a szakasz eltűnik.
-4. A Turnstile-nak (`TURNSTILE_SECRET`, `TURNSTILE_SITEKEY`) is be kell állítva lennie.
+### Mit ad meg a beküldő?
+`image` (PNG/JPEG/WebP, ≤ 4 MB), `category` (**kötelező**: outfits / events / politics / art, ezek a galéria szűrői), `nick` (becenév, ≤ 30), `caption` (leírás, ≤ 140), `link` (legfeljebb **egy** Reddit / Instagram / X hivatkozás), és három kötelező nyilatkozat: `sfw` (a kép és a link SFW), `rights` (saját/engedéllyel, mindenki beleegyezett), `consent` (közzététel). Plusz a szokásos: `privacy_read`, `captcha`, `fill_ms`, `website` (csalimező).
 
-### Védelmek
-- Típus a fájl **tartalma** alapján (PNG, JPEG, nem animált WebP); SVG, GIF és minden más elutasítva. Legfeljebb 4 MB, 64–8000 képpont oldalanként, legfeljebb 40 megapixel (kicsomagolási bomba ellen). Pontosan egy fájl.
-- **Metaadat-tisztítás** (`src/image.js`): JPEG: APP1 (EXIF/XMP), APP2–APP13, APP15, COM, és az EOI utáni adat törlődik, a képadat közötti rejtett szegmensek is; PNG: csak a megjelenítéshez szükséges chunkok maradnak (tEXt/zTXt/iTXt/eXIf/tIME/APNG törölve), az IEND utáni adat eldobva; WebP: EXIF/XMP/ICCP törölve, a jelzők nullázva, a RIFF-méret újraszámolva. A tisztított bájtok mennek tovább, az eredeti fájl nem.
-- Az eredeti fájlnév eldobva (a Discordon `kep-<véletlen>.<kiterjesztés>`), az embed `allowed_mentions: { parse: [] }`.
-- Szigorúbb korlát: 2 beküldés / 30 perc / IP (hash-elt kulcs), captcha (`action: image`), honeypot, minimális kitöltési idő, adatkezelési kapu, két kötelező nyilatkozat.
-- A Worker a képet nem tárolja; kizárólag a Discordnak továbbítja. Követési azonosító: `KP-…` (véletlen, lásd fent), a visszavonáshoz.
+### Bekapcsolás (mind ingyenes)
+1. Privát Discord-csatorna a moderátoroknak + webhook: `wrangler secret put DISCORD_WEBHOOK_IMAGE` (nincs közös tartalék-webhook).
+2. Moderátori titok: `wrangler secret put MOD_SECRET` (**legalább 24 véletlen karakter**, pl. `openssl rand -hex 24`). Nélküle vagy rövid titokkal a funkció nem kapcsol be.
+3. `wrangler.jsonc` → `vars`: `"IMAGE_SUBMISSIONS": "on"`. Kikapcsolás: töröld / `"off"`: a végpont 404, az űrlap eltűnik.
+4. Kell a Turnstile (`TURNSTILE_SECRET`, `TURNSTILE_SITEKEY`) és a KV (`REDDIT_CACHE`, már megvan).
+
+### Út a weboldalra
+1. A beküldés a moderációs csatornára kerül: a kép **`SPOILER_`** melléklet (elhomályosítva, a moderátort nem éri váratlanul), mellette az adatok, az automatikus előszűrés eredménye és két aláírt link: **✅ Jóváhagyás**, **🗑️ Elutasítás**.
+2. A link megerősítő oldalt nyit (GET semmit nem módosít), a „Megerősítem” gomb (POST, azonos eredet) hajtja végre.
+3. **Jóváhagyás**: a beküldés bekerül a `gallery:index` listába, a Discord-üzenet átíródik egy **↩️ Levétel** linkre. **Elutasítás / levétel**: a Discord-üzenet (és a kép) törlődik, a beküldés kikerül a listából.
+4. A galéria `GET /api/gallery` listát olvas (10 percig gyorsítótárban; jóváhagyás után legfeljebb ennyi a késés), és a képeket a **Discord CDN-URL-jükkel** jeleníti meg. Új kártyák a statikus képek után, a Reddit-feed előtt jelennek meg, a kategória szerint szűrhetők; a hivatkozás a modál megfelelő gombjára kerül (Reddit / Instagram / X).
+5. A Discord CDN-linkek lejárnak (`ex` paraméter, kb. 24 óra). A Worker ezért a webhook-üzenetet kérdezi le (`GET /webhooks/{id}/{token}/messages/{mid}`, bot nélkül), és az onnan kapott friss, aláírt URL-t adja ki; legfeljebb 12 óráig tárolja (`gallery:urls`, egyetlen KV-kulcs). **Ezt a Discord viselkedését nem tudtam éles környezetben kipróbálni**, ezért a kód csak akkor ad ki URL-t, ha az `ex` szerint még legalább 10 percig érvényes, és csak a Discord saját CDN-gazdáit fogadja el. Ha a képek egy nap után eltűnnének a galériából, itt kell keresni (naplózás: a Worker `gallery:urls` kulcsa üres marad).
+
+### Szűrők (cp / NSFW ellen), rétegesen
+Nincs tévedhetetlen automatikus szűrő, ezért a végső védelem mindig az **emberi jóváhagyás**: semmi nem kerül ki automatikusan.
+1. **Nyilatkozatok**: kötelező SFW-, jogosultsági és hozzájárulási nyilatkozat (rögzítve az üzenetben).
+2. **Szövegszűrő** (`src/moderation.js`): a becenév, a leírás és a link NSFW / gyermekvédelmi szempontból aggályos kifejezésekre (ékezet-, kis/nagybetű-, leet- és szétírás-kerülés ellen is) vizsgálva. Találatkor a beküldés nem megy tovább, nem tárolunk semmit a tartalomról.
+3. **Letiltás**: gyermekvédelmi találat vagy képi „unsafe” azonnal, NSFW-találat 2 ismétlődésre 24 órára zárolja az IP-lenyomatot (`strike:img:<hash>`, a tartalmat nem tároljuk).
+4. **Link-engedélyező lista**: csak reddit.com / redd.it / instagram.com / x.com (twitter.com), https, főoldal és követőparaméterek nélkül; egyetlen link.
+5. **Tartalom alapú képellenőrzés + metaadat-törlés** (lásd `src/image.js`), szigorú méret- és felbontáskorlát, 2 beküldés / 30 perc / IP, captcha, adatkezelési kapu.
+6. **Opcionális képi előszűrés** (alapból ki): `IMAGE_AI_SCREEN="on"` + a `wrangler.jsonc`-ban egy Workers AI binding (`"ai": { "binding": "AI" }`). Egy kis látásmodell (`@cf/llava-hf/llava-1.5-7b-hf`) ad SAFE/UNSAFE jelzést; „unsafe” esetén a beküldés elutasítva, különben csak tájékoztató jelzés a moderátornak. **Nem megbízható detektor**, és a Workers AI ingyenes napi keretét fogyasztja, ezért csak akkor kapcsold be, ha kell. Hibánál kihagyja.
+7. **Discord és Cloudflare saját védelme**: a Discord a feltöltéseket szűri. Érdemes a Cloudflare irányítópultján bekapcsolni a **CSAM Scanning Tool**-t (Caching → Configuration), de az csak a saját zónán átmenő képeket látja, a Discord CDN-en lévőket nem. Valós gyermekvédelmi bejelentés esetén ne töröld azonnal bizonyíték nélkül, hanem jelentsd az illetékes hotline-nak (pl. a magyar Internet Hotline, az INHOPE tagja), és az eseményt a Discordnak is.
+
+### Ingyenes keret
+- A képek a Discordon vannak (nincs R2/Images), a Worker csak továbbít.
+- KV-írás beküldésenként 1–2 (függő rekord, sebességkorlát), jóváhagyásonként 1–2, a lista frissítésenként legfeljebb 1. A gyorsítótár (`caches.default`, 10 perc) miatt a nyilvános lista kérései nagyrészt nem érik el a Workert. Egy kérés legfeljebb 20 Discord-lekérdezést indít (az ingyenes csomagban 50 alkérés/kérés a határ).
+- CPU: a JPEG-képadat átvizsgálása natív `indexOf`-fal történik, hogy a 4 MB-os kép is beleférjen az ingyenes csomag rövid CPU-idejébe. Ha a Workers naplóban „exceeded CPU” hibát látsz képbeküldésnél, csökkentsd az `IMAGE_MAX_FILE`-t (`src/forms.js`).
 
 ### Moderáció
-A webhook nem tud gombokat adni, ezért a döntés kézi: a moderátor a csatornán megnézi, majd elfogadás esetén felveszi a galériába (`featured_posts.json` / kép a `public/imgs`-be), elutasításnál törli az üzenetet. A visszavonási kérést az azonosító alapján a Discord-csatornában kell megkeresni.
+A webhook nem tud gombokat adni, ezért a linkek az üzenet szövegében vannak. Ne oszd meg a csatornát nem moderátorokkal: a linkeket bárki végrehajthatja, aki látja az üzenetet. A `MOD_SECRET` cseréje az összes nyitott linket érvényteleníti.
