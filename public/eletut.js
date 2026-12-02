@@ -2220,8 +2220,66 @@
         });
         var a = $('el-end-discord');
         a.href = D.DISCORD_URL;
+        $('el-card-name').checked = false;   // a név alapból nem kerül a képre
+        renderCard();
         save();
         window.scrollTo({ top: 0 });
+    }
+
+    // ---------- Megosztható kép: csak a böngészőben készül, semmi nem megy szerverre ----------
+    var cardSeq = 0;
+    function cardOpts() {
+        var v = Ev.endingView(S, E.ctx(S), E.derive(S));
+        var svgEl = $('el-end-art').querySelector('svg');
+        return {
+            svg: svgEl ? svgEl.outerHTML : '',
+            title: v.title,
+            // A befejezés hosszú szövege a beírt nevet is tartalmazza, ezért a képre nem kerül: csak fix alcím, cím és statisztika
+            text: 'Femboy death · 25 éves vagy',
+            stats: v.stats,
+            name: $('el-card-name').checked ? S.name : ''
+        };
+    }
+    function renderCard() {
+        var C = window.MFSZEletutCard, cv = $('el-card-cv');
+        if (!C || !S || !cv) return Promise.resolve(null);
+        var seq = ++cardSeq;
+        return C.render(cardOpts()).then(function (src) {
+            if (seq !== cardSeq) return null;   // közben újabb rajzolás indult
+            cv.width = C.WIDTH; cv.height = C.HEIGHT;
+            cv.getContext('2d').drawImage(src, 0, 0);
+            return cv;
+        });
+    }
+    function cardBlob() {
+        return renderCard().then(function (cv) {
+            return new Promise(function (ok) { (cv || $('el-card-cv')).toBlob(ok, 'image/png'); });
+        });
+    }
+    function downloadCard() {
+        cardBlob().then(function (blob) {
+            if (!blob) { toast('A kép mentése nem sikerült.', ''); return; }
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'pasztell-eletut.png';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        });
+    }
+    function shareCard() {
+        cardBlob().then(function (blob) {
+            if (!blob) { toast('A kép mentése nem sikerült.', ''); return; }
+            var file = null;
+            try { file = new File([blob], 'pasztell-eletut.png', { type: 'image/png' }); } catch (e) { file = null; }
+            if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+                // Linket nem csatolunk: a képen csak a nyilvános oldal neve szerepel
+                navigator.share({ files: [file], title: 'Pasztell Életút', text: 'Pasztell Életút: ez lett az én végem. Te mit kapnál? femboy.hu/eletut' }).catch(function () { /* mégse */ });
+            } else {
+                downloadCard();
+            }
+        });
     }
 
     // ---------- Megosztás: az eredmény JSON-ként a link #r= részében utazik ----------
@@ -2391,6 +2449,10 @@
         });
         $('el-end-again').addEventListener('click', function () { wipe(); S = null; showIntro(); });
         $('el-end-share').addEventListener('click', doShare);
+        $('el-card-name').addEventListener('change', renderCard);
+        $('el-card-dl').addEventListener('click', downloadCard);
+        $('el-card-share').addEventListener('click', shareCard);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (S && S.ending) renderCard(); });
         $('el-share-copy').addEventListener('click', function () {
             var url = $('el-share-url').value;
             copyText(url).then(function () { toast('Link másolva.', 'good'); }, function () { toast('Jelöld ki és másold ki a linket.', ''); });
