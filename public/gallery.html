@@ -163,6 +163,54 @@
             </div>
         </div>
     </div>
+    <!-- KÉPBEKÜLDÉS: alapból rejtett és nem működik; a /api/form/config jelzi, ha a Worker IMAGE_SUBMISSIONS="on" mellett készen áll (docs/FORMS.md) -->
+    <section class="pb-5" id="kepbekuldes" data-form-feature hidden data-an-section="kepbekuldes">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-6">
+                    <div class="custom-card p-4">
+                        <h2 class="h4 fw-bold text-center mb-2">Küldd be a képed! 🖼️</h2>
+                        <p class="text-muted text-center small mb-4">A moderátorok átnézik, és ha rendben van, felkerülhet a galériába.
+                            A fájlból a rejtett adatokat (helyadat, készülék típusa, egyéb metaadat) mi töröljük, mielőtt továbbmenne.</p>
+                        <form data-mfsz-form="image" data-privacy-gate>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small" for="imgFile">Kép (PNG, JPEG vagy WebP, legfeljebb 4 MB):</label>
+                                <input type="file" id="imgFile" name="image" class="form-control" accept="image/png,image/jpeg,image/webp" required>
+                                <div class="form-img-preview mt-2" data-img-preview hidden></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small" for="imgCredit">Hogyan nevezzünk meg? (nem kötelező):</label>
+                                <input type="text" id="imgCredit" name="credit" class="form-control rounded-pill" maxlength="40"
+                                    placeholder="pl. becenév, vagy hagyd üresen, ha névtelen maradnál">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small" for="imgCaption">Rövid leírás (nem kötelező):</label>
+                                <input type="text" id="imgCaption" name="caption" class="form-control rounded-pill" maxlength="200">
+                            </div>
+                            <div class="mb-2 form-check small">
+                                <input type="checkbox" class="form-check-input" id="imgRights" name="rights" required>
+                                <label class="form-check-label text-muted" for="imgRights">A kép a saját alkotásom, vagy a készítőjének engedélye van
+                                    a beküldésre, és a képen látható mindenki beleegyezett.</label>
+                            </div>
+                            <div class="mb-4 form-check small">
+                                <input type="checkbox" class="form-check-input" id="imgConsent" name="consent" required>
+                                <label class="form-check-label text-muted" for="imgConsent">Hozzájárulok, hogy a kép a megadott névvel (vagy név nélkül)
+                                    megjelenjen a galériában. Ezt bármikor visszavonhatom.</label>
+                            </div>
+                            <div data-form-captcha class="mb-3"></div>
+                            <noscript><p class="text-danger small">A beküldéshez JavaScript kell.</p></noscript>
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary-custom rounded-pill fw-bold px-4">
+                                    <i class="fa-solid fa-paper-plane me-2"></i> Kép beküldése
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <div id="corner-cat" class="d-none d-sm-block corner-cat">
         <div class="speech-bubble" id="cat-bubble">Nyau! 😽</div>
         <i class="fas fa-cat cat-icon"></i>
@@ -173,6 +221,8 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="analytics.js"></script>
     <script src="script.js"></script>
+    <script src="privacy-gate.js"></script>
+    <script src="forms.js"></script>
 </body>
 
 </html>

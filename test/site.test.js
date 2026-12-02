@@ -14,18 +14,21 @@ test('minden saját űrlap az adatkezelési kapun megy át, captchával, és nin
         assert.ok(!/formspree/i.test(html), f + ': Formspree-hivatkozás maradt');
         for (const m of html.matchAll(/<form\b[^>]*>/g)) {
             if (/id="st-login"/.test(m[0])) continue;   // a statisztika-oldal belépője: nem küld sehova, csak a titkot kéri
-            assert.ok(/data-mfsz-form="(contact|unban)"/.test(m[0]), f + ': ismeretlen űrlap: ' + m[0]);
+            assert.ok(/data-mfsz-form="(contact|unban|image)"/.test(m[0]), f + ': ismeretlen űrlap: ' + m[0]);
             assert.ok(/data-privacy-gate/.test(m[0]), f + ': kapu nélküli űrlap: ' + m[0]);
             assert.ok(!/\baction=/.test(m[0]), f + ': az űrlap ne küldjön külső címre: ' + m[0]);
         }
     }
-    for (const f of ['index.html', 'rules.html']) {
+    for (const f of ['index.html', 'rules.html', 'gallery.html']) {
         const h = read(f);
         assert.ok(/data-privacy-gate/.test(h) && /privacy-gate\.js/.test(h), f);
         assert.ok(/data-form-captcha/.test(h) && /<script src="forms\.js"><\/script>/.test(h), f + ': hiányzik a captcha-hely vagy a forms.js');
         assert.ok(h.indexOf('privacy-gate.js') < h.indexOf('forms.js'), f + ': a forms.js a privacy-gate.js után töltődjön');
     }
     assert.ok(/data-mfsz-form="contact"/.test(read('index.html')) && /data-mfsz-form="unban"/.test(read('rules.html')));
+    // a képbeküldés alapból rejtett, a szerver jelzésére nyílik meg
+    assert.ok(/<section[^>]*data-form-feature[^>]*\bhidden\b/.test(read('gallery.html')), 'a képbeküldés szakasza alapból rejtett');
+    assert.ok(/data-mfsz-form="image"/.test(read('gallery.html')));
     // az unban-ígéretek névvel mennek a szerverre
     assert.ok(/id="pledge1"\s+name="pledge1"/.test(read('rules.html')) && /id="pledge2"\s+name="pledge2"/.test(read('rules.html')));
     // az adatkezelési tájékoztató a valódi szolgáltatókat nevezi meg
