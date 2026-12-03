@@ -90,7 +90,7 @@ def build_fa(src):
     missing = used - kept_icons
     print('Font Awesome: %d használt ikon, %d karakter' % (len(kept_icons), len(codepoints)))
     # segédosztályok (fa-solid, fa-2x ...) nem ikonok: ezeket a lista ismeri, a többit jelezzük
-    helper = re.compile(r'^(solid|regular|brands|fw|lg|xs|sm|xl|2xl|2xs|[0-9]+x|spin|pulse|beat|bounce|fade|flip|shake|ul|li|border|stack.*|rotate-.*|flip-.*|pull-.*|inverse|layers.*|classic|sharp|beat-fade|spin-pulse|spin-reverse)$')
+    helper = re.compile(r'^((?:solid|regular|brands)-[0-9]+|solid|regular|brands|fw|lg|xs|sm|xl|2xl|2xs|[0-9]+x|spin|pulse|beat|bounce|fade|flip|shake|ul|li|border|stack.*|rotate-.*|flip-.*|pull-.*|inverse|layers.*|classic|sharp|beat-fade|spin-pulse|spin-reverse)$')
     unknown = sorted(n for n in missing if not helper.match(n))
     if unknown:
         print('Figyelem: nincs ilyen ikon / nem ikonnév (ellenőrizd):', ', '.join(unknown))

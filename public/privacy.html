@@ -77,6 +77,13 @@
                                 beállítások) a böngésződ helyi tárhelyében (localStorage, <code>mfsz-eletut-v1</code>)
                                 mentjük, hogy folytatni tudd. Ez az adat nem hagyja el a gépedet; az „Új életút” gombbal
                                 bármikor törölheted.</li>
+                            <li><strong>Telepíthető, offline játék (Életút):</strong> Az Életút oldal egy szolgáltatás-munkást
+                                (service worker) regisztrál, amely a játék statikus fájljait (oldalak, képek, betűk, szkriptek) a
+                                böngésződ gyorsítótárába menti, hogy a játék kapcsolat nélkül is fusson, és kezdőképernyőre telepíthető
+                                legyen. Ebben csak az oldal nyilvános fájljai vannak, személyes adat nem; a játékmentésedhez
+                                (localStorage) a munkás nem nyúl, az űrlapokat és az /api/ kéréseket sosem tárolja. A telepítés
+                                és a gyorsítótár a böngésző beállításaiban bármikor törölhető (a telepített alkalmazás eltávolításával,
+                                vagy az oldaladatok törlésével).</li>
                         </ul>
                     </div>
 

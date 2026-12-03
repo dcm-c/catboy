@@ -6,12 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="uwu.js"></script>
     <script src="theme.js"></script>
+    <script src="eletut-pwa.js" defer></script>
     <title>Pasztell Életút: kattintgatós életjáték | MFSZ 🎀</title>
     <meta name="description" content="Pasztell Életút: egy kattintgatós életjáték 14-től 25 éves korig. Fedezd fel magad, tanulj, dolgozz, költözz el, járj conra, és találd meg a saját femboy-utad.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://femboy.hu/eletut">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <meta name="theme-color" content="#f5a9b8">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Életút">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Magyar Femboy Szakszervezet">
     <meta property="og:locale" content="hu_HU">
@@ -56,6 +62,10 @@
                 Egy kattintgatós életjáték 14-től 25 éves korig: kíváncsiság, titkolózás, az első con, költözés,
                 karrier, és végül a híres femboy death. Ami nem halál, hanem az, amikor már semmit nem kell bizonygatnod.
             </p>
+            <div class="mt-3" id="el-pwa" hidden>
+                <button type="button" class="btn btn-secondary-custom btn-sm" id="el-pwa-install" hidden>📲 Telepítés a kezdőképernyőre</button>
+                <p class="el-note mb-0 mt-2" id="el-pwa-note" aria-live="polite" data-no-uwu></p>
+            </div>
         </div>
     </header>
 

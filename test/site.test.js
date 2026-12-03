@@ -139,7 +139,7 @@ test('minden használt Font Awesome ikon benne van a szűkített stíluslapban',
         if (!/\.(html|js)$/.test(f)) continue;
         for (const m of read(f).matchAll(/\bfa-([a-z0-9]+(?:-[a-z0-9]+)*)/g)) used.add(m[1]);
     }
-    const helper = /^(solid|regular|brands|fw|lg|xs|sm|xl|2xl|2xs|\d+x|spin|pulse|beat|bounce|fade|flip|shake|ul|li|border|rotate-.*|flip-.*|pull-.*|inverse|stack.*|beat-fade|spin-pulse|spin-reverse)$/;
+    const helper = /^((?:solid|regular|brands)-\d+|solid|regular|brands|fw|lg|xs|sm|xl|2xl|2xs|\d+x|spin|pulse|beat|bounce|fade|flip|shake|ul|li|border|rotate-.*|flip-.*|pull-.*|inverse|stack.*|beat-fade|spin-pulse|spin-reverse)$/;
     const missing = [...used].filter((n) => !helper.test(n) && !css.includes('.fa-' + n + ':before') && !css.includes('.fa-' + n + ','));
     assert.deepEqual(missing, [], 'hiányzó ikon(ok): ' + missing + ' (futtasd: tools/build-vendor.py)');
 });
@@ -255,4 +255,37 @@ test('a képek WebP-ben vannak (kivéve a közösségi előnézeti og-kép), és
         const b = fs.readFileSync(path.join(pub, 'imgs', f));
         assert.equal(b.toString('latin1', 0, 4) + b.toString('latin1', 8, 12), 'RIFFWEBP', f);
     }
+});
+
+test('PWA: a manifest érvényes, az Életút hivatkozza, a szolgáltatás-munkás előgyorsítótára teljes, a CSP engedi', () => {
+    const pub = path.join(__dirname, '..', 'public');
+    const man = JSON.parse(read('manifest.webmanifest'));
+    assert.equal(man.start_url, '/eletut');
+    assert.equal(man.display, 'standalone');
+    assert.ok(man.name && man.short_name && man.theme_color && man.background_color);
+    assert.ok(man.icons.some((i) => i.sizes === '192x192') && man.icons.some((i) => i.sizes === '512x512'));
+    assert.ok(man.icons.some((i) => i.purpose === 'maskable'), 'maszkolható ikon kell');
+    for (const i of man.icons) assert.ok(fs.existsSync(path.join(pub, i.src)), 'hiányzó ikon: ' + i.src);
+    const el = read('eletut.html');
+    assert.match(el, /<link rel="manifest" href="\/manifest\.webmanifest">/);
+    assert.match(el, /apple-touch-icon/);
+    assert.match(el, /eletut-pwa\.js/);
+
+    const sw = read('sw.js');
+    const list = [...sw.slice(sw.indexOf('const PRECACHE'), sw.indexOf('];', sw.indexOf('const PRECACHE'))).matchAll(/'(\/[^']*)'/g)].map((m) => m[1]);
+    const fileOf = (u) => u === '/eletut' || u === '/offline' ? u + '.html' : u;
+    for (const u of list) assert.ok(fs.existsSync(path.join(pub, fileOf(u))), 'a PRECACHE hivatkozott fájlja hiányzik: ' + u);
+    // minden, az Életút oldalon betöltött helyi szkript/stílus benne van az előgyorsítótárban (különben offline nem indulna)
+    for (const m of el.matchAll(/<(?:script[^>]+src|link[^>]+href)="([^"#?]+\.(?:js|css))"/g)) {
+        const u = m[1].startsWith('/') ? m[1] : '/' + m[1];
+        assert.ok(list.includes(u), 'az Életút oldalon használt fájl nincs a PRECACHE-ben: ' + u);
+    }
+    for (const u of ['/navbar.html', '/footer.html', '/offline']) assert.ok(list.includes(u), u);
+    // az API-t és az írást a munkás nem fogja meg
+    assert.match(sw, /req\.method !== 'GET'/);
+    assert.match(sw, /startsWith\('\/api\/'\)/);
+    assert.match(read('offline.html'), /noindex/);
+    const headers = read('_headers');
+    assert.match(headers, /worker-src 'self'/);
+    assert.match(headers, /\/sw\.js\s+Cache-Control: no-cache/);
 });

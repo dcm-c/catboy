@@ -6,7 +6,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   Strict-Transport-Security: max-age=31536000
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data:; frame-src https://discord.com https://www.youtube-nocookie.com https://challenges.cloudflare.com; connect-src 'self' https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' data:; frame-src https://discord.com https://www.youtube-nocookie.com https://challenges.cloudflare.com; connect-src 'self' https://challenges.cloudflare.com; object-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
 
 # A főváros-oldal futás közben fordított Tailwind CDN-t használ (az eval-t igényel): csak itt, szűkre szabva lazább az irányelv
 /fovi
@@ -21,3 +21,17 @@
 
 /favicon.ico
   Cache-Control: public, max-age=604800
+
+# Szolgáltatás-munkás: mindig friss legyen (a böngésző enélkül is naponta ellenőrzi, de így azonnal)
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=86400
+
+/icons/*
+  Cache-Control: public, max-age=604800
+
+# A könyvtárak fájlnevei nem tartalmaznak verziót, ezért csak egy napig tarthatók meg szó nélkül
+/vendor/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
