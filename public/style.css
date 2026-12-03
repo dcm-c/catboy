@@ -1950,3 +1950,16 @@ footer {
 /* Modál: X (Twitter) gomb */
 .btn-x-link { background: #14171a; color: #fff; border: 0; }
 .btn-x-link:hover { background: #2b3036; color: #fff; }
+
+/* Galéria: lapozás (az oldalon korlátozott számú kártya látszik) */
+.gallery-col.pg-hide { display: none !important; }
+.gallery-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 0 0 1.25rem; scroll-margin-top: 90px; }
+.gallery-pager-bottom { margin: 1.75rem 0 0; }
+.gallery-pager[hidden] { display: none; }
+.btn-page { min-width: 42px; height: 42px; padding: 0 12px; background: white; color: var(--pink); border: 2px solid var(--pink); border-radius: 50px; font-weight: 700; line-height: 1; cursor: pointer; transition: background .2s, color .2s, transform .2s; }
+.btn-page:hover:not(:disabled), .btn-page.active { background: var(--pink); color: white; }
+.btn-page:disabled { opacity: .4; cursor: not-allowed; }
+.btn-page:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+.gallery-pager-dots { padding: 0 4px; opacity: .6; }
+.gallery-pager-info { flex-basis: 100%; text-align: center; font-size: .85rem; opacity: .75; }
+@media (min-width: 576px) { .gallery-pager-info { flex-basis: auto; margin-left: 10px; } }

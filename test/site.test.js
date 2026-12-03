@@ -213,3 +213,16 @@ test('seo: a 404-oldal noindex, a statikus fejlécek és az OG-kép megvannak', 
     assert.ok(/Cache-Control/.test(read('_headers')));
     assert.ok(fs.statSync(path.join(pub, 'imgs', 'og-mfsz.jpg')).size > 10000);
 });
+
+test('a galéria lapozott: korlátozott képszám oldalanként, lapozó fent és lent, nincs végtelen görgetés', () => {
+    const js = fs.readFileSync(path.join(__dirname, '..', 'public', 'script.js'), 'utf8');
+    const css = fs.readFileSync(path.join(__dirname, '..', 'public', 'style.css'), 'utf8');
+    assert.match(js, /function galleryPageSize\(/);
+    assert.match(js, /function paginateGallery\(/);
+    assert.match(js, /gallery-pager-/);
+    assert.match(js, /'top'[\s\S]{0,40}'bottom'|'bottom'[\s\S]{0,40}'top'/);
+    assert.doesNotMatch(js, /IntersectionObserver/, 'a galéria nem tölt be görgetésre');
+    assert.match(css, /\.gallery-col\.pg-hide\s*\{\s*display:\s*none\s*!important/);
+    // a betöltési hibán eltávolított kártya után a lapozó újraszámolódik
+    assert.ok((js.match(/paginateGallery\(grid\)/g) || []).length >= 2);
+});
