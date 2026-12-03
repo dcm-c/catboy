@@ -212,44 +212,147 @@ function redditLoadingAllowed() {
 
 function initGalleryPage(gridElement) {
     const filterBtns = document.querySelectorAll('.btn-filter');
-    const loaderTrigger = document.getElementById('reddit-loader-trigger');
     const spinner = document.getElementById('reddit-spinner');
     const statusText = document.getElementById('reddit-status-text');
+
+    setupGalleryPagers(gridElement);
 
     // Szűrő gombok logikája
     filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             filterBtns.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            applyFilter(gridElement, btn.getAttribute('data-filter'));
+            applyFilter(gridElement, btn.getAttribute('data-filter'));   // a szűrés után az 1. oldalra ugrik
 
-            // Ha rányom a Reddit gombra és még semmi nincs betöltve
+            // Ha rányom a Reddit gombra (vagy az Összesre), és még semmi nincs betöltve
             if (redditLoadingAllowed() && loadedPostCount === 0) {
                 loadRedditImages(gridElement, spinner, statusText);
             }
         });
     });
 
-    // Intersection Observer: automatikus betöltés görgetéskor
-    if (loaderTrigger && 'IntersectionObserver' in window) {
-        const observer = new IntersectionObserver((entries) => {
-            const visible = entries.some((entry) => entry.isIntersecting);
-            if (!visible || isFetchingReddit || redditExhausted || !redditLoadingAllowed()) return;
-
-            loadRedditImages(gridElement, spinner, statusText).then(() => {
-                // Ha egy adag után a betöltő még mindig látszik (nagy képernyő), az observer nem
-                // tüzelne újra magától, ezért újrafigyeltetjük: így a következő adag is jön.
-                if (!redditExhausted) {
-                    observer.unobserve(loaderTrigger);
-                    observer.observe(loaderTrigger);
-                }
-            });
-        }, { threshold: 0.1 });
-        observer.observe(loaderTrigger);
-    }
+    // Nincs végtelen görgetés: a Reddit-posztok egyben töltődnek be, de oldalanként csak korlátozott számú kártya látszik,
+    // és a lapozóval lehet léptetni (a rejtett kártyák képei nem töltődnek le, mert lusta betöltésűek).
+    if (redditLoadingAllowed()) loadRedditImages(gridElement, spinner, statusText);
 
     updateEmptyState(gridElement);
+    paginateGallery(gridElement, 1);
     loadCommunityImages(gridElement);
+}
+
+// --- Lapozás ---
+// Egy oldalon legfeljebb ennyi kártya látszik (a rács oszlopszámához igazítva: 3 / 2 / 1 oszlop = 12 / 8 / 6 kártya).
+function galleryPageSize() {
+    if (window.matchMedia('(min-width: 992px)').matches) return 12;
+    if (window.matchMedia('(min-width: 576px)').matches) return 8;
+    return 6;
+}
+let galleryPage = 1;
+let galleryLastSize = 0;
+
+function setupGalleryPagers(gridElement) {
+    ['top', 'bottom'].forEach((pos) => {
+        const nav = document.createElement('nav');
+        nav.id = `gallery-pager-${pos}`;
+        nav.className = `gallery-pager gallery-pager-${pos}`;
+        nav.setAttribute('aria-label', 'Galéria oldalai');
+        nav.hidden = true;
+        if (pos === 'top') gridElement.before(nav);
+        else gridElement.after(nav);
+    });
+    // Átméretezéskor (pl. telefon elforgatása) az oszlopszám, ezzel az oldalméret is változik: ugyanarról a képről folytatjuk
+    let timer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            const size = galleryPageSize();
+            if (size === galleryLastSize) return;
+            const firstIndex = (galleryPage - 1) * (galleryLastSize || size);
+            paginateGallery(gridElement, Math.floor(firstIndex / size) + 1);
+        }, 200);
+    });
+}
+
+function galleryPageList(page, pages) {
+    // 1 … 4 5 6 … 20: az első, az utolsó és az aktuális oldal környéke
+    const out = [];
+    const want = new Set([1, pages, page - 1, page, page + 1]);
+    let prev = 0;
+    for (let n = 1; n <= pages; n++) {
+        if (!want.has(n)) continue;
+        if (n - prev > 1) out.push('…');
+        out.push(n);
+        prev = n;
+    }
+    return out;
+}
+
+function renderGalleryPagers(gridElement, page, pages, total, size) {
+    ['top', 'bottom'].forEach((pos) => {
+        const nav = document.getElementById(`gallery-pager-${pos}`);
+        if (!nav) return;
+        nav.textContent = '';
+        nav.hidden = pages <= 1;
+        if (pages <= 1) return;
+
+        const go = (n) => {
+            paginateGallery(gridElement, n);
+            // Az alsó léptetőnél a lap tetejére (a rács elejére) visszük a látogatót, hogy ne az oldal alján maradjon
+            if (pos === 'bottom') {
+                const top = document.getElementById('gallery-pager-top');
+                const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (top) top.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+            }
+        };
+        const btn = (label, n, opts = {}) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn-page' + (opts.active ? ' active' : '');
+            b.textContent = label;
+            if (opts.aria) b.setAttribute('aria-label', opts.aria);
+            if (opts.active) b.setAttribute('aria-current', 'page');
+            if (opts.disabled) b.disabled = true;
+            else b.addEventListener('click', () => go(n));
+            return b;
+        };
+
+        nav.appendChild(btn('‹', page - 1, { aria: 'Előző oldal', disabled: page <= 1 }));
+        galleryPageList(page, pages).forEach((n) => {
+            if (n === '…') {
+                const dots = document.createElement('span');
+                dots.className = 'gallery-pager-dots';
+                dots.setAttribute('aria-hidden', 'true');
+                dots.textContent = '…';
+                nav.appendChild(dots);
+            } else {
+                nav.appendChild(btn(String(n), n, { active: n === page, aria: `${n}. oldal` }));
+            }
+        });
+        nav.appendChild(btn('›', page + 1, { aria: 'Következő oldal', disabled: page >= pages }));
+
+        const info = document.createElement('span');
+        info.className = 'gallery-pager-info';
+        info.setAttribute('aria-live', 'polite');
+        const from = (page - 1) * size + 1;
+        info.textContent = `${from}–${Math.min(page * size, total)} / ${total}`;
+        nav.appendChild(info);
+    });
+}
+
+// A szűrőnek megfelelő kártyák közül csak a megadott oldal látszik (a többi a `pg-hide` osztályt kapja)
+function paginateGallery(gridElement, page) {
+    const size = galleryPageSize();
+    galleryLastSize = size;
+    const cols = Array.from(gridElement.querySelectorAll('.gallery-col')).filter((c) => !c.classList.contains('d-none'));
+    const pages = Math.max(1, Math.ceil(cols.length / size));
+    galleryPage = Math.min(Math.max(1, Number(page) || galleryPage), pages);
+    const from = (galleryPage - 1) * size;
+    cols.forEach((col, i) => {
+        const show = i >= from && i < from + size;
+        col.classList.toggle('pg-hide', !show);
+        if (show && !col.classList.contains('animate-in')) setTimeout(() => col.classList.add('animate-in'), 20);
+    });
+    renderGalleryPagers(gridElement, galleryPage, pages, cols.length, size);
 }
 
 function applyFilter(gridElement, filterValue) {
@@ -264,6 +367,7 @@ function applyFilter(gridElement, filterValue) {
         }
     });
     updateEmptyState(gridElement);
+    paginateGallery(gridElement, 1);
 }
 
 // Üres kategória esetén (pl. Outfitek, Art) üzenet jelenik meg a néma, üres rács helyett.
@@ -367,7 +471,7 @@ function createRedditCard(post) {
             if (!wrapper.querySelector('img')) {
                 col.remove();
                 const grid = document.getElementById('gallery-grid');
-                if (grid) updateEmptyState(grid);
+                if (grid) { updateEmptyState(grid); paginateGallery(grid); }
             }
         });
     });
@@ -454,7 +558,7 @@ function createCommunityCard(item) {
             if (!wrapper.querySelector('img')) {
                 col.remove();
                 const grid = document.getElementById('gallery-grid');
-                if (grid) updateEmptyState(grid);
+                if (grid) { updateEmptyState(grid); paginateGallery(grid); }
             }
         });
     });
@@ -485,11 +589,12 @@ async function loadCommunityImages(gridElement) {
             if (!item || !Array.isArray(item.urls) || item.urls.length < 1 || item.urls.length > 3 || !item.urls.every(okUrl) || !COMMUNITY_CATEGORIES.includes(item.cat)) return;
             const col = createCommunityCard(item);
             if (filter !== 'all' && !col.classList.contains(filter)) col.classList.add('d-none');
-            const emptyEl = document.getElementById('gallery-empty');
-            gridElement.insertBefore(col, emptyEl || null);
-            setTimeout(() => col.classList.add('animate-in'), 50);
+            // Sorrend: statikus képek, közösségi képek, Reddit-posztok (a Reddit-kártyák lehet, hogy már betöltődtek)
+            const firstReddit = gridElement.querySelector('.gallery-col.reddit');
+            gridElement.insertBefore(col, firstReddit || document.getElementById('gallery-empty') || null);
         });
         updateEmptyState(gridElement);
+        paginateGallery(gridElement);
     } catch (e) { /* a közösségi képek hiánya nem akadályozza az oldalt */ }
 }
 
@@ -508,10 +613,9 @@ async function loadRedditImages(gridElement, spinner, statusText, callback) {
 
     const posts = await getParsedRedditData();
 
-    // 8 DARAB POSZT BETÖLTÉSE (PAGINÁCIÓ)
-    const batchSize = 8;
+    // Az összes poszt egyben betöltődik (a lista úgyis egyben érkezik); a megjelenítést a lapozó korlátozza
     const start = loadedPostCount;
-    const end = Math.min(start + batchSize, posts.length);
+    const end = posts.length;
     const filterAtLoad = getActiveFilter();
 
     posts.slice(start, end).forEach((post, index) => {
@@ -529,17 +633,15 @@ async function loadRedditImages(gridElement, spinner, statusText, callback) {
         if (posts.length === 0) {
             if (statusText) statusText.textContent = 'A Reddit-képek épp nem elérhetők, nézz vissza később! 😴';
         } else if (statusText) {
-            statusText.textContent = 'Minden poszt betöltve! 🎀';
+            statusText.style.display = 'none';   // betöltve: a lapozó mutatja, mennyi kép van
         }
         if (spinner) spinner.style.display = 'none';
-        if (loaderTrigger && posts.length > 0) loaderTrigger.classList.remove('py-5');
-    } else {
-        if (statusText) statusText.textContent = 'További posztok betöltése görgetéskor...';
-        if (spinner) spinner.style.display = 'none';
+        if (loaderTrigger) loaderTrigger.classList.remove('py-5');
     }
 
     isFetchingReddit = false;
     updateEmptyState(gridElement);
+    paginateGallery(gridElement);
     if (callback) callback();
 }
 
