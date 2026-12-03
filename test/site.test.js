@@ -240,3 +240,19 @@ test('a galéria lapozott: korlátozott képszám oldalanként, lapozó fent és
     // a betöltési hibán eltávolított kártya után a lapozó újraszámolódik
     assert.ok((js.match(/paginateGallery\(grid\)/g) || []).length >= 2);
 });
+
+test('a képek WebP-ben vannak (kivéve a közösségi előnézeti og-kép), és minden hivatkozott kép létezik', () => {
+    const pub = path.join(__dirname, '..', 'public');
+    for (const f of fs.readdirSync(pub).filter((x) => /\.(html|js|css)$/.test(x))) {
+        const s = fs.readFileSync(path.join(pub, f), 'utf8');
+        for (const m of s.matchAll(/imgs\/[A-Za-z0-9_./-]+\.(?:jpe?g|png|webp)/g)) {
+            assert.ok(fs.existsSync(path.join(pub, m[0])), f + ': hiányzó kép: ' + m[0]);
+            if (!/og-mfsz\.jpg$/.test(m[0])) assert.match(m[0], /\.webp$/, f + ': nem WebP: ' + m[0]);
+        }
+    }
+    // a WebP-fájlok valóban WebP-k (RIFF....WEBP), nem átnevezett más formátumok
+    for (const f of fs.readdirSync(path.join(pub, 'imgs')).filter((x) => x.endsWith('.webp'))) {
+        const b = fs.readFileSync(path.join(pub, 'imgs', f));
+        assert.equal(b.toString('latin1', 0, 4) + b.toString('latin1', 8, 12), 'RIFFWEBP', f);
+    }
+});
