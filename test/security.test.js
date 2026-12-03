@@ -134,6 +134,7 @@ test('a public/_headers szigorú CSP-t és védőfejléceket ad minden oldalnak'
     assert.ok(csp, 'nincs CSP');
     assert.ok(!/script-src[^;]*'unsafe-inline'/.test(csp) && !/script-src[^;]*'unsafe-eval'/.test(csp), 'a script-src nem lehet laza');
     assert.match(directive(csp, 'default-src'), /^'self'$/);
+    assert.ok(!/jsdelivr|cdnjs|bunny|googleapis|gstatic/.test(csp), 'a főirányelvben nincs külső CDN: a könyvtárak saját tárolásúak');
     for (const d of ["object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'"]) assert.ok(csp.includes(d), 'hiányzik: ' + d);
     // a Turnstile (űrlapok) és a Discord-widget működéséhez
     assert.ok(directive(csp, 'script-src').includes('https://challenges.cloudflare.com'));
@@ -165,7 +166,8 @@ test('a CSP-t lehetővé tevő kódszerkezet: nincs beágyazott script és beág
 });
 
 test('külső szkriptek és stíluslapok: csak engedélyezett gazdagépről, rögzített verzióval; a target="_blank" linkek rel-lel', () => {
-    const allowed = /^https:\/\/(cdn\.jsdelivr\.net\/npm\/[a-z0-9.-]+@\d+\.\d+\.\d+\/|cdnjs\.cloudflare\.com\/ajax\/libs\/[\w.-]+\/\d+\.\d+\.\d+\/|fonts\.bunny\.net\/|fonts\.googleapis\.com\/|challenges\.cloudflare\.com\/|cdn\.tailwindcss\.com)/;
+    // a könyvtárak saját tárolásúak (/vendor/); külső csak a Turnstile, és a főváros-oldal (Tailwind CDN + Google Fonts)
+    const allowed = /^https:\/\/(fonts\.googleapis\.com\/|challenges\.cloudflare\.com\/|cdn\.tailwindcss\.com)/;
     for (const f of fs.readdirSync(pub).filter((x) => x.endsWith('.html'))) {
         const html = read(f);
         for (const m of html.matchAll(/<(?:script|link)\b[^>]*?(?:src|href)="(https?:\/\/[^"]+)"/g)) {

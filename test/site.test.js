@@ -119,15 +119,29 @@ test('a kártyák nem mind azonos kinézetűek: van színátmenetes, egyszínű,
     assert.ok(/var\(--card-edge\) border-box/.test(css));
 });
 
-test('egységes könyvtár-verziók minden oldalon', () => {
-    const versions = new Set(), fa = new Set();
+test('a Bootstrap, a Font Awesome és a Quicksand saját tárolású, minden oldalon ugyanaz a fájl, a verzió a fájlban rögzített', () => {
+    const exists = (f) => fs.existsSync(path.join(__dirname, '..', 'public', f));
+    for (const f of ['vendor/bootstrap/bootstrap.min.css', 'vendor/bootstrap/bootstrap.bundle.min.js', 'vendor/fa/fa.min.css', 'vendor/fa/fa-solid-900.woff', 'vendor/fa/fa-regular-400.woff', 'vendor/fa/fa-brands-400.woff', 'vendor/quicksand/quicksand.css', 'vendor/quicksand/quicksand-latin.woff', 'vendor/chartjs/chart.min.js']) assert.ok(exists(f), 'hiányzik: ' + f);
+    assert.match(read('vendor/bootstrap/bootstrap.min.css'), /Bootstrap\s+v5\.3\.3/);
+    assert.match(read('vendor/fa/fa.min.css'), /Font Awesome Free 6\.5\.2/);
     for (const p of PAGES) {
         const h = read(p + '.html');
-        for (const m of h.matchAll(/bootstrap@([\d.]+)/g)) versions.add(m[1]);
-        for (const m of h.matchAll(/font-awesome\/([\d.]+)/g)) fa.add(m[1]);
+        assert.ok(!/cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.bunny\.net/.test(h), p + ': külső CDN maradt');
+        if (/bootstrap/.test(h)) assert.match(h, /\/vendor\/bootstrap\/bootstrap\.min\.css/, p);
+        assert.match(h, /\/vendor\/fa\/fa\.min\.css/, p);
     }
-    assert.equal(versions.size, 1, 'bootstrap verziók: ' + [...versions]);
-    assert.equal(fa.size, 1, 'font-awesome verziók: ' + [...fa]);
+});
+
+test('minden használt Font Awesome ikon benne van a szűkített stíluslapban', () => {
+    const css = read('vendor/fa/fa.min.css');
+    const used = new Set();
+    for (const f of fs.readdirSync(path.join(__dirname, '..', 'public'))) {
+        if (!/\.(html|js)$/.test(f)) continue;
+        for (const m of read(f).matchAll(/\bfa-([a-z0-9]+(?:-[a-z0-9]+)*)/g)) used.add(m[1]);
+    }
+    const helper = /^(solid|regular|brands|fw|lg|xs|sm|xl|2xl|2xs|\d+x|spin|pulse|beat|bounce|fade|flip|shake|ul|li|border|rotate-.*|flip-.*|pull-.*|inverse|stack.*|beat-fade|spin-pulse|spin-reverse)$/;
+    const missing = [...used].filter((n) => !helper.test(n) && !css.includes('.fa-' + n + ':before') && !css.includes('.fa-' + n + ','));
+    assert.deepEqual(missing, [], 'hiányzó ikon(ok): ' + missing + ' (futtasd: tools/build-vendor.py)');
 });
 
 test('az adatkezelési tájékoztató említi az unban-kérelmet és az olvasás igazolását', () => {

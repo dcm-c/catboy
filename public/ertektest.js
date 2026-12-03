@@ -35,7 +35,7 @@
         vitorlazo: 'fa-sailboat', kavehaz: 'fa-mug-hot', nagyapa: 'fa-seedling', palinka: 'fa-flask',
         szakszi: 'fa-screwdriver-wrench', hazmester: 'fa-key', nomad: 'fa-laptop', cinikus: 'fa-eye',
         bekes: 'fa-dove', hazafias: 'fa-flag', piacos: 'fa-basket-shopping', szabadelvu: 'fa-scroll',
-        merleg: 'fa-scale-balanced', technokrata: 'fa-chart-column', civil: 'fa-hands-holding-heart',
+        merleg: 'fa-scale-balanced', technokrata: 'fa-chart-column', civil: 'fa-hand-holding-heart',
         zold: 'fa-bicycle', orszem: 'fa-shield-halved', kocsma: 'fa-beer-mug-empty',
         jos: 'fa-wand-magic-sparkles', remete: 'fa-mountain'
     };
