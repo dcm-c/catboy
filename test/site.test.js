@@ -215,7 +215,7 @@ test('seo: a strukturált adatok a valódi domainre mutatnak, és érvényes JSO
 test('seo: a menü JS nélkül is bejárható (noscript), a belső linkek nem .html-re mutatnak', () => {
     for (const p of SEO_PAGES) {
         const h = read(p + '.html');
-        assert.ok(/<noscript><nav aria-label="Főmenü"[\s\S]*?href="\/fogalom"[\s\S]*?<\/noscript>/.test(h), p + ': noscript menü');
+        assert.ok(/<noscript>\s*<nav aria-label="Főmenü"[\s\S]*?href="\/fogalom"[\s\S]*?<\/noscript>/.test(h), p + ': noscript menü');
         assert.ok(!/href="[a-z0-9-]+\.html[#"]/.test(h), p + ': .html-s belső link');
     }
     assert.ok(!/href="[a-z0-9-]+\.html/.test(read('navbar.html') + read('footer.html')));

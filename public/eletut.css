@@ -784,3 +784,8 @@
 /* Megosztási link mező */
 .el-share-box .el-input { max-width: none; flex: 1; min-width: 0; font-size: .85rem; }
 .el-share-box .el-btn { flex: none; }
+
+/* Megosztható eredménykép */
+.el-card-cv { display: block; width: 100%; max-width: 360px; height: auto; aspect-ratio: 4 / 5; border-radius: 14px; border: 2px solid var(--el-line); background: var(--el-surface); }
+.el-check { display: flex; align-items: center; gap: 8px; font-size: .88rem; cursor: pointer; }
+.el-check input { width: 18px; height: 18px; accent-color: var(--c-pink, #f5a9b8); }

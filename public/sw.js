@@ -19,7 +19,7 @@ const PRECACHE = [
     '/uwu.js', '/theme.js', '/analytics.js', '/script.js',
     '/eletut-data.js', '/eletut-events.js', '/eletut-engine.js', '/eletut-assets.js', '/eletut-drawn.js', '/eletut-char.js',
     '/eletut-art.js', '/eletut-stage.js', '/eletut-props.js', '/eletut-sets-home.js', '/eletut-sets-places.js',
-    '/eletut-sets-outdoor.js', '/eletut-shots.js', '/eletut.js', '/eletut-pwa.js',
+    '/eletut-sets-outdoor.js', '/eletut-shots.js', '/eletut-card.js', '/eletut.js', '/eletut-pwa.js',
     '/navbar.html', '/footer.html',
     '/vendor/bootstrap/bootstrap.min.css', '/vendor/bootstrap/bootstrap.bundle.min.js',
     '/vendor/fa/fa.min.css', '/vendor/fa/fa-solid-900.woff', '/vendor/fa/fa-regular-400.woff', '/vendor/fa/fa-brands-400.woff',
