@@ -10,7 +10,9 @@
         "directory": "./public",
         "not_found_handling": "404-page",
         // A /api/* kéréseket mindig a Worker kapja meg (a böngészős navigáció is, pl. a moderátori jóváhagyó linkek), nem a statikus 404-oldal
-        "run_worker_first": ["/api/*"]
+        "run_worker_first": [
+            "/api/*"
+        ]
     },
     "compatibility_flags": [
         "nodejs_compat"
@@ -18,11 +20,19 @@
     // Névtelen statisztika (docs/ANALYTICS.md): SQLite-alapú Durable Object, az első telepítéskor magától létrejön.
     "durable_objects": {
         "bindings": [
-            { "name": "STATS", "class_name": "Stats" }
+            {
+                "name": "STATS",
+                "class_name": "Stats"
+            }
         ]
     },
     "migrations": [
-        { "tag": "v1", "new_sqlite_classes": ["Stats"] }
+        {
+            "tag": "v1",
+            "new_sqlite_classes": [
+                "Stats"
+            ]
+        }
     ],
     "kv_namespaces": [
         {
@@ -42,12 +52,22 @@
         ],
         "durable_objects": {
             "bindings": [
-                { "name": "STATS", "class_name": "Stats" }
+                {
+                    "name": "STATS",
+                    "class_name": "Stats"
+                }
             ]
         }
-    }
+    },
     // Űrlapok (docs/FORMS.md): a Turnstile NYILVÁNOS site key-ét ide kell írni (vagy az irányítópulton a Worker változói közé):
-    //   "vars": { "TURNSTILE_SITEKEY": "0x4AAA..." }
+    "vars": {
+        "TURNSTILE_SITEKEY": "0x4AAAAAAGbkfE9VKbT72JIu",
+        "IMAGE_SUBMISSIONS": "on",
+        "IMAGE_AI_SCREEN": "on"
+    },
+    "ai": {
+        "binding": "AI"
+    }
     // Képbeküldés + közösségi galéria (alapból ki): "vars": { "IMAGE_SUBMISSIONS": "on" } + secrets DISCORD_WEBHOOK_IMAGE és MOD_SECRET (>= 24 karakter). Opcionális: "IMAGE_AI_SCREEN": "on" + AI binding. Lásd: docs/FORMS.md
     // Unban-szálak Discord-fórumcsatornán: "vars": { "UNBAN_THREADS": "on" }  (lásd: docs/FORMS.md)
     // Titkok (nem ide): wrangler secret put TURNSTILE_SECRET, DISCORD_WEBHOOK_CONTACT, DISCORD_WEBHOOK_UNBAN (vagy közös: DISCORD_WEBHOOK_URL)
