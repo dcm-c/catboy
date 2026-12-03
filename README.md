@@ -18,6 +18,7 @@ Ezen a repón található a femboy.hu weboldal teljes forráskódja (Cloudflare 
 | `public/data/featured_posts.json` | A főoldalon kiemelt Reddit-posztok (kézzel kiválasztva, azonosítóval vagy Reddit-linkkel). A főoldal a `/api/reddit/featured`-ből csak ezeket kapja, és véletlenszerűen mutat belőlük `show` darabot |
 | `public/data/reddit_backup.json` | A galéria Reddit-archívuma (NSFW posztok automatikusan kiszűrve) |
 | `public/data/hidden_posts.json` | Kézi tiltólista: ide írt poszt-azonosítók sosem jelennek meg |
+| `docs/PWA.md` | Az Életút telepíthető, offline működő változata (manifest, service worker), a saját tárolású könyvtárak (`public/vendor/`) |
 | `docs/FORMS.md` | Az űrlapok beállítása (Discord-webhook, Turnstile) és bővítése |
 | `docs/DEVVIT.md` | A Devvit-app és a Worker közti szerződés |
 

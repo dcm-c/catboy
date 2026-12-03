@@ -1,0 +1,2 @@
+/* Quicksand (SIL OFL 1.1), változó betű, 400-700 súly, latin + latin-ext (magyar ő/ű is). Előállítás: tools/build-vendor.py */
+@font-face{font-family:'Quicksand';font-style:normal;font-weight:400 700;font-display:swap;src:url(quicksand-latin.woff) format('woff')}

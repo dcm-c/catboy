@@ -225,7 +225,7 @@ test('a Worker és a wrangler-konfiguráció bekötése', () => {
     const w = fs.readFileSync(path.join(__dirname, '..', 'wrangler.jsonc'), 'utf8');
     assert.match(w, /"binding"|"name": "STATS"/);
     assert.match(w, /"class_name": "Stats"/);
-    assert.match(w, /"new_sqlite_classes": \["Stats"\]/);
+    assert.match(w, /"new_sqlite_classes": \[\s*"Stats"\s*\]/);
     // az előnézetek (wrangler preview) nem öröklik a kötéseket: a KV-t és a Durable Objectet is meg kell ismételni
     const cfg = JSON.parse(w.replace(/^\s*\/\/.*$/gm, ''));
     assert.ok(cfg.previews, 'previews blokk');
