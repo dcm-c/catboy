@@ -37,6 +37,37 @@
     }
 
     // ---------------------------------------------------------
+    // Ünnepi igék: a római katolikus egyházi év főbb szakaszaihoz és néhány ünnephez (az events.html motiváló igéje)
+    // A karácsonyi időszak (advent → Vízkereszt) a meglévő verses-advent.json-t használja; az alábbi kulcsok a
+    // data/verses-seasonal.json egy-egy listáját. Ami nincs benne, az az évközi (rendes) igék ideje.
+    // ---------------------------------------------------------
+    var SEASONAL_FILE = 'data/verses-seasonal.json';
+    var VERSE_ICONS = {
+        husvet: '🐣', nagyboj: '🕯️', punkosd: '🕊️', nagyboldogasszony: '🌹', allamalapitas: '🇭🇺',
+        nemzeti: '🇭🇺', mindenszentek: '🕯️', 'krisztus-kiraly': '👑'
+    };
+
+    // Melyik ige-készlet érvényes a napra? -> { file, key, icon } (key: null a két régi készletnél)
+    // override: 'advent' | 'normal' | az igekulcsok egyike (előnézet: ?ige=punkosd)
+    function verseSet(date, override) {
+        if (override === 'advent' || override === 'normal') return { file: FILES[override], key: null, icon: override === 'advent' ? '🎄' : '' };
+        if (override && VERSE_ICONS[override]) return { file: SEASONAL_FILE, key: override, icon: VERSE_ICONS[override] };
+        if (isChristmasSeason(date)) return { file: FILES.advent, key: null, icon: '🎄' };
+        var d = date || new Date(), day = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()), y = d.getFullYear();
+        var E = easter(y), key = null;
+        var at = function (m, dd) { return day === Date.UTC(y, m - 1, dd); };
+        if (at(8, 15)) key = 'nagyboldogasszony';
+        else if (at(8, 20)) key = 'allamalapitas';
+        else if (at(3, 15) || at(10, 23)) key = 'nemzeti';
+        else if (at(11, 1) || at(11, 2)) key = 'mindenszentek';
+        else if (day === adventStart(y) - 7 * DAY) key = 'krisztus-kiraly';          // Krisztus Király vasárnapja
+        else if (day >= E - 46 * DAY && day <= E - DAY) key = 'nagyboj';             // hamvazószerdától nagyszombatig
+        else if (day >= E && day < E + 49 * DAY) key = 'husvet';                     // húsvétvasárnaptól pünkösd előtti szombatig
+        else if (day >= E + 49 * DAY && day <= E + 56 * DAY) key = 'punkosd';        // pünkösdtől a Szentháromság vasárnapjáig
+        return key ? { file: SEASONAL_FILE, key: key, icon: VERSE_ICONS[key] } : { file: FILES.normal, key: null, icon: '' };
+    }
+
+    // ---------------------------------------------------------
     // Ünnepnaptár
     // ---------------------------------------------------------
 
@@ -180,6 +211,7 @@
 
     return {
         adventStart: adventStart, isChristmasSeason: isChristmasSeason, versesFile: versesFile, FILES: FILES,
+        verseSet: verseSet, SEASONAL_FILE: SEASONAL_FILE, VERSE_KEYS: Object.keys(VERSE_ICONS),
         easter: easter, orthodoxEaster: orthodoxEaster, entries: entries, seasonFor: seasonFor, byId: byId,
         PRESETS: PRESETS, KIND_LABELS: KIND_LABELS
     };

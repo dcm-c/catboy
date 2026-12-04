@@ -1,14 +1,18 @@
 // Az events.html motiváló igéje (korábban beágyazott script: a tartalombiztonsági irányelv (CSP) miatt külön fájlban van)
 document.addEventListener('DOMContentLoaded', function () {
-    // A motiváló igék JSON-ja; az adventi–karácsonyi időszakban (első adventtól Vízkeresztig) karácsonyi igék
-    // jönnek (season.js). Kipróbálás: ?ige=advent vagy ?ige=normal.
+    // A motiváló igék JSON-ja: az adventi–karácsonyi időszakban karácsonyi, az egyházi év főbb szakaszain (nagyböjt, húsvét,
+    // pünkösd) és néhány ünnepen (Nagyboldogasszony, augusztus 20., nemzeti ünnepek, mindenszentek, Krisztus Király)
+    // ünnepi igék jönnek (season.js verseSet). Kipróbálás: ?ige=advent | normal | husvet | nagyboj | punkosd | allamalapitas ...
     var override = null;
     try { override = new URLSearchParams(location.search).get('ige'); } catch (e) { /* nem baj */ }
-    var file = window.MFSZSeason ? MFSZSeason.versesFile(new Date(), override) : 'data/verses.json';
+    var set = window.MFSZSeason && MFSZSeason.verseSet
+        ? MFSZSeason.verseSet(new Date(), override)
+        : { file: 'data/verses.json', key: null, icon: '' };
+    var file = set.file;
     var christmas = file.indexOf('advent') !== -1;
-    if (christmas) {
+    if (set.icon) {
         var icon = document.querySelector('#bible-text').closest('.card').querySelector('.event-icon');
-        if (icon) icon.textContent = '🎄';
+        if (icon) icon.textContent = set.icon;
     }
 
     fetch(file)
@@ -20,6 +24,8 @@ document.addEventListener('DOMContentLoaded', function () {
         })
         .then(data => {
             // Véletlenszerű ige kiválasztása
+            // (az ünnepi fájl kulcsok szerint tartalmazza a készleteket)
+            if (set.key) data = data[set.key];
             const randomIndex = Math.floor(Math.random() * data.length);
             const verse = data[randomIndex];
 

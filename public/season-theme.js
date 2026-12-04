@@ -149,10 +149,17 @@
 
     apply();                                      // a <head>-ben fut: a szín az első kirajzolás előtt beáll
 
+    // Rejtett köszöntés a böngésző konzoljában (F12): csak ünnepnapon, helyben, semmi nem megy ki a gépről
+    function consoleGreeting() {
+        if (!active() || !info.greeting || !window.console || !console.info) return;
+        try { console.info('%c' + info.greeting + ' – ' + info.name + ' · femboy.hu', 'font-weight:bold'); } catch (e) { /* nem baj */ }
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         buildFx();
         showChip();
         syncButton();
+        consoleGreeting();
     });
     document.addEventListener('themechange', function () {
         var was = !!fx || !!chip;
