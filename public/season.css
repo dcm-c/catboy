@@ -420,8 +420,8 @@ html[data-season-winter] .navbar-glass::after {
     left: 0;
     right: 0;
     top: calc(100% - 4px);
-    height: 38px;
-    background: url("season/garland.svg") repeat-x left top / 120px 35px;
+    height: 40px;
+    background: url("season/garland.svg") repeat-x left top / 360px 37px;
     pointer-events: none;
 }
 
@@ -431,6 +431,8 @@ html[data-season-winter] .navbar-glass::after {
 html[data-season-winter] :is(.card.card, .custom-card.custom-card, .highlight-box.highlight-box, .event-card-modern.event-card-modern) {
     position: relative;
     --season-bw: 3px;
+    /* a sor mindkét vége elhalványul: a mintának eleje és vége van, nem vágódik el */
+    --season-fade: linear-gradient(90deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
 }
 html[data-season-winter] :is(.card.card, .custom-card.custom-card, .highlight-box.highlight-box, .event-card-modern.event-card-modern)::before {
     content: "";
@@ -442,8 +444,10 @@ html[data-season-winter] :is(.card.card, .custom-card.custom-card, .highlight-bo
     z-index: 3;
     pointer-events: none;
     background:
-        url("season/snowcap.svg") repeat-x left top / 96px 16px,
-        url("season/icicles-short.svg") repeat-x left 14px top 7px / 168px 15px;
+        url("season/snowcap.svg") round no-repeat left top / 96px 16px,
+        url("season/icicles-short.svg") round no-repeat left top 7px / 168px 15px;
+    -webkit-mask-image: var(--season-fade);
+    mask-image: var(--season-fade);
 }
 html[data-season-winter] :is(.card.card, .custom-card.custom-card, .highlight-box.highlight-box)::after {
     content: "";
@@ -454,7 +458,9 @@ html[data-season-winter] :is(.card.card, .custom-card.custom-card, .highlight-bo
     height: 34px;
     z-index: 3;
     pointer-events: none;
-    background: url("season/icicles.svg") repeat-x left top / 149px 32px;
+    background: url("season/icicles.svg") round no-repeat left top / 149px 32px;
+    -webkit-mask-image: var(--season-fade);
+    mask-image: var(--season-fade);
 }
 /* Levágó (overflow: hidden) kártyák: a kívülre lógó dísz levágódna, ezért télen a GYIK-harmonika elemein és az Értékteszt/statisztika
    kártyákon a levágás megszűnik (a belső elemek lekerekítése a kártya belső sugarához igazodik). A harmonikánál a kártyák szorosan
