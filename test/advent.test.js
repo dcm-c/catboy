@@ -57,6 +57,6 @@ test('az events.html betölti a season.js-t az igét kezelő szkript előtt (a s
     const a = h.indexOf('<script src="season.js">'), b = h.indexOf('<script src="events-verse.js">');
     assert.ok(a > 0 && b > a, 'a season.js az events-verse.js előtt töltődjön');
     const js = fs.readFileSync(pub('events-verse.js'), 'utf8');
-    assert.match(js, /MFSZSeason\.versesFile/);
+    assert.match(js, /MFSZSeason\.verseSet/);
     assert.match(js, /data\/verses\.json/, 'tartalék: rendes igék, ha a season.js nem tölt be');
 });

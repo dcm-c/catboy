@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="uwu.js"></script>
     <script src="theme.js"></script>
+    <script src="season.js"></script>
+    <script src="season-theme.js"></script>
     <title>Adatkezelési tájékoztató | Magyar Femboy Szakszervezet</title>
     <meta name="description" content="A Magyar Femboy Szakszervezet adatkezelési tájékoztatója: saját sütit nem használunk, a névtelen statisztika kikapcsolható, személyes adatot csak az űrlapok kezeléséhez kérünk.">
     <meta name="robots" content="index, follow, max-image-preview:large">
@@ -30,6 +32,7 @@
     <link href="/vendor/quicksand/quicksand.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="themes.css">
+    <link rel="stylesheet" href="season.css">
     <script type="application/ld+json">
     {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Kezdőlap", "item": "https://femboy.hu/"}, {"@type": "ListItem", "position": 2, "name": "Adatkezelési tájékoztató", "item": "https://femboy.hu/privacy"}]}
     </script>
@@ -73,6 +76,11 @@
                             <li><strong>Téma-beállítás:</strong> Ha témát váltasz (világos / sötét / buzi), azt a
                                 böngésződ helyi tárhelyében (localStorage) jegyezzük meg. Ez az adat nem hagyja el a
                                 gépedet, és nem süti.</li>
+                            <li><strong>Ünnepi téma:</strong> Az oldal az ünnepnapokon (állami és keresztény ünnepek, Pride hónap)
+                                ünnepi színeket, díszeket és egy rövid köszöntőt mutat. A mai napot a böngésződ órája adja, semmi nem
+                                megy ki a gépedről. Ha a láblécben kikapcsolod, azt a böngésződ helyi tárhelyében
+                                (localStorage, <code>mfsz-season</code>) jegyezzük meg; hogy a köszöntőt már láttad, azt a
+                                munkamenet-tárhely (sessionStorage) a lap bezárásáig. Nem süti, és nem azonosít.</li>
                             <li><strong>Pasztell Életút (játék):</strong> A játékállásodat (karakter neve, haladás,
                                 beállítások) a böngésződ helyi tárhelyében (localStorage, <code>mfsz-eletut-v1</code>)
                                 mentjük, hogy folytatni tudd. Ez az adat nem hagyja el a gépedet; az „Új életút” gombbal

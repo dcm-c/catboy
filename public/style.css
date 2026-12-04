@@ -12,7 +12,7 @@
 
 body {
     font-family: 'Quicksand', sans-serif;
-    /* Ez most már a Bunny Fonts-ról jön */
+    /* Saját tárolású: /vendor/quicksand/quicksand.css */
     color: var(--dark);
     background: var(--bg-gradient);
     overflow-x: hidden;

@@ -961,6 +961,7 @@ async function loadComponents() {
         }),
         loadComponent('footer-placeholder', 'footer.html', () => {
             if (window.MFSZTheme) window.MFSZTheme.sync();
+            if (window.MFSZSeasonUI) window.MFSZSeasonUI.sync();   // az ünnepi téma kapcsolója a lábléccel érkezik
         })
     ]);
 }

@@ -19,6 +19,7 @@ Ezen a repón található a femboy.hu weboldal teljes forráskódja (Cloudflare 
 | `public/data/reddit_backup.json` | A galéria Reddit-archívuma (NSFW posztok automatikusan kiszűrve) |
 | `public/data/hidden_posts.json` | Kézi tiltólista: ide írt poszt-azonosítók sosem jelennek meg |
 | `docs/PWA.md` | Az Életút telepíthető, offline működő változata (manifest, service worker), a saját tárolású könyvtárak (`public/vendor/`) |
+| `docs/SEASONS.md` | A szezonális téma: ünnepnaptár (állami, keresztény, Pride), ünnepi színek és díszek, ünnepi igék, előnézet és kikapcsolás |
 | `docs/FORMS.md` | Az űrlapok beállítása (Discord-webhook, Turnstile) és bővítése |
 | `docs/DEVVIT.md` | A Devvit-app és a Worker közti szerződés |
 
