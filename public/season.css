@@ -419,41 +419,54 @@ html[data-season-winter] .navbar-glass::after {
     position: absolute;
     left: 0;
     right: 0;
-    top: 100%;
-    height: 34px;
+    top: calc(100% - 4px);
+    height: 38px;
     background: url("season/garland.svg") repeat-x left top / 120px 35px;
     pointer-events: none;
 }
 
-/* Hósapka és jégcsapok a kártyákon: fent hósapka + befelé lógó jégcsapok, lent kifelé lógó jégcsapok */
+/* Hósapka és jégcsapok a kártyákon. A kártyák 3 px-es szegélyét a dísz pontosan takarja: a sapka teteje a szegély külső élével esik egybe
+   (az abszolút pozíció a belső szélhez, a szegély alá számít, ezért -3px), a lenti jégcsapok a szegély vastagságán belül kezdődnek.
+   Fent hósapka és rövid, befelé lógó jégcsapok, lent kifelé lógó jégcsapok. */
 html[data-season-winter] :is(.card.card, .custom-card.custom-card, .highlight-box.highlight-box, .event-card-modern.event-card-modern) {
     position: relative;
+    --season-bw: 3px;
 }
 html[data-season-winter] :is(.card.card, .custom-card.custom-card, .highlight-box.highlight-box, .event-card-modern.event-card-modern)::before {
     content: "";
     position: absolute;
-    top: -5px;
+    top: calc(-1 * var(--season-bw));
     left: 14px;
     right: 14px;
-    height: 28px;
+    height: 26px;
     z-index: 3;
     pointer-events: none;
     background:
         url("season/snowcap.svg") repeat-x left top / 96px 16px,
-        url("season/icicles-short.svg") repeat-x left 14px top 8px / 240px 22px;
+        url("season/icicles-short.svg") repeat-x left 14px top 7px / 168px 15px;
 }
 html[data-season-winter] :is(.card.card, .custom-card.custom-card, .highlight-box.highlight-box)::after {
     content: "";
     position: absolute;
-    top: calc(100% - 4px);
+    top: calc(100% + var(--season-bw) - 2px);
     left: 22px;
     right: 22px;
-    height: 42px;
+    height: 34px;
     z-index: 3;
     pointer-events: none;
-    background: url("season/icicles.svg") repeat-x left top / 216px 47px;
+    background: url("season/icicles.svg") repeat-x left top / 149px 32px;
 }
-/* a belül elrejtett túlfolyású kártyáknál a lenti jégcsapok levágódnának: ott csak a felső dísz marad */
+/* Levágó (overflow: hidden) kártyák: a kívülre lógó dísz levágódna, ezért télen a GYIK-harmonika elemein és az Értékteszt/statisztika
+   kártyákon a levágás megszűnik (a belső elemek lekerekítése a kártya belső sugarához igazodik). A harmonikánál a kártyák szorosan
+   követik egymást, ott csak a felső hósapka van (lent nincs jégcsap). A .event-card-modern képe miatt marad levágva: ott nincs dísz. */
+html[data-season-winter] :is(.accordion-item.custom-card.custom-card, .et-card.card.card) { overflow: visible; }
+html[data-season-winter] .custom-accordion .accordion-item { overflow: visible; }
+html[data-season-winter] .custom-accordion .accordion-button { border-radius: 17px !important; }
+html[data-season-winter] .accordion-item.custom-card.custom-card::after { content: none; }
+/* a megnyitott/fókuszos harmonika-gomb (z-index: 3) ne takarja a hósapkát */
+html[data-season-winter] .accordion-item.custom-card.custom-card::before { z-index: 6; }
+html[data-season-winter] .event-card-modern.event-card-modern::before,
+html[data-season-winter] .event-card-modern.event-card-modern::after { content: none; }
 
 @media (prefers-reduced-motion: reduce) {
     #season-fx { display: none; }
