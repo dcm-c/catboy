@@ -32,6 +32,9 @@
 /icons/*
   Cache-Control: public, max-age=604800
 
+/season/*
+  Cache-Control: public, max-age=86400
+
 # A könyvtárak fájlnevei nem tartalmaznak verziót, ezért csak egy napig tarthatók meg szó nélkül
 /vendor/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800

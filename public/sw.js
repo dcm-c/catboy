@@ -9,7 +9,7 @@
 // - Ha offline vagy és olyan oldalt kérsz, ami nincs eltárolva: az /offline oldal jelenik meg.
 // Új kiadásnál elég a VERSION-t növelni: a régi gyorsítótár törlődik.
 // =========================================================
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'mfsz-' + VERSION;
 const NETWORK_TIMEOUT_MS = 4000;
 
@@ -24,10 +24,11 @@ const PRECACHE = [
     '/vendor/bootstrap/bootstrap.min.css', '/vendor/bootstrap/bootstrap.bundle.min.js',
     '/vendor/fa/fa.min.css', '/vendor/fa/fa-solid-900.woff', '/vendor/fa/fa-regular-400.woff', '/vendor/fa/fa-brands-400.woff',
     '/vendor/quicksand/quicksand.css', '/vendor/quicksand/quicksand-latin.woff',
+    '/season/snow-ground.svg', '/season/snowcap.svg', '/season/icicles.svg', '/season/garland.svg', '/season/fir.svg', '/season/flake.svg',
     '/icons/icon-192.png', '/icons/apple-touch-icon.png', '/manifest.webmanifest', '/favicon.ico',
 ];
 
-const STATIC_DIRS = /^\/(vendor|imgs|icons)\//;
+const STATIC_DIRS = /^\/(vendor|imgs|icons|season)\//;
 
 // Csak a sikeres, ugyanarról a származásról érkező, nem tiltott (no-store) válasz tárolható.
 // Átirányított válasz oldalnavigációhoz nem adható vissza (a böngésző elutasítja), ezért oldalaknál nem tároljuk;

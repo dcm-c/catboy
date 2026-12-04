@@ -313,11 +313,147 @@ html[data-bs-theme="dark"] .season-chip {
 
 #btn-season[hidden] { display: none !important; }
 
+/* ---------------------------------------------------------
+   TÉLI DÍSZLET (advent, Mikulás, karácsony: <html data-season-winter>)
+   igazi hópelyhek, hótakaró a képernyő alján, jégcsapok a kártyák alsó-felső élén, fenyőfüzér a navigáció alatt, fenyőfák, adventi koszorú
+   A rajzok a season/ mappában vannak (SVG), a koszorút a season-theme.js rajzolja; semmi nem kattintható és nem fog el egérkattintást.
+   --------------------------------------------------------- */
+#season-fx[data-motion="fall"] span.flake {
+    top: -4vh;
+    width: var(--sz);
+    height: var(--sz);
+    border-radius: 50%;
+    opacity: var(--o);
+    background: radial-gradient(circle at 38% 36%, #fff 0 50%, rgba(255, 255, 255, 0.9) 62%, rgba(255, 255, 255, 0.35) 100%);
+    box-shadow: 0 0 3px 0.5px rgba(106, 148, 200, 0.55), 0 0 6px rgba(255, 255, 255, 0.7);
+    animation: season-snow var(--d) linear var(--delay) infinite;
+}
+
+#season-fx[data-motion="fall"] span.flake-crystal {
+    border-radius: 0;
+    background: url("season/flake.svg") center / contain no-repeat;
+    box-shadow: none;
+}
+
+@keyframes season-snow {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    25% { transform: translate3d(calc(var(--sway) * 0.5), 28vh, 0) rotate(calc(var(--rot) * 0.25)); }
+    50% { transform: translate3d(calc(var(--sway) * -0.3), 56vh, 0) rotate(calc(var(--rot) * 0.5)); }
+    75% { transform: translate3d(calc(var(--sway) * 0.6), 84vh, 0) rotate(calc(var(--rot) * 0.75)); }
+    100% { transform: translate3d(0, 112vh, 0) rotate(var(--rot)); }
+}
+
+/* Hótakaró a képernyő alján (a macska 9999-es, a statisztika-sáv 1080-as rétege fölötte marad) */
+#season-ground {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 44px;
+    z-index: 1021;
+    pointer-events: none;
+    background: url("season/snow-ground.svg") repeat-x left bottom / 400px 44px;
+    filter: drop-shadow(0 -2px 3px rgba(90, 130, 180, 0.22));
+}
+
+/* Fenyőfák a hótakarón (csak széles képernyőn) */
+@media (min-width: 992px) {
+    #season-ground::before,
+    #season-ground::after {
+        content: "";
+        position: absolute;
+        bottom: 12px;
+        width: 56px;
+        height: 84px;
+        background: url("season/fir.svg") center bottom / contain no-repeat;
+    }
+    #season-ground::before { left: 92px; }
+    #season-ground::after { right: 170px; transform: scale(1.25); transform-origin: bottom center; }
+}
+
+/* A lap alja ne maradjon a hó alatt */
+html[data-season-winter] body { padding-bottom: 34px; }
+
+/* Adventi koszorú jobbra lent, a hó fölött */
+#season-wreath {
+    position: fixed;
+    right: 14px;
+    bottom: 22px;
+    width: 112px;
+    height: 105px;
+    z-index: 1022;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+@media (max-width: 575.98px) {
+    #season-wreath { width: 82px; height: 77px; right: 8px; bottom: 16px; }
+}
+#season-wreath .wflame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: season-flame 1.6s ease-in-out infinite alternate;
+}
+#season-wreath .wflame:nth-of-type(2n) { animation-duration: 1.2s; animation-delay: -0.4s; }
+#season-wreath .wglow { animation: season-glow 2.4s ease-in-out infinite alternate; }
+@keyframes season-flame {
+    0% { transform: scale(1, 1) rotate(-2deg); }
+    50% { transform: scale(0.94, 1.1) rotate(2deg); }
+    100% { transform: scale(1.04, 0.96) rotate(-1deg); }
+}
+@keyframes season-glow {
+    from { opacity: 0.65; }
+    to { opacity: 1; }
+}
+
+/* Fenyőfüzér a navigáció alsó élén (a navbar fixed-top, a füzér a lap tetejére lóg) */
+html[data-season-winter] .navbar-glass::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 24px;
+    background: url("season/garland.svg") repeat-x left top / 120px 34px;
+    pointer-events: none;
+}
+
+/* Hósapka és jégcsapok a kártyákon: fent hósapka + befelé lógó jégcsapok, lent kifelé lógó jégcsapok */
+html[data-season-winter] :is(.card.card, .custom-card.custom-card, .highlight-box.highlight-box, .event-card-modern.event-card-modern) {
+    position: relative;
+}
+html[data-season-winter] :is(.card.card, .custom-card.custom-card, .highlight-box.highlight-box, .event-card-modern.event-card-modern)::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 16px;
+    right: 16px;
+    height: 36px;
+    z-index: 3;
+    pointer-events: none;
+    background:
+        url("season/snowcap.svg") repeat-x left top / 80px 16px,
+        url("season/icicles.svg") repeat-x left 12px top 10px / 96px 22px;
+}
+html[data-season-winter] :is(.card.card, .custom-card.custom-card, .highlight-box.highlight-box)::after {
+    content: "";
+    position: absolute;
+    top: calc(100% - 5px);
+    left: 22px;
+    right: 22px;
+    height: 28px;
+    z-index: 3;
+    pointer-events: none;
+    background: url("season/icicles.svg") repeat-x left top / 96px 28px;
+}
+/* a belül elrejtett túlfolyású kártyáknál a lenti jégcsapok levágódnának: ott csak a felső dísz marad */
+
 @media (prefers-reduced-motion: reduce) {
     #season-fx { display: none; }
+    #season-wreath .wflame, #season-wreath .wglow { animation: none; }
     .season-chip { animation: none; }
 }
 
 @media print {
-    #season-fx, .season-chip { display: none !important; }
+    #season-fx, #season-ground, #season-wreath, .season-chip { display: none !important; }
+    html[data-season-winter] .navbar-glass::after, html[data-season-winter] :is(.card, .custom-card, .highlight-box, .event-card-modern)::before, html[data-season-winter] :is(.card, .custom-card, .highlight-box)::after { display: none !important; }
 }

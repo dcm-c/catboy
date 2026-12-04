@@ -93,9 +93,10 @@
     var PRESETS = {
         ujev: { fx: ['🎆', '✨', '🥂', '🎊'], motion: 'twinkle' },
         vizkereszt: { fx: ['⭐', '✨', '🌟'], motion: 'fall' },
-        karacsony: { fx: ['❄️', '🎄', '⭐', '❄️'], motion: 'fall' },
-        mikulas: { fx: ['🎅', '🎁', '❄️', '🍬'], motion: 'fall' },
-        advent: { fx: ['❄️', '🕯️', '❄️'], motion: 'fall', count: 8 },
+        // winter: téli díszlet (igazi hópelyhek, hótakaró a képernyő alján, jégcsapok a kártyákon, fenyőfüzér, fenyőfák)
+        karacsony: { fx: [], motion: 'fall', winter: true },
+        mikulas: { fx: [], motion: 'fall', winter: true },
+        advent: { fx: [], motion: 'fall', winter: true },
         farsang: { fx: ['🎭', '🎉', '🎊', '🎈'], motion: 'fall' },
         nagyboj: { fx: [], motion: null },
         nagypentek: { fx: [], motion: null },
@@ -114,6 +115,14 @@
     };
 
     var PRIO_DAY = 100, PRIO_PRIDE = 50, PRIO_PERIOD = 40, PRIO_LENT = 30;
+
+    // Hányadik adventi gyertya ég az adott napon? 0: nincs advent (első adventi vasárnaptól december 24-ig 1–4)
+    function adventWeekOfDay(day) {
+        var y = new Date(day).getUTCFullYear(), a = adventStart(y);
+        if (day < a || day > Date.UTC(y, 11, 24)) return 0;
+        return Math.min(4, Math.floor((day - a) / (7 * DAY)) + 1);
+    }
+    function adventWeek(date) { return adventWeekOfDay(dayOf(date)); }
 
     // Az adott év ünnepnapjai és időszakai. start/end: UTC napszám, mindkettő beleértve.
     // kind: 'state' (állami ünnep/munkaszüneti nap), 'christian' (keresztény), 'both', 'pride'
@@ -189,7 +198,8 @@
         var p = PRESETS[e.preset] || {};
         var out = {
             id: e.id, name: e.name, preset: e.preset, kind: e.kind, solemn: !!e.solemn, quiet: !!e.quiet,
-            greeting: e.greeting || '', fx: e.fx || p.fx || [], motion: e.motion || p.motion || null, count: p.count || 14
+            greeting: e.greeting || '', fx: e.fx || p.fx || [], motion: e.motion || p.motion || null, count: p.count || 14,
+            winter: !!p.winter, wreath: adventWeekOfDay(day)
         };
         if (e.id === 'advent') {
             var week = Math.floor((day - e.start) / (7 * DAY)) + 1;
@@ -210,7 +220,7 @@
     var KIND_LABELS = { state: 'állami ünnep', christian: 'keresztény ünnep', both: 'állami és keresztény ünnep', pride: 'Pride hónap' };
 
     return {
-        adventStart: adventStart, isChristmasSeason: isChristmasSeason, versesFile: versesFile, FILES: FILES,
+        adventStart: adventStart, adventWeek: adventWeek, isChristmasSeason: isChristmasSeason, versesFile: versesFile, FILES: FILES,
         verseSet: verseSet, SEASONAL_FILE: SEASONAL_FILE, VERSE_KEYS: Object.keys(VERSE_ICONS),
         easter: easter, orthodoxEaster: orthodoxEaster, entries: entries, seasonFor: seasonFor, byId: byId,
         PRESETS: PRESETS, KIND_LABELS: KIND_LABELS

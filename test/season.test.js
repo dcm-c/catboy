@@ -140,3 +140,36 @@ test('az events-verse.js a verseSet-et használja, tartalék a rendes ige', () =
     assert.match(js, /MFSZSeason\.verseSet/);
     assert.match(js, /data\/verses\.json/);
 });
+
+// --- Téli díszlet ---
+test('adventWeek: az első adventtől december 24-ig 1–4 gyertya, máskor 0', () => {
+    const w = d => S.adventWeek(day(d));
+    assert.deepEqual(['2026-11-28', '2026-11-29', '2026-12-05', '2026-12-06', '2026-12-12', '2026-12-13', '2026-12-19', '2026-12-20', '2026-12-24', '2026-12-25', '2027-01-06'].map(w),
+        [0, 1, 1, 2, 2, 3, 3, 4, 4, 0, 0]);
+    assert.equal(w('2023-12-24'), 4, 'ha szenteste vasárnap, mind a négy ég');
+    assert.equal(w('2023-12-17'), 3);
+});
+
+test('a koszorú az advent minden napján látszik (Mikulás és Luca-nap alatt is), télen kívül nincs', () => {
+    for (let t = S.adventStart(2026); t <= Date.UTC(2026, 11, 24); t += 86400000) {
+        const r = S.seasonFor(new Date(t + 12 * 3600000));
+        assert.ok(r && r.winter && r.wreath >= 1 && r.wreath <= 4, iso(t));
+    }
+    assert.equal(S.seasonFor(day('2026-12-25')).wreath, 0);
+    assert.equal(S.seasonFor(day('2026-04-06')).winter, false);
+    assert.equal(S.seasonFor(day('2026-06-10')).winter, false);
+});
+
+test('a téli előbeállításoknak nincs emoji-hópelyhük (igazi pelyhek jönnek), és a rajzfájlok léteznek', () => {
+    for (const p of ['advent', 'mikulas', 'karacsony']) assert.deepEqual(S.PRESETS[p].fx, [], p);
+    const css = fs.readFileSync(pub('season.css'), 'utf8');
+    const files = [...css.matchAll(/url\("(season\/[^"]+)"\)/g)].map(m => m[1]);
+    assert.ok(files.length >= 5);
+    for (const f of new Set(files)) assert.ok(fs.existsSync(pub(f)), f);
+});
+
+test('a téli rajzok az Életút offline listájában vannak (sw.js)', () => {
+    const sw = fs.readFileSync(pub('sw.js'), 'utf8');
+    const css = fs.readFileSync(pub('season.css'), 'utf8');
+    for (const m of css.matchAll(/url\("season\/([^"]+)"\)/g)) assert.ok(sw.includes("'/season/" + m[1] + "'"), m[1]);
+});
