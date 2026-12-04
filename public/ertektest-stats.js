@@ -211,20 +211,15 @@
         var out = el('div', 'et-cmp mt-3'); out.setAttribute('aria-live', 'polite');
         body.appendChild(out);
 
-        // A közösségi összesítő megtekintése „nem vagyok robot” ellenőrzéssel védett: a widget a gombnyomás után jelenik meg
         function loadCompare() {
             while (out.firstChild) out.removeChild(out.firstChild);
-            var gate = root.MFSZCaptcha ? root.MFSZCaptcha.solve(out, 'stats-view', 'Igazold, hogy nem vagy robot, és megmutatjuk az összehasonlítást:') : Promise.resolve('');
-            gate.then(function (tok) {
-                while (out.firstChild) out.removeChild(out.firstChild);
-                out.appendChild(el('p', 'et-hint', 'Betöltés…'));
-                return fetch(TEST_URL, { headers: tok ? { 'X-Captcha-Token': tok } : {} });
-            })
+            out.appendChild(el('p', 'et-hint', 'Betöltés…'));
+            fetch(TEST_URL)
                 .then(function (res) { return res.ok ? res.json() : apiFail(res, 'A közösségi összesítő most nem érhető el.'); })
                 .then(function (agg) { renderCompare(out, kind, payload, agg); })
                 .catch(function (e) {
                     while (out.firstChild) out.removeChild(out.firstChild);
-                    out.appendChild(el('p', 'et-hint', e && e.message === 'captcha' ? 'A „nem vagyok robot” ellenőrzés nem töltődött be (tiltja valamilyen böngészőbővítmény?).' : netMessage(e)));
+                    out.appendChild(el('p', 'et-hint', netMessage(e)));
                 });
         }
         cmpBtn.addEventListener('click', loadCompare);

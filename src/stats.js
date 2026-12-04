@@ -19,14 +19,15 @@ export const ROUTES = {
     health: '/api/stats/health',
 };
 
-// „Nem vagyok robot” (Cloudflare Turnstile) a teszt-eredmény beküldésénél és a közösségi összesítő megtekintésénél.
+// „Nem vagyok robot” (Cloudflare Turnstile) a teszt-eredmény beküldésénél és az üzemeltetői használati statisztika lekérésénél.
 // A kliens a tokent az X-Captcha-Token fejlécben küldi; a token az oldalhoz és a művelethez (action) kötött, egyszer használható.
-// A névtelen használati jelzésre (/api/an) nem vonatkozik (azt a böngésző magától küldi), a használati statisztika pedig titokkal védett.
+// A névtelen használati jelzésre (/api/an) nem vonatkozik (azt a böngésző magától küldi), a nyilvános közösségi összesítőre sem.
+// A használati statisztika a captcha mellett továbbra is titokkal (STATS_TOKEN) védett.
 // Ha a Turnstile nincs beállítva (TURNSTILE_SECRET / TURNSTILE_SITEKEY hiányzik), nincs captcha-védelem: a kliens sem kér tokent
 // (a /api/form/config turnstileSiteKey-je ilyenkor null), így a helyi fejlesztés és a beállítatlan telepítés is működik.
 export const CAPTCHA = {
     header: 'X-Captcha-Token',
-    actions: { [ROUTES.submit]: 'stats-submit', [ROUTES.test]: 'stats-view' },
+    actions: { [ROUTES.submit]: 'stats-submit', [ROUTES.usage]: 'stats-usage' },
 };
 
 export const LIMITS = {
@@ -472,21 +473,18 @@ export async function handleStats(request, env, url) {
         return stub().fetch(request);
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'Csak GET engedélyezett.' }, 405, { Allow: 'GET, HEAD' });
-    if (path === ROUTES.test) {
-        const gate = await captchaGate(request, env, url, path);
-        if (gate) return gate;
-        const res = await stub().fetch(request);
-        if (!captchaReady(env)) return res;
-        // Védett válasz: ne kerüljön megosztott/böngésző-gyorsítótárba (a gyorsítótárból token nélkül is kiszolgálható volna)
-        const out = new Response(res.body, res);
-        out.headers.set('Cache-Control', 'private, no-store');
-        return out;
-    }
     if (path === ROUTES.usage) {
         const token = env.STATS_TOKEN;
         if (!token) return json({ error: 'A használati statisztika nincs bekapcsolva (hiányzik a STATS_TOKEN).' }, 503);
         const auth = request.headers.get('Authorization') || '';
+        // Előbb a „nem vagyok robot” ellenőrzés, csak utána a kulcs: a kulcs találgatásához minden próbálkozáshoz megoldott captcha kell
+        const gate = await captchaGate(request, env, url, path);
+        if (gate) return gate;
         if (!(await digestEqual(auth, 'Bearer ' + token))) return json({ error: 'Jogosulatlan.' }, 401, { 'WWW-Authenticate': 'Bearer' });
+        const res = await stub().fetch(request);
+        const out = new Response(res.body, res);
+        out.headers.set('Cache-Control', 'private, no-store');
+        return out;
     }
     return stub().fetch(request);
 }

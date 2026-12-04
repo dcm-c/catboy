@@ -111,4 +111,4 @@ A webhook nem tud gombokat adni, ezért a linkek az üzenet szövegében vannak.
 
 ## A Turnstile más végpontokon
 
-Ugyanez a kulcspár védi a teszt-beküldést (`POST /api/submit`) és a közösségi összesítő megtekintését (`GET /api/stats/test`) is: `public/captcha.js` (kliens) és `captchaGate` a `src/stats.js`-ben. Részletek: `docs/ANALYTICS.md`, „Nem vagyok robot”.
+Ugyanez a kulcspár védi a teszt-beküldést (`POST /api/submit`) és az üzemeltetői használati statisztika lekérését (`GET /api/stats/usage`, a `STATS_TOKEN` mellett) is: `public/captcha.js` (kliens) és `captchaGate` a `src/stats.js`-ben. Részletek: `docs/ANALYTICS.md`, „Nem vagyok robot”.
