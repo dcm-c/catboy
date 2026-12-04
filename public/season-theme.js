@@ -51,15 +51,33 @@
     function saveData() { return !!(navigator.connection && navigator.connection.saveData); }
 
     // --- Díszek ---
-    function clearFx() { if (fx && fx.parentNode) fx.parentNode.removeChild(fx); fx = null; }
+    var scenery = [];                   // a téli díszlet elemei (hótakaró, adventi koszorú), kikapcsoláskor mind törlődik
+    function clearFx() {
+        if (fx && fx.parentNode) fx.parentNode.removeChild(fx);
+        fx = null;
+        while (scenery.length) { var n = scenery.pop(); if (n.parentNode) n.parentNode.removeChild(n); }
+    }
 
     function buildFx() {
         clearFx();
-        if (!active() || !document.body || !info.fx.length || !info.motion || info.solemn || reducedMotion() || saveData()) return;
+        if (!active() || !document.body) return;
+        if (info.winter) buildScenery();                 // a díszlet álló kép: csökkentett mozgásnál is látszik
+        if (!info.motion || info.solemn || reducedMotion() || saveData()) return;
+        if (info.winter) buildSnow();
+        else if (info.fx.length) buildEmojis();
+    }
+
+    function newFx() {
         fx = document.createElement('div');
         fx.id = 'season-fx';
         fx.setAttribute('aria-hidden', 'true');
         fx.setAttribute('data-motion', info.motion);
+        return fx;
+    }
+
+    // Emoji-díszek (húsvét, pünkösd, Pride stb.)
+    function buildEmojis() {
+        newFx();
         var narrow = window.innerWidth < 576;
         var n = Math.round((info.count || 14) * (narrow ? 0.6 : 1));
         for (var i = 0; i < n; i++) {
@@ -75,6 +93,101 @@
             fx.appendChild(s);
         }
         document.body.appendChild(fx);
+    }
+
+    // Igazi hó: puha fehér pelyhek és néhány hatágú kristály; a nagyobb pehely közelebb van: gyorsabb és élesebb (mélységhatás)
+    function buildSnow() {
+        newFx();
+        var narrow = window.innerWidth < 576;
+        var n = narrow ? 26 : 48;
+        for (var i = 0; i < n; i++) {
+            var crystal = i % 5 === 0;
+            var size = crystal ? 12 + Math.random() * 11 : 3 + Math.random() * 8;
+            var s = document.createElement('span');
+            s.className = crystal ? 'flake flake-crystal' : 'flake';
+            s.style.setProperty('--x', (Math.random() * 100).toFixed(1) + '%');
+            s.style.setProperty('--sz', size.toFixed(1) + 'px');
+            s.style.setProperty('--o', Math.min(0.95, 0.5 + size / 26).toFixed(2));
+            s.style.setProperty('--d', Math.max(7, 19 - size * 0.55 + Math.random() * 6).toFixed(1) + 's');
+            s.style.setProperty('--delay', (-Math.random() * 24).toFixed(1) + 's');
+            s.style.setProperty('--sway', ((Math.random() - 0.5) * 140).toFixed(0) + 'px');
+            s.style.setProperty('--rot', ((Math.random() < 0.5 ? -1 : 1) * (120 + Math.random() * 300)).toFixed(0) + 'deg');
+            fx.appendChild(s);
+        }
+        document.body.appendChild(fx);
+    }
+
+    // --- Téli díszlet: hótakaró a képernyő alján + adventi koszorú (a jégcsapok, a fenyőfüzér és a fák tisztán CSS-ből jönnek) ---
+    var SVGNS = 'http://www.w3.org/2000/svg';
+    function el(parent, name, attrs) {
+        var e = document.createElementNS(SVGNS, name);
+        for (var k in attrs) e.setAttribute(k, attrs[k]);
+        if (parent) parent.appendChild(e);
+        return e;
+    }
+    // Adventi koszorú: hátsó fél (kép) + gyertyák és lángok (SVG, az adventi héthez igazodnak) + elülső fél (kép: lombozat, bogyók, masni)
+    // A koszorú alapját a tools/build-season-art.py rajzolja (WR: ugyanazok a méretek).
+    function buildWreath(lit) {
+        var box = document.createElement('div');
+        box.id = 'season-wreath';
+        box.setAttribute('role', 'img');
+        box.setAttribute('aria-label', 'Adventi koszorú, ' + lit + ' gyertya ég');
+        function img(src) {
+            var i = document.createElement('img');
+            i.src = src; i.alt = ''; i.decoding = 'async'; i.draggable = false;
+            return i;
+        }
+        box.appendChild(img('season/wreath-back.svg'));
+        var svg = el(box, 'svg', { viewBox: '0 0 140 140', focusable: 'false', 'class': 'wreath-candles' });
+        var defs = el(svg, 'defs', {});
+        var gl = el(defs, 'radialGradient', { id: 'wg' });
+        el(gl, 'stop', { offset: 0, 'stop-color': '#ffe9a8', 'stop-opacity': 0.9 });
+        el(gl, 'stop', { offset: 0.45, 'stop-color': '#ffc95a', 'stop-opacity': 0.35 });
+        el(gl, 'stop', { offset: 1, 'stop-color': '#ffc95a', 'stop-opacity': 0 });
+        var fl = el(defs, 'linearGradient', { id: 'wf', x1: 0, y1: 1, x2: 0, y2: 0 });
+        el(fl, 'stop', { offset: 0, 'stop-color': '#ff8a1c' });
+        el(fl, 'stop', { offset: 0.6, 'stop-color': '#ffb62e' });
+        el(fl, 'stop', { offset: 1, 'stop-color': '#ffe27a' });
+        var cols = [['#5b3a9e', '#7f5bc4', '#9b7ee0'], ['#5b3a9e', '#7f5bc4', '#9b7ee0'], ['#d0558a', '#ee7fae', '#f9a8c9'], ['#5b3a9e', '#7f5bc4', '#9b7ee0']];
+        for (var c = 0; c < 4; c++) {
+            var g = el(defs, 'linearGradient', { id: 'wc' + c, x1: 0, y1: 0, x2: 1, y2: 0 });
+            el(g, 'stop', { offset: 0, 'stop-color': cols[c][0] });
+            el(g, 'stop', { offset: 0.4, 'stop-color': cols[c][2] });
+            el(g, 'stop', { offset: 0.6, 'stop-color': cols[c][1] });
+            el(g, 'stop', { offset: 1, 'stop-color': cols[c][0] });
+        }
+        // gyertyák balról jobbra 1–4.; a 3. rózsaszín (Gaudete), a többi lila
+        var xs = [25, 55, 85, 115], cx = 70, cy = 96, rx = 50, ry = 19, hgt = 40, w = 9.6;
+        for (var k = 0; k < 4; k++) {
+            var x = xs[k], u = (x - cx) / rx, by = cy - ry * Math.sqrt(Math.max(0, 1 - u * u)) + 3, top = by - hgt;
+            var on = k < lit;
+            if (on) el(svg, 'circle', { cx: x, cy: top - 8, r: 21, fill: 'url(#wg)', 'class': 'wglow' });
+            // test + fényes csík + a viasz teteje és egy csorgás
+            el(svg, 'rect', { x: x - w / 2, y: top, width: w, height: hgt, rx: 1.4, fill: 'url(#wc' + k + ')' });
+            el(svg, 'ellipse', { cx: x, cy: top, rx: w / 2, ry: 2, fill: cols[k][2] });
+            el(svg, 'ellipse', { cx: x, cy: top + 0.2, rx: w / 2 - 1.4, ry: 1.2, fill: on ? '#fff0c4' : cols[k][1] });
+            el(svg, 'path', { d: 'M' + (x - 2.6) + ' ' + (top + 1) + 'v' + (4 + (k % 2) * 3) + 'q1.1 1.6 2.2 0v-4.2z', fill: cols[k][2], opacity: 0.8 });
+            el(svg, 'path', { d: 'M' + x + ' ' + (top - 0.5) + 'q0.5 -2.2 0.2 -3.6', stroke: '#2c2323', 'stroke-width': 1.1, 'stroke-linecap': 'round', fill: 'none' });
+            if (on) {
+                var f = el(svg, 'g', { 'class': 'wflame' });
+                var wx = x + 0.2, wy = top - 3;
+                el(f, 'path', { d: 'M' + wx + ' ' + (wy - 17) + 'C' + (wx + 2) + ' ' + (wy - 12) + ' ' + (wx + 5.6) + ' ' + (wy - 8) + ' ' + (wx + 4.8) + ' ' + (wy - 3.6) + 'C' + (wx + 4.2) + ' ' + (wy - 0.4) + ' ' + (wx + 1.8) + ' ' + wy + ' ' + wx + ' ' + wy + 'C' + (wx - 1.8) + ' ' + wy + ' ' + (wx - 4.2) + ' ' + (wy - 0.4) + ' ' + (wx - 4.8) + ' ' + (wy - 3.6) + 'C' + (wx - 5.6) + ' ' + (wy - 8) + ' ' + (wx - 2) + ' ' + (wy - 12) + ' ' + wx + ' ' + (wy - 17) + 'Z', fill: 'url(#wf)' });
+                el(f, 'path', { d: 'M' + wx + ' ' + (wy - 10) + 'C' + (wx + 1.4) + ' ' + (wy - 7) + ' ' + (wx + 2.6) + ' ' + (wy - 4.6) + ' ' + (wx + 2) + ' ' + (wy - 2.4) + 'C' + (wx + 1.6) + ' ' + (wy - 0.8) + ' ' + (wx + 0.6) + ' ' + wy + ' ' + wx + ' ' + wy + 'C' + (wx - 0.6) + ' ' + wy + ' ' + (wx - 1.6) + ' ' + (wy - 0.8) + ' ' + (wx - 2) + ' ' + (wy - 2.4) + 'C' + (wx - 2.6) + ' ' + (wy - 4.6) + ' ' + (wx - 1.4) + ' ' + (wy - 7) + ' ' + wx + ' ' + (wy - 10) + 'Z', fill: '#fff6c8' });
+                el(f, 'ellipse', { cx: wx, cy: wy - 1.6, rx: 1.5, ry: 1.9, fill: '#7fb4ff', opacity: 0.55 });
+            }
+        }
+        box.appendChild(img('season/wreath-front.svg'));
+        document.body.appendChild(box);
+        scenery.push(box);
+    }
+
+    function buildScenery() {
+        var ground = document.createElement('div');
+        ground.id = 'season-ground';
+        ground.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(ground);
+        scenery.push(ground);
+        if (info.wreath > 0) buildWreath(info.wreath);
     }
 
     // --- Köszöntő-kártya ---
@@ -139,9 +252,11 @@
         if (active()) {
             root.setAttribute('data-season', info.preset);
             root.setAttribute('data-season-kind', info.kind);
+            if (info.winter) root.setAttribute('data-season-winter', ''); else root.removeAttribute('data-season-winter');
         } else {
             root.removeAttribute('data-season');
             root.removeAttribute('data-season-kind');
+            root.removeAttribute('data-season-winter');
         }
         if (document.body) { buildFx(); }
         syncButton();
@@ -162,7 +277,7 @@
         consoleGreeting();
     });
     document.addEventListener('themechange', function () {
-        var was = !!fx || !!chip;
+        var was = !!fx || !!chip || scenery.length > 0;
         apply();
         if (active() && !was) showChip(); else if (!active()) clearChip();
     });

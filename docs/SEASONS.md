@@ -24,6 +24,15 @@ háttérátmenet, néhány hulló/emelkedő emoji-dísz és egy rövid köszönt
   prioritásnál a rövidebb időszak.
 - A **Buzi** téma saját szivárványos világot hoz: ott az ünnepi téma szünetel.
 
+## Téli díszlet (advent, Mikulás, karácsony)
+Ezekhez az előbeállításokhoz (`PRESETS[...].winter`) összetettebb, rajzolt díszlet tartozik (a `<html>` elemen `data-season-winter`):
+- **Hó:** puha fehér pelyhek és hatágú kristályok hullanak (nem emoji); a nagyobb pehely gyorsabb és élesebb (mélységhatás). Csökkentett mozgásnál és adattakarékos módban nem hullik.
+- **Hótakaró** a képernyő alján (`#season-ground`), rajta két fenyőfa (csak széles képernyőn). Nem fogja el a kattintást, a lap alján extra térköz van.
+- **Jégcsapok** a kártyákon (`.card`, `.custom-card`, `.highlight-box`, `.event-card-modern`): fent hósapka és befelé lógó jégcsapok, lent kifelé lógók (a `overflow: hidden` kártyákon a lenti levágódhat).
+- **Fenyőfüzér** a navigáció alatt (bogyókkal, hóval).
+- **Adventi koszorú** jobbra lent (`#season-wreath`): az első adventi vasárnaptól december 24-ig, annyi égő gyertyával, ahányadik hét van (`adventWeek`; 3. rózsaszín, a többi lila). Mikulás és Luca-nap alatt is látszik, szentestén mind a négy ég.
+- A rajzok a `public/season/` mappában vannak (SVG: jégcsap hosszú és rövid, hósapka, hótakaró, füzér, fenyő, hópehely-kristály, a koszorú hátsó és elülső fele). **Ezeket a `tools/build-season-art.py` állítja elő** (rögzített véletlenmaggal, `python3 tools/build-season-art.py`), a szerkesztéshez ezt kell módosítani, nem a kész SVG-ket. A koszorú két rétege közé a `season-theme.js` rajzolja a gyertyákat és a lángokat az adventi héthez igazodva. Minden rajz benne van az Életút offline listájában (`sw.js`), új fájlnál ott is fel kell venni.
+
 ## Ünnepi igék (events.html)
 | Készlet (`verses-seasonal.json` kulcs) | Mikor |
 |---|---|
