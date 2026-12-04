@@ -189,12 +189,36 @@
 
     // ---------- betöltés ----------
     var community = doc.getElementById('st-community');
-    if (community) {
-        fetch('/api/stats/test')
-            .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+    // A közösségi összesítő megtekintése „nem vagyok robot” ellenőrzéssel védett (captcha.js, a szerver az X-Captcha-Token fejlécet várja)
+    function loadCommunity() {
+        clear(community);
+        var gate = window.MFSZCaptcha
+            ? window.MFSZCaptcha.solve(community, 'stats-view', 'Igazold, hogy nem vagy robot, és megmutatjuk a közösségi összesítőt.')
+            : Promise.resolve('');
+        gate.then(function (tok) {
+            clear(community); community.appendChild(el('p', 'text-muted', 'Betöltés…'));
+            return fetch('/api/stats/test', { headers: tok ? { 'X-Captcha-Token': tok } : {} });
+        })
+            .then(function (r) {
+                if (r.status === 403) { var e = new Error('captcha'); e.captcha = true; throw e; }
+                if (!r.ok) throw new Error('status ' + r.status);
+                return r.json();
+            })
             .then(function (a) { renderCommunity(community, a); })
-            .catch(function () { clear(community); community.appendChild(el('p', 'text-muted', 'A közösségi összesítő most nem érhető el.')); });
+            .catch(function (e) {
+                clear(community);
+                community.appendChild(el('p', 'text-muted', e && e.captcha
+                    ? 'A „nem vagyok robot” ellenőrzés nem sikerült vagy lejárt.'
+                    : e && e.message === 'captcha' ? 'A „nem vagyok robot” ellenőrzés nem töltődött be (tiltja valamilyen böngészőbővítmény?).'
+                    : 'A közösségi összesítő most nem érhető el.'));
+                if (e && (e.captcha || e.message === 'captcha')) {
+                    var retry = el('button', 'btn btn-outline-primary btn-sm', 'Újrapróbálom'); retry.type = 'button';
+                    retry.addEventListener('click', loadCommunity);
+                    community.appendChild(retry);
+                }
+            });
     }
+    if (community) loadCommunity();
 
     var health = doc.getElementById('st-health');
     if (health) {

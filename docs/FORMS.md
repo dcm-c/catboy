@@ -108,3 +108,7 @@ A webhook nem tud gombokat adni, ezért a linkek az üzenet szövegében vannak.
 - Mindegyik kép végigmegy a tartalom-ellenőrzésen és a metaadat-törlésen, és (ha be van kapcsolva) a képi előszűrésen: egyetlen „unsafe” az egész beküldést elutasítja.
 - A galérián a poszt több képes kártyaként jelenik meg (mint a Reddit-posztok), a modálban lapozható. Ha a képek egyike sem tölthető be, a kártya eltűnik; ha a feloldott URL-ek bármelyike hibás vagy lejáró, a Worker az egész posztot kihagyja (félkész poszt nem jelenik meg).
 - Ingyenes keret / CPU: a 8 MB-os összméretkorlát a Discord feltöltési korlátja és az ingyenes csomag CPU-ideje miatt van; ha a naplóban „exceeded CPU” hibát látsz, csökkentsd az `IMAGE_MAX_TOTAL` (`src/forms.js`) értékét.
+
+## A Turnstile más végpontokon
+
+Ugyanez a kulcspár védi a teszt-beküldést (`POST /api/submit`) és a közösségi összesítő megtekintését (`GET /api/stats/test`) is: `public/captcha.js` (kliens) és `captchaGate` a `src/stats.js`-ben. Részletek: `docs/ANALYTICS.md`, „Nem vagyok robot”.

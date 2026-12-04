@@ -1963,3 +1963,9 @@ footer {
 .gallery-pager-dots { padding: 0 4px; opacity: .6; }
 .gallery-pager-info { flex-basis: 100%; text-align: center; font-size: .85rem; opacity: .75; }
 @media (min-width: 576px) { .gallery-pager-info { flex-basis: auto; margin-left: 10px; } }
+
+/* „Nem vagyok robot” (captcha.js): a statisztika megtekintésénél és az Értékteszt beküldésénél */
+.mfsz-captcha { margin: .75rem 0; }
+.mfsz-captcha-label { margin: 0 0 .5rem; font-weight: 600; }
+.mfsz-captcha-widget:empty { display: none; }
+.mfsz-captcha-error { margin: .5rem 0 0; color: #b3261e; font-size: .92rem; }

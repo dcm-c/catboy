@@ -163,6 +163,10 @@
             det.appendChild(pre);
             form.appendChild(det);
 
+            // „Nem vagyok robot”: csak akkor töltődik be, ha a hozzájárulást bejelölted (addig a Cloudflare-hez sem megy kérés)
+            var capSlot = el('div', 'mb-2'), cap = null;
+            form.appendChild(capSlot);
+
             var row = el('div', 'd-flex flex-wrap gap-2');
             var go = el('button', 'btn btn-primary-custom', 'Beküldés névtelenül'); go.type = 'button'; go.id = 'et-stat-send'; go.disabled = true;
             go.setAttribute('data-an', 'ertek:stat-kuldes');
@@ -170,12 +174,23 @@
             form.appendChild(row);
             var msg = el('p', 'et-hint', ''); msg.setAttribute('aria-live', 'polite');
             form.appendChild(msg);
-            cb.addEventListener('change', function () { go.disabled = !cb.checked; });
+            cb.addEventListener('change', function () {
+                go.disabled = !cb.checked;
+                if (cb.checked && !cap && root.MFSZCaptcha) cap = root.MFSZCaptcha.mount(capSlot, 'stats-submit', 'Igazold, hogy nem vagy robot:');
+            });
             go.addEventListener('click', function () {
                 if (!cb.checked) return;
-                go.disabled = true; msg.textContent = 'Küldés…';
-                fetch(SUBMIT_URL, { method: 'POST', body: key, headers: { 'Content-Type': 'text/plain;charset=UTF-8' } })
+                go.disabled = true; msg.textContent = 'Ellenőrzés…';
+                var ready = cap ? cap.ready : Promise.resolve(false);
+                ready.then(function (need) {
+                    if (need && !cap.token()) { var ce = new Error('captcha'); ce.apiMessage = cap.failed ? 'A „nem vagyok robot” ellenőrzés nem töltődött be.' : 'Előbb jelöld be a „nem vagyok robot” mezőt.'; throw ce; }
+                    msg.textContent = 'Küldés…';
+                    var headers = { 'Content-Type': 'text/plain;charset=UTF-8' };
+                    if (need) headers['X-Captcha-Token'] = cap.token();
+                    return fetch(SUBMIT_URL, { method: 'POST', body: key, headers: headers });
+                })
                     .then(function (res) {
+                        if (cap) cap.reset();   // a token egyszer használható
                         if (res.status === 429) { var er = new Error('429'); er.apiMessage = 'Túl sok beküldés érkezett erről a hálózatról, próbáld később.'; throw er; }
                         if (!res.ok) return apiFail(res, 'A beküldés most nem sikerült.');
                         sent[key] = true; renderForm(); loadCompare();
@@ -196,13 +211,21 @@
         var out = el('div', 'et-cmp mt-3'); out.setAttribute('aria-live', 'polite');
         body.appendChild(out);
 
+        // A közösségi összesítő megtekintése „nem vagyok robot” ellenőrzéssel védett: a widget a gombnyomás után jelenik meg
         function loadCompare() {
             while (out.firstChild) out.removeChild(out.firstChild);
-            out.appendChild(el('p', 'et-hint', 'Betöltés…'));
-            fetch(TEST_URL)
+            var gate = root.MFSZCaptcha ? root.MFSZCaptcha.solve(out, 'stats-view', 'Igazold, hogy nem vagy robot, és megmutatjuk az összehasonlítást:') : Promise.resolve('');
+            gate.then(function (tok) {
+                while (out.firstChild) out.removeChild(out.firstChild);
+                out.appendChild(el('p', 'et-hint', 'Betöltés…'));
+                return fetch(TEST_URL, { headers: tok ? { 'X-Captcha-Token': tok } : {} });
+            })
                 .then(function (res) { return res.ok ? res.json() : apiFail(res, 'A közösségi összesítő most nem érhető el.'); })
                 .then(function (agg) { renderCompare(out, kind, payload, agg); })
-                .catch(function (e) { while (out.firstChild) out.removeChild(out.firstChild); out.appendChild(el('p', 'et-hint', netMessage(e))); });
+                .catch(function (e) {
+                    while (out.firstChild) out.removeChild(out.firstChild);
+                    out.appendChild(el('p', 'et-hint', e && e.message === 'captcha' ? 'A „nem vagyok robot” ellenőrzés nem töltődött be (tiltja valamilyen böngészőbővítmény?).' : netMessage(e)));
+                });
         }
         cmpBtn.addEventListener('click', loadCompare);
     }

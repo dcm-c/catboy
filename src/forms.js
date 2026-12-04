@@ -484,4 +484,7 @@ export async function handleForms(request, env, url) {
     return reply(ref ? { ok: true, message: KINDS[kind].success, ref } : { ok: true, message: KINDS[kind].success });
 }
 
+// A statisztika-végpontok (src/stats.js) ugyanezt az ellenőrzést használják a teszt-beküldésnél és a közösségi összesítő megtekintésénél
+export { verifyCaptcha, captchaReady };
+
 export const _internals = { screenText, normalizeLink, inspectImage, makeRef, clean, defang, KINDS, WEBHOOK_RE, RATE_LIMIT, MIN_FILL_MS };
