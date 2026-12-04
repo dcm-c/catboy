@@ -349,44 +349,52 @@ html[data-bs-theme="dark"] .season-chip {
     left: 0;
     right: 0;
     bottom: 0;
-    height: 44px;
+    height: 50px;
     z-index: 1021;
     pointer-events: none;
-    background: url("season/snow-ground.svg") repeat-x left bottom / 400px 44px;
-    filter: drop-shadow(0 -2px 3px rgba(90, 130, 180, 0.22));
+    background: url("season/snow-ground.svg") repeat-x left bottom / 480px 50px;
+    filter: drop-shadow(0 -2px 3px rgba(90, 130, 180, 0.2));
 }
 
-/* Fenyőfák a hótakarón (csak széles képernyőn) */
-@media (min-width: 992px) {
+/* Fenyőfák a hótakarón: csak olyan széles képernyőn, ahol a tartalom két oldalán van hely, hogy ne takarjanak szöveget */
+@media (min-width: 1500px) {
     #season-ground::before,
     #season-ground::after {
         content: "";
         position: absolute;
-        bottom: 12px;
-        width: 56px;
-        height: 84px;
+        bottom: 16px;
+        width: 72px;
+        height: 108px;
         background: url("season/fir.svg") center bottom / contain no-repeat;
     }
-    #season-ground::before { left: 92px; }
-    #season-ground::after { right: 170px; transform: scale(1.25); transform-origin: bottom center; }
+    #season-ground::before { left: 110px; }
+    #season-ground::after { right: 200px; transform: scale(1.2); transform-origin: bottom center; }
 }
 
 /* A lap alja ne maradjon a hó alatt */
-html[data-season-winter] body { padding-bottom: 34px; }
+html[data-season-winter] body { padding-bottom: 38px; }
 
-/* Adventi koszorú jobbra lent, a hó fölött */
+/* Adventi koszorú jobbra lent, a hó fölött: három egymásra rakott réteg (hátsó fél, gyertyák, elülső fél) */
 #season-wreath {
     position: fixed;
-    right: 14px;
-    bottom: 22px;
-    width: 112px;
-    height: 105px;
+    right: 12px;
+    bottom: 16px;
+    width: 132px;
+    height: 132px;
     z-index: 1022;
     pointer-events: none;
-    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.28));
+}
+#season-wreath > img,
+#season-wreath > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
 }
 @media (max-width: 575.98px) {
-    #season-wreath { width: 82px; height: 77px; right: 8px; bottom: 16px; }
+    #season-wreath { width: 92px; height: 92px; right: 6px; bottom: 12px; }
 }
 #season-wreath .wflame {
     transform-box: fill-box;
@@ -396,12 +404,12 @@ html[data-season-winter] body { padding-bottom: 34px; }
 #season-wreath .wflame:nth-of-type(2n) { animation-duration: 1.2s; animation-delay: -0.4s; }
 #season-wreath .wglow { animation: season-glow 2.4s ease-in-out infinite alternate; }
 @keyframes season-flame {
-    0% { transform: scale(1, 1) rotate(-2deg); }
-    50% { transform: scale(0.94, 1.1) rotate(2deg); }
-    100% { transform: scale(1.04, 0.96) rotate(-1deg); }
+    0% { transform: scale(1, 1) rotate(-2.5deg); }
+    50% { transform: scale(0.92, 1.1) rotate(2deg); }
+    100% { transform: scale(1.05, 0.95) rotate(-1deg); }
 }
 @keyframes season-glow {
-    from { opacity: 0.65; }
+    from { opacity: 0.7; }
     to { opacity: 1; }
 }
 
@@ -412,8 +420,8 @@ html[data-season-winter] .navbar-glass::after {
     left: 0;
     right: 0;
     top: 100%;
-    height: 24px;
-    background: url("season/garland.svg") repeat-x left top / 120px 34px;
+    height: 34px;
+    background: url("season/garland.svg") repeat-x left top / 120px 35px;
     pointer-events: none;
 }
 
@@ -424,26 +432,26 @@ html[data-season-winter] :is(.card.card, .custom-card.custom-card, .highlight-bo
 html[data-season-winter] :is(.card.card, .custom-card.custom-card, .highlight-box.highlight-box, .event-card-modern.event-card-modern)::before {
     content: "";
     position: absolute;
-    top: -4px;
-    left: 16px;
-    right: 16px;
-    height: 36px;
+    top: -5px;
+    left: 14px;
+    right: 14px;
+    height: 28px;
     z-index: 3;
     pointer-events: none;
     background:
-        url("season/snowcap.svg") repeat-x left top / 80px 16px,
-        url("season/icicles.svg") repeat-x left 12px top 10px / 96px 22px;
+        url("season/snowcap.svg") repeat-x left top / 96px 16px,
+        url("season/icicles-short.svg") repeat-x left 14px top 8px / 240px 22px;
 }
 html[data-season-winter] :is(.card.card, .custom-card.custom-card, .highlight-box.highlight-box)::after {
     content: "";
     position: absolute;
-    top: calc(100% - 5px);
+    top: calc(100% - 4px);
     left: 22px;
     right: 22px;
-    height: 28px;
+    height: 42px;
     z-index: 3;
     pointer-events: none;
-    background: url("season/icicles.svg") repeat-x left top / 96px 28px;
+    background: url("season/icicles.svg") repeat-x left top / 216px 47px;
 }
 /* a belül elrejtett túlfolyású kártyáknál a lenti jégcsapok levágódnának: ott csak a felső dísz marad */
 

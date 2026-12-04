@@ -31,7 +31,7 @@ Ezekhez az előbeállításokhoz (`PRESETS[...].winter`) összetettebb, rajzolt 
 - **Jégcsapok** a kártyákon (`.card`, `.custom-card`, `.highlight-box`, `.event-card-modern`): fent hósapka és befelé lógó jégcsapok, lent kifelé lógók (a `overflow: hidden` kártyákon a lenti levágódhat).
 - **Fenyőfüzér** a navigáció alatt (bogyókkal, hóval).
 - **Adventi koszorú** jobbra lent (`#season-wreath`): az első adventi vasárnaptól december 24-ig, annyi égő gyertyával, ahányadik hét van (`adventWeek`; 3. rózsaszín, a többi lila). Mikulás és Luca-nap alatt is látszik, szentestén mind a négy ég.
-- A rajzok a `public/season/` mappában vannak (SVG: jégcsap, hósapka, hótakaró, füzér, fenyő, kristály), a koszorút a `season-theme.js` rajzolja. Mind benne van az Életút offline listájában.
+- A rajzok a `public/season/` mappában vannak (SVG: jégcsap hosszú és rövid, hósapka, hótakaró, füzér, fenyő, hópehely-kristály, a koszorú hátsó és elülső fele). **Ezeket a `tools/build-season-art.py` állítja elő** (rögzített véletlenmaggal, `python3 tools/build-season-art.py`), a szerkesztéshez ezt kell módosítani, nem a kész SVG-ket. A koszorú két rétege közé a `season-theme.js` rajzolja a gyertyákat és a lángokat az adventi héthez igazodva. Minden rajz benne van az Életút offline listájában (`sw.js`), új fájlnál ott is fel kell venni.
 
 ## Ünnepi igék (events.html)
 | Készlet (`verses-seasonal.json` kulcs) | Mikor |

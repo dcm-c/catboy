@@ -172,4 +172,17 @@ test('a téli rajzok az Életút offline listájában vannak (sw.js)', () => {
     const sw = fs.readFileSync(pub('sw.js'), 'utf8');
     const css = fs.readFileSync(pub('season.css'), 'utf8');
     for (const m of css.matchAll(/url\("season\/([^"]+)"\)/g)) assert.ok(sw.includes("'/season/" + m[1] + "'"), m[1]);
+    // a season-theme.js által betöltött rajzok (koszorú) is
+    const js = fs.readFileSync(pub('season-theme.js'), 'utf8');
+    const files = [...js.matchAll(/'season\/([a-z-]+\.svg)'/g)].map(m => m[1]);
+    assert.ok(files.length >= 2);
+    for (const f of files) { assert.ok(fs.existsSync(pub('season/' + f)), f); assert.ok(sw.includes("'/season/" + f + "'"), f); }
+});
+
+test('a rajzok SVG-k, külső hivatkozás és script nélkül', () => {
+    for (const f of fs.readdirSync(pub('season'))) {
+        const t = fs.readFileSync(pub('season/' + f), 'utf8');
+        assert.match(t, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, f);
+        assert.doesNotMatch(t, /<script|href=|xlink|<image|javascript:|onload/i, f);
+    }
 });
