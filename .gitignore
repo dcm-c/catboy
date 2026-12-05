@@ -5,4 +5,5 @@
 .env*
 !.env.example
 node_modules/.mf/cf.json
-.qudo
+.qudo__pycache__/
+*.pyc
