@@ -88,30 +88,34 @@
         return Date.UTC(y, month - 1, day) + 13 * DAY;
     }
 
-    // Megjelenítési előbeállítások (a színeket a season.css adja az azonos nevű data-season értékhez).
-    // fx: a hulló/emelkedő/villogó díszek emojijai; motion: 'fall' | 'rise' | 'twinkle'; fx nélkül csak a színvilág változik.
+    // Megjelenítési előbeállítások (a színeket és a rajzok elérését a season.css adja az azonos nevű data-season értékhez).
+    // fx: a gomb/köszöntő emojija (és a nem rajzolt témák hulló emojijai); motion: 'fall' | 'rise' | 'twinkle'; fx nélkül csak a színvilág változik.
+    // scene: rajzolt díszlet (hulló elemek, díszsor a navigáció alatt, kártyaszegélyek, alsó sáv: public/season/<név>-*.svg),
+    // emblem: sarokdísz (public/season/<név>-emblem.svg); a rajzokat a tools/build-holiday-art.py készíti.
+    // winter: téli díszlet (igazi hópelyhek, hótakaró a képernyő alján, jégcsapok a kártyákon, fenyőfüzér, fenyőfák, adventi koszorú).
     var PRESETS = {
-        ujev: { fx: ['🎆', '✨', '🥂', '🎊'], motion: 'twinkle' },
-        vizkereszt: { fx: ['⭐', '✨', '🌟'], motion: 'fall' },
-        // winter: téli díszlet (igazi hópelyhek, hótakaró a képernyő alján, jégcsapok a kártyákon, fenyőfüzér, fenyőfák)
+        ujev: { fx: ['🎆', '✨', '🥂', '🎊'], motion: 'twinkle', scene: true, emblem: true },
+        vizkereszt: { fx: ['⭐', '✨', '🌟'], motion: 'fall', scene: true, emblem: true },
         karacsony: { fx: [], motion: 'fall', winter: true },
         mikulas: { fx: [], motion: 'fall', winter: true },
         advent: { fx: [], motion: 'fall', winter: true },
-        farsang: { fx: ['🎭', '🎉', '🎊', '🎈'], motion: 'fall' },
+        farsang: { fx: ['🎭', '🎉', '🎊', '🎈'], motion: 'fall', scene: true, emblem: true },
         nagyboj: { fx: [], motion: null },
-        nagypentek: { fx: [], motion: null },
-        viragvasarnap: { fx: ['🌿', '🌱', '🍃'], motion: 'fall' },
-        husvet: { fx: ['🥚', '🐣', '🌷', '🌸'], motion: 'fall' },
-        felmenny: { fx: ['☁️', '🕊️', '☁️'], motion: 'rise' },
-        punkosd: { fx: ['🔥', '🕊️', '✨'], motion: 'rise' },
-        urnapja: { fx: ['🌸', '🌼', '🌺'], motion: 'fall' },
-        nemzeti: { fx: ['🇭🇺', '🏵️'], motion: 'fall' },
-        majalis: { fx: ['🌷', '🌼', '🍃'], motion: 'fall' },
-        maria: { fx: ['🌹', '🤍', '🌾'], motion: 'fall' },
-        reformacio: { fx: [], motion: null },
-        emlekezes: { fx: [], motion: null },
-        marton: { fx: ['🍂', '🏮', '🍇'], motion: 'fall' },
-        pride: { fx: ['🌈', '🏳️‍🌈', '🏳️‍⚧️', '💖', '🩷', '💙'], motion: 'fall' }
+        nagypentek: { fx: [], motion: null, emblem: true },
+        viragvasarnap: { fx: ['🌿', '🌱', '🍃'], motion: 'fall', scene: true, emblem: true },
+        husvet: { fx: ['🥚', '🐣', '🌷', '🌸'], motion: 'fall', scene: true, emblem: true },
+        felmenny: { fx: ['☁️', '🕊️', '☁️'], motion: 'rise', scene: true, emblem: true },
+        punkosd: { fx: ['🔥', '🕊️', '✨'], motion: 'rise', scene: true, emblem: true },
+        urnapja: { fx: ['🌸', '🌼', '🌺'], motion: 'fall', scene: true, emblem: true },
+        nemzeti: { fx: ['🇭🇺', '🏵️'], motion: 'fall', scene: true, emblem: true },
+        allamalapitas: { fx: ['🎆', '🇭🇺', '🎇'], motion: 'twinkle', scene: true, emblem: true },
+        forradalom: { fx: [], motion: null, emblem: true },
+        majalis: { fx: ['🌷', '🌼', '🍃'], motion: 'fall', scene: true, emblem: true },
+        maria: { fx: ['🌹', '🤍', '🌾'], motion: 'fall', scene: true, emblem: true },
+        reformacio: { fx: [], motion: null, emblem: true },
+        emlekezes: { fx: [], motion: null, emblem: true },
+        marton: { fx: ['🍂', '🏮', '🍇'], motion: 'fall', scene: true, emblem: true },
+        pride: { fx: ['🌈', '🏳️‍🌈', '🏳️‍⚧️', '💖', '🩷', '💙'], motion: 'fall', scene: true, emblem: true }
     };
 
     var PRIO_DAY = 100, PRIO_PRIDE = 50, PRIO_PERIOD = 40, PRIO_LENT = 30;
@@ -159,8 +163,8 @@
         add('majus-1', 'A munka ünnepe', 'majalis', 'state', D(5, 1), null, { greeting: 'Boldog május elsejét, a munka ünnepét! 🌷' });
         add('pride', 'Pride hónap', 'pride', 'pride', D(6, 1), D(6, 30), { prio: PRIO_PRIDE, greeting: 'Boldog Pride hónapot! 🏳️‍🌈' });
         add('nagyboldogasszony', 'Nagyboldogasszony', 'maria', 'christian', D(8, 15), null, { greeting: 'Áldott Nagyboldogasszony napját! 🌹' });
-        add('allamalapitas', 'Államalapítás ünnepe (Szent István)', 'nemzeti', 'both', D(8, 20), null, { fx: ['🎆', '🇭🇺', '🎇'], motion: 'twinkle', greeting: 'Boldog Szent István-napot és államalapítás ünnepét! 🎆' });
-        add('oktober-23', 'Nemzeti ünnep (1956)', 'nemzeti', 'state', D(10, 23), null, { solemn: true, greeting: '1956. október 23.: emlékezés és szabadság. 🇭🇺' });
+        add('allamalapitas', 'Államalapítás ünnepe (Szent István)', 'allamalapitas', 'both', D(8, 20), null, { greeting: 'Boldog Szent István-napot és államalapítás ünnepét! 🎆' });
+        add('oktober-23', 'Nemzeti ünnep (1956)', 'forradalom', 'state', D(10, 23), null, { solemn: true, greeting: '1956. október 23.: emlékezés és szabadság. 🇭🇺' });
         add('reformacio', 'Reformáció emléknapja', 'reformacio', 'christian', D(10, 31), null, { solemn: true, greeting: 'A reformáció emléknapja.' });
         add('mindenszentek', 'Mindenszentek', 'emlekezes', 'both', D(11, 1), null, { solemn: true, greeting: 'Mindenszentek: emlékezés. 🕯️' });
         add('halottak-napja', 'Halottak napja', 'emlekezes', 'christian', D(11, 2), null, { solemn: true, greeting: 'Halottak napja: emlékezés. 🕯️' });
@@ -199,13 +203,13 @@
         var out = {
             id: e.id, name: e.name, preset: e.preset, kind: e.kind, solemn: !!e.solemn, quiet: !!e.quiet,
             greeting: e.greeting || '', fx: e.fx || p.fx || [], motion: e.motion || p.motion || null, count: p.count || 14,
-            winter: !!p.winter, wreath: adventWeekOfDay(day)
+            winter: !!p.winter, scene: !!p.scene, emblem: !!p.emblem, wreath: adventWeekOfDay(day)
         };
         if (e.id === 'advent') {
             var week = Math.floor((day - e.start) / (7 * DAY)) + 1;
             out.greeting = 'Adventi időszak, ' + week + '. hét ' + new Array(Math.min(week, 4) + 1).join('🕯️');
         }
-        if (out.solemn) out.fx = [];
+        if (out.solemn) { out.fx = []; out.scene = false; }       // csendes napon csak az álló sarokdísz marad
         return out;
     }
 

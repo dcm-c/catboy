@@ -170,8 +170,12 @@ test('a téli előbeállításoknak nincs emoji-hópelyhük (igazi pelyhek jönn
 
 test('a téli rajzok az Életút offline listájában vannak (sw.js)', () => {
     const sw = fs.readFileSync(pub('sw.js'), 'utf8');
-    const css = fs.readFileSync(pub('season.css'), 'utf8');
-    for (const m of css.matchAll(/url\("season\/([^"]+)"\)/g)) assert.ok(sw.includes("'/season/" + m[1] + "'"), m[1]);
+    // csak a téli rajzok előre töltöttek; az ünnepenkénti rajzokat (a season.css generált blokkjai) a sw.js a használatkor menti (STATIC_DIRS)
+    const css = fs.readFileSync(pub('season.css'), 'utf8').split('/* --- Ünnepenkénti díszlet')[0];
+    const winterFiles = [...css.matchAll(/url\("season\/([^"]+)"\)/g)];
+    assert.ok(winterFiles.length >= 5);
+    for (const m of winterFiles) assert.ok(sw.includes("'/season/" + m[1] + "'"), m[1]);
+    assert.match(sw, /STATIC_DIRS = [^\n]*season/);
     // a season-theme.js által betöltött rajzok (koszorú) is
     const js = fs.readFileSync(pub('season-theme.js'), 'utf8');
     const files = [...js.matchAll(/'season\/([a-z-]+\.svg)'/g)].map(m => m[1]);
@@ -185,4 +189,56 @@ test('a rajzok SVG-k, külső hivatkozás és script nélkül', () => {
         assert.match(t, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, f);
         assert.doesNotMatch(t, /<script|href=|xlink|<image|javascript:|onload/i, f);
     }
+});
+
+
+test('minden rajzolt ünnepnek megvan a hat rajza és a CSS-blokkja, a sarokdíszes ünnepeknek a sarokdísz', () => {
+    const css = fs.readFileSync(pub('season.css'), 'utf8');
+    const names = Object.keys(S.PRESETS);
+    let scenes = 0, emblems = 0;
+    for (const n of names) {
+        const p = S.PRESETS[n];
+        assert.ok(!(p.scene && p.winter), n + ': a téli és a rajzolt díszlet kizárja egymást');
+        if (p.scene) {
+            scenes++;
+            for (const k of ['sprites', 'garland', 'cap', 'hang', 'ground']) {
+                assert.ok(fs.existsSync(pub('season/' + n + '-' + k + '.svg')), n + '-' + k);
+                assert.ok(css.includes('season/' + n + '-' + k + '.svg'), n + '-' + k + ' a CSS-ben');
+            }
+            assert.ok(css.includes('html[data-season="' + n + '"] {\n    --sc-sprites'), n + ' változóblokk');
+            assert.ok(p.fx.length && p.motion, n + ': hulló elemek kellenek');
+        }
+        if (p.emblem) { emblems++; assert.ok(fs.existsSync(pub('season/' + n + '-emblem.svg')), n + '-emblem'); }
+    }
+    assert.ok(scenes >= 13 && emblems >= 17, scenes + ' / ' + emblems);
+    // a sprite-lap négy 32x32-es mező
+    for (const n of names.filter(x => S.PRESETS[x].scene)) assert.match(fs.readFileSync(pub('season/' + n + '-sprites.svg'), 'utf8'), /viewBox="0 0 128 32"/, n);
+    // a csempék nyújthatók (a CSS `round` ismétlése miatt), különben hézag marad közöttük
+    for (const f of fs.readdirSync(pub('season')).filter(x => /-(cap|hang|garland|ground)\.svg$/.test(x) && !/^(snow|icicles|garland)/.test(x)))
+        assert.match(fs.readFileSync(pub('season/' + f), 'utf8'), /preserveAspectRatio="none"/, f);
+});
+
+test('csendes napokon csak az álló sarokdísz marad (nincs hulló elem, nincs rajzolt díszlet)', () => {
+    for (const d of ['2026-04-03', '2026-10-23', '2026-10-31', '2026-11-01']) {
+        const r = S.seasonFor(day(d));
+        assert.ok(r && r.solemn && r.emblem && !r.scene && r.fx.length === 0, d + ' ' + (r && r.preset));
+    }
+    // augusztus 20. önálló téma tűzijátékkal, március 15. a kokárdás
+    assert.equal(S.seasonFor(day('2026-08-20')).preset, 'allamalapitas');
+    assert.equal(S.seasonFor(day('2026-03-15')).preset, 'nemzeti');
+    assert.equal(S.seasonFor(day('2026-10-23')).preset, 'forradalom');
+    assert.ok(S.seasonFor(day('2026-08-20')).scene && S.seasonFor(day('2026-08-20')).motion === 'twinkle');
+});
+
+test('az ünnepi oldal-kód: rajzolt sprite és sarokdísz, emoji csak tartalékként', () => {
+    const js = fs.readFileSync(pub('season-theme.js'), 'utf8');
+    assert.match(js, /function buildSprites\(\)/);
+    assert.match(js, /function buildEmblem\(\)/);
+    assert.match(js, /'season\/' \+ info\.preset \+ '-emblem\.svg'/);
+    assert.match(js, /data-season-scene/);
+    const css = fs.readFileSync(pub('season.css'), 'utf8');
+    assert.match(css, /#season-fx span\.sp \{/);
+    assert.match(css, /#season-emblem \{/);
+    assert.match(css, /#season-emblem/); // nyomtatáskor elrejtve
+    assert.match(css, /\[data-season-scene\]/);
 });

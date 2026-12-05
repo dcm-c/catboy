@@ -126,6 +126,20 @@ html[data-season="nemzeti"] {
     --s-bg-dark: linear-gradient(135deg, #241114 0%, #0f1f17 100%);
     --s-bar: linear-gradient(90deg,#cf3f4b 0 33.3%,#ffffff 33.3% 66.6%,#3a8f62 66.6%);
 }
+html[data-season="allamalapitas"] {
+    --s-a: #cf3f4b;
+    --s-b: #3a8f62;
+    --s-bg: linear-gradient(135deg, #fff3f3 0%, #eefaf2 100%);
+    --s-bg-dark: linear-gradient(135deg, #241114 0%, #0f1f17 100%);
+    --s-bar: linear-gradient(90deg,#cf3f4b 0 33.3%,#ffffff 33.3% 66.6%,#3a8f62 66.6%);
+}
+html[data-season="forradalom"] {
+    --s-a: #cf3f4b;
+    --s-b: #3a8f62;
+    --s-bg: linear-gradient(135deg, #fff3f3 0%, #eefaf2 100%);
+    --s-bg-dark: linear-gradient(135deg, #241114 0%, #0f1f17 100%);
+    --s-bar: linear-gradient(90deg,#cf3f4b 0 33.3%,#ffffff 33.3% 66.6%,#3a8f62 66.6%);
+}
 html[data-season="majalis"] {
     --s-a: #d9485f;
     --s-b: #6fb25f;
@@ -189,6 +203,16 @@ html[data-season="pride"] {
     opacity: 0.8;
     will-change: transform;
     user-select: none;
+}
+
+/* Rajzolt elemek: a --sprites lap négy 32x32-es mezőjéből a --v-edik */
+#season-fx span.sp {
+    width: var(--sz);
+    height: var(--sz);
+    font-size: 0;
+    opacity: 0.92;
+    background: var(--sc-sprites) no-repeat 0 0 / calc(var(--sz) * 4) var(--sz);
+    background-position: calc(var(--v) * var(--sz) * -1) 0;
 }
 
 #season-fx[data-motion="fall"] span {
@@ -352,14 +376,14 @@ html[data-bs-theme="dark"] .season-chip {
     height: 50px;
     z-index: 1021;
     pointer-events: none;
-    background: url("season/snow-ground.svg") repeat-x left bottom / 480px 50px;
+    background: var(--sc-ground, url("season/snow-ground.svg") repeat-x left bottom / 480px 50px);
     filter: drop-shadow(0 -2px 3px rgba(90, 130, 180, 0.2));
 }
 
 /* Fenyőfák a hótakarón: csak olyan széles képernyőn, ahol a tartalom két oldalán van hely, hogy ne takarjanak szöveget */
 @media (min-width: 1500px) {
-    #season-ground::before,
-    #season-ground::after {
+    html[data-season-winter] #season-ground::before,
+    html[data-season-winter] #season-ground::after {
         content: "";
         position: absolute;
         bottom: 16px;
@@ -367,15 +391,16 @@ html[data-bs-theme="dark"] .season-chip {
         height: 108px;
         background: url("season/fir.svg") center bottom / contain no-repeat;
     }
-    #season-ground::before { left: 110px; }
-    #season-ground::after { right: 200px; transform: scale(1.2); transform-origin: bottom center; }
+    html[data-season-winter] #season-ground::before { left: 110px; }
+    html[data-season-winter] #season-ground::after { right: 200px; transform: scale(1.2); transform-origin: bottom center; }
 }
 
 /* A lap alja ne maradjon a hó alatt */
-html[data-season-winter] body { padding-bottom: 38px; }
+html:is([data-season-winter], [data-season-scene]) body { padding-bottom: 38px; }
 
 /* Adventi koszorú jobbra lent, a hó fölött: három egymásra rakott réteg (hátsó fél, gyertyák, elülső fél) */
-#season-wreath {
+#season-wreath,
+#season-emblem {
     position: fixed;
     right: 12px;
     bottom: 16px;
@@ -385,8 +410,11 @@ html[data-season-winter] body { padding-bottom: 38px; }
     pointer-events: none;
     filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.28));
 }
+/* a sarokdísz kicsit nagyobb a koszorúnál: a rajz belső margója miatt kisebbnek látszana */
+#season-emblem { width: 150px; height: 150px; right: 6px; bottom: 10px; }
 #season-wreath > img,
-#season-wreath > svg {
+#season-wreath > svg,
+#season-emblem > img {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -395,6 +423,7 @@ html[data-season-winter] body { padding-bottom: 38px; }
 }
 @media (max-width: 575.98px) {
     #season-wreath { width: 92px; height: 92px; right: 6px; bottom: 12px; }
+    #season-emblem { width: 104px; height: 104px; right: 2px; bottom: 10px; }
 }
 #season-wreath .wflame {
     transform-box: fill-box;
@@ -413,66 +442,79 @@ html[data-season-winter] body { padding-bottom: 38px; }
     to { opacity: 1; }
 }
 
+/* Díszlet-változók: a téli (és az ünnepenkénti, lent generált) blokkok töltik ki. cap-up: a sapka/szegély tetejének távolsága a kártya külső élétől */
+html[data-season-winter] {
+    --sc-garland: url("season/garland.svg") repeat-x left top / 360px 37px;
+    --sc-cap: url("season/snowcap.svg") round no-repeat left top / 96px 16px, url("season/icicles-short.svg") round no-repeat left top 7px / 168px 15px;
+    --sc-cap-up: 0px;
+    --sc-cap-h: 26px;
+    --sc-hang: url("season/icicles.svg") round no-repeat left top / 149px 32px;
+    --sc-hang-h: 34px;
+}
+html[data-season-scene] {
+    --sc-cap-up: 8px;
+    --sc-cap-h: 28px;
+    --sc-hang-h: 34px;
+}
+
 /* Fenyőfüzér a navigáció alsó élén (a navbar fixed-top, a füzér a lap tetejére lóg) */
-html[data-season-winter] .navbar-glass::after {
+html:is([data-season-winter], [data-season-scene]) .navbar-glass::after {
     content: "";
     position: absolute;
     left: 0;
     right: 0;
     top: calc(100% - 4px);
     height: 40px;
-    background: url("season/garland.svg") repeat-x left top / 360px 37px;
+    background: var(--sc-garland);
     pointer-events: none;
 }
 
 /* Hósapka és jégcsapok a kártyákon. A kártyák 3 px-es szegélyét a dísz pontosan takarja: a sapka teteje a szegély külső élével esik egybe
    (az abszolút pozíció a belső szélhez, a szegély alá számít, ezért -3px), a lenti jégcsapok a szegély vastagságán belül kezdődnek.
    Fent hósapka és rövid, befelé lógó jégcsapok, lent kifelé lógó jégcsapok. */
-html[data-season-winter] :is(.card.card, .custom-card.custom-card, .highlight-box.highlight-box, .event-card-modern.event-card-modern) {
+html:is([data-season-winter], [data-season-scene]) :is(.card.card, .custom-card.custom-card, .highlight-box.highlight-box, .event-card-modern.event-card-modern) {
     position: relative;
     --season-bw: 3px;
     /* a sor mindkét vége elhalványul: a mintának eleje és vége van, nem vágódik el */
     --season-fade: linear-gradient(90deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
 }
-html[data-season-winter] :is(.card.card, .custom-card.custom-card, .highlight-box.highlight-box, .event-card-modern.event-card-modern)::before {
+html:is([data-season-winter], [data-season-scene]) :is(.card.card, .custom-card.custom-card, .highlight-box.highlight-box, .event-card-modern.event-card-modern)::before {
     content: "";
     position: absolute;
-    top: calc(-1 * var(--season-bw));
+    top: calc(-1 * var(--season-bw) - var(--sc-cap-up));
     left: 14px;
     right: 14px;
-    height: 26px;
+    height: var(--sc-cap-h);
     z-index: 3;
     pointer-events: none;
-    background:
-        url("season/snowcap.svg") round no-repeat left top / 96px 16px,
-        url("season/icicles-short.svg") round no-repeat left top 7px / 168px 15px;
+    background: var(--sc-cap);
     -webkit-mask-image: var(--season-fade);
     mask-image: var(--season-fade);
 }
-html[data-season-winter] :is(.card.card, .custom-card.custom-card, .highlight-box.highlight-box)::after {
+html:is([data-season-winter], [data-season-scene]) :is(.card.card, .custom-card.custom-card, .highlight-box.highlight-box)::after {
     content: "";
     position: absolute;
     top: calc(100% + var(--season-bw) - 2px);
     left: 22px;
     right: 22px;
-    height: 34px;
+    height: var(--sc-hang-h);
     z-index: 3;
     pointer-events: none;
-    background: url("season/icicles.svg") round no-repeat left top / 149px 32px;
+    background: var(--sc-hang);
     -webkit-mask-image: var(--season-fade);
     mask-image: var(--season-fade);
 }
 /* Levágó (overflow: hidden) kártyák: a kívülre lógó dísz levágódna, ezért télen a GYIK-harmonika elemein és az Értékteszt/statisztika
    kártyákon a levágás megszűnik (a belső elemek lekerekítése a kártya belső sugarához igazodik). A harmonikánál a kártyák szorosan
    követik egymást, ott csak a felső hósapka van (lent nincs jégcsap). A .event-card-modern képe miatt marad levágva: ott nincs dísz. */
-html[data-season-winter] :is(.accordion-item.custom-card.custom-card, .et-card.card.card) { overflow: visible; }
-html[data-season-winter] .custom-accordion .accordion-item { overflow: visible; }
-html[data-season-winter] .custom-accordion .accordion-button { border-radius: 17px !important; }
-html[data-season-winter] .accordion-item.custom-card.custom-card::after { content: none; }
+html:is([data-season-winter], [data-season-scene]) :is(.accordion-item.custom-card.custom-card, .et-card.card.card) { overflow: visible; }
+html:is([data-season-winter], [data-season-scene]) .custom-accordion .accordion-item { overflow: visible; }
+html:is([data-season-winter], [data-season-scene]) .custom-accordion .accordion-button { border-radius: 17px !important; }
+html:is([data-season-winter], [data-season-scene]) .accordion-item.custom-card.custom-card::after { content: none; }
 /* a megnyitott/fókuszos harmonika-gomb (z-index: 3) ne takarja a hósapkát */
-html[data-season-winter] .accordion-item.custom-card.custom-card::before { z-index: 6; }
-html[data-season-winter] .event-card-modern.event-card-modern::before,
-html[data-season-winter] .event-card-modern.event-card-modern::after { content: none; }
+html:is([data-season-winter], [data-season-scene]) .accordion-item.custom-card.custom-card::before { z-index: 6; }
+html:is([data-season-winter], [data-season-scene]) .event-card-modern.event-card-modern::before,
+html:is([data-season-winter], [data-season-scene]) .event-card-modern.event-card-modern::after { content: none; }
 
 @media (prefers-reduced-motion: reduce) {
     #season-fx { display: none; }
@@ -481,6 +523,106 @@ html[data-season-winter] .event-card-modern.event-card-modern::after { content: 
 }
 
 @media print {
-    #season-fx, #season-ground, #season-wreath, .season-chip { display: none !important; }
-    html[data-season-winter] .navbar-glass::after, html[data-season-winter] :is(.card, .custom-card, .highlight-box, .event-card-modern)::before, html[data-season-winter] :is(.card, .custom-card, .highlight-box)::after { display: none !important; }
+    #season-fx, #season-ground, #season-wreath, #season-emblem, .season-chip { display: none !important; }
+    html:is([data-season-winter], [data-season-scene]) .navbar-glass::after, html:is([data-season-winter], [data-season-scene]) :is(.card, .custom-card, .highlight-box, .event-card-modern)::before, html:is([data-season-winter], [data-season-scene]) :is(.card, .custom-card, .highlight-box)::after { display: none !important; }
+}
+
+/* --- Ünnepenkénti díszlet: a tools/build-holiday-art.py --css állítja elő (a rajzok: public/season/<név>-*.svg) --- */
+html[data-season="husvet"] {
+    --sc-sprites: url("season/husvet-sprites.svg");
+    --sc-garland: url("season/husvet-garland.svg") repeat-x left top / 360px 38px;
+    --sc-cap: url("season/husvet-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-hang: url("season/husvet-hang.svg") round no-repeat left top / 150px 34px;
+    --sc-ground: url("season/husvet-ground.svg") repeat-x left bottom / 480px 50px;
+}
+html[data-season="viragvasarnap"] {
+    --sc-sprites: url("season/viragvasarnap-sprites.svg");
+    --sc-garland: url("season/viragvasarnap-garland.svg") repeat-x left top / 360px 38px;
+    --sc-cap: url("season/viragvasarnap-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-hang: url("season/viragvasarnap-hang.svg") round no-repeat left top / 150px 34px;
+    --sc-ground: url("season/viragvasarnap-ground.svg") repeat-x left bottom / 480px 50px;
+}
+html[data-season="urnapja"] {
+    --sc-sprites: url("season/urnapja-sprites.svg");
+    --sc-garland: url("season/urnapja-garland.svg") repeat-x left top / 360px 38px;
+    --sc-cap: url("season/urnapja-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-hang: url("season/urnapja-hang.svg") round no-repeat left top / 150px 34px;
+    --sc-ground: url("season/urnapja-ground.svg") repeat-x left bottom / 480px 50px;
+}
+html[data-season="majalis"] {
+    --sc-sprites: url("season/majalis-sprites.svg");
+    --sc-garland: url("season/majalis-garland.svg") repeat-x left top / 360px 38px;
+    --sc-cap: url("season/majalis-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-hang: url("season/majalis-hang.svg") round no-repeat left top / 150px 34px;
+    --sc-ground: url("season/majalis-ground.svg") repeat-x left bottom / 480px 50px;
+}
+html[data-season="maria"] {
+    --sc-sprites: url("season/maria-sprites.svg");
+    --sc-garland: url("season/maria-garland.svg") repeat-x left top / 360px 38px;
+    --sc-cap: url("season/maria-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-hang: url("season/maria-hang.svg") round no-repeat left top / 150px 34px;
+    --sc-ground: url("season/maria-ground.svg") repeat-x left bottom / 480px 50px;
+}
+html[data-season="farsang"] {
+    --sc-sprites: url("season/farsang-sprites.svg");
+    --sc-garland: url("season/farsang-garland.svg") repeat-x left top / 360px 38px;
+    --sc-cap: url("season/farsang-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-hang: url("season/farsang-hang.svg") round no-repeat left top / 150px 34px;
+    --sc-ground: url("season/farsang-ground.svg") repeat-x left bottom / 480px 50px;
+}
+html[data-season="nemzeti"] {
+    --sc-sprites: url("season/nemzeti-sprites.svg");
+    --sc-garland: url("season/nemzeti-garland.svg") repeat-x left top / 360px 38px;
+    --sc-cap: url("season/nemzeti-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-hang: url("season/nemzeti-hang.svg") round no-repeat left top / 150px 34px;
+    --sc-ground: url("season/nemzeti-ground.svg") repeat-x left bottom / 480px 50px;
+}
+html[data-season="pride"] {
+    --sc-sprites: url("season/pride-sprites.svg");
+    --sc-garland: url("season/pride-garland.svg") repeat-x left top / 360px 38px;
+    --sc-cap: url("season/pride-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-hang: url("season/pride-hang.svg") round no-repeat left top / 150px 34px;
+    --sc-ground: url("season/pride-ground.svg") repeat-x left bottom / 480px 50px;
+}
+html[data-season="allamalapitas"] {
+    --sc-sprites: url("season/allamalapitas-sprites.svg");
+    --sc-garland: url("season/allamalapitas-garland.svg") repeat-x left top / 360px 38px;
+    --sc-cap: url("season/allamalapitas-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-hang: url("season/allamalapitas-hang.svg") round no-repeat left top / 150px 34px;
+    --sc-ground: url("season/allamalapitas-ground.svg") repeat-x left bottom / 480px 50px;
+}
+html[data-season="ujev"] {
+    --sc-sprites: url("season/ujev-sprites.svg");
+    --sc-garland: url("season/ujev-garland.svg") repeat-x left top / 360px 38px;
+    --sc-cap: url("season/ujev-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-hang: url("season/ujev-hang.svg") round no-repeat left top / 150px 34px;
+    --sc-ground: url("season/ujev-ground.svg") repeat-x left bottom / 480px 50px;
+}
+html[data-season="vizkereszt"] {
+    --sc-sprites: url("season/vizkereszt-sprites.svg");
+    --sc-garland: url("season/vizkereszt-garland.svg") repeat-x left top / 360px 38px;
+    --sc-cap: url("season/vizkereszt-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-hang: url("season/vizkereszt-hang.svg") round no-repeat left top / 150px 34px;
+    --sc-ground: url("season/vizkereszt-ground.svg") repeat-x left bottom / 480px 50px;
+}
+html[data-season="punkosd"] {
+    --sc-sprites: url("season/punkosd-sprites.svg");
+    --sc-garland: url("season/punkosd-garland.svg") repeat-x left top / 360px 38px;
+    --sc-cap: url("season/punkosd-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-hang: url("season/punkosd-hang.svg") round no-repeat left top / 150px 34px;
+    --sc-ground: url("season/punkosd-ground.svg") repeat-x left bottom / 480px 50px;
+}
+html[data-season="felmenny"] {
+    --sc-sprites: url("season/felmenny-sprites.svg");
+    --sc-garland: url("season/felmenny-garland.svg") repeat-x left top / 360px 38px;
+    --sc-cap: url("season/felmenny-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-hang: url("season/felmenny-hang.svg") round no-repeat left top / 150px 34px;
+    --sc-ground: url("season/felmenny-ground.svg") repeat-x left bottom / 480px 50px;
+}
+html[data-season="marton"] {
+    --sc-sprites: url("season/marton-sprites.svg");
+    --sc-garland: url("season/marton-garland.svg") repeat-x left top / 360px 38px;
+    --sc-cap: url("season/marton-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-hang: url("season/marton-hang.svg") round no-repeat left top / 150px 34px;
+    --sc-ground: url("season/marton-ground.svg") repeat-x left bottom / 480px 50px;
 }

@@ -61,9 +61,11 @@
     function buildFx() {
         clearFx();
         if (!active() || !document.body) return;
-        if (info.winter) buildScenery();                 // a díszlet álló kép: csökkentett mozgásnál is látszik
+        if (info.winter || info.scene) buildScenery();   // a díszlet álló kép: csökkentett mozgásnál is látszik
+        if (info.emblem) buildEmblem();
         if (!info.motion || info.solemn || reducedMotion() || saveData()) return;
         if (info.winter) buildSnow();
+        else if (info.scene) buildSprites();
         else if (info.fx.length) buildEmojis();
     }
 
@@ -90,6 +92,28 @@
             s.style.setProperty('--delay', (-Math.random() * 20).toFixed(1) + 's');
             s.style.setProperty('--sway', ((Math.random() - 0.5) * 120).toFixed(0) + 'px');
             s.style.setProperty('--rot', ((Math.random() - 0.5) * 540).toFixed(0) + 'deg');
+            fx.appendChild(s);
+        }
+        document.body.appendChild(fx);
+    }
+
+    // Rajzolt hulló/emelkedő elemek (húsvéti tojás, szirom, láng, levél, szív stb.): a public/season/<név>-sprites.svg négy mezős lapjából
+    // (a season.css a --v alapján választ mezőt), így nincs emoji, és minden eszközön ugyanúgy néz ki
+    function buildSprites() {
+        newFx();
+        var narrow = window.innerWidth < 576;
+        var n = Math.round((info.count || 14) * 1.3 * (narrow ? 0.6 : 1));
+        for (var i = 0; i < n; i++) {
+            var s = document.createElement('span');
+            s.className = 'sp';
+            s.style.setProperty('--v', String(i % 4));
+            s.style.setProperty('--x', (Math.random() * 96).toFixed(1) + '%');
+            s.style.setProperty('--y', (Math.random() * 90).toFixed(1) + '%');
+            s.style.setProperty('--sz', (16 + Math.random() * 16).toFixed(0) + 'px');
+            s.style.setProperty('--d', (info.motion === 'twinkle' ? 2.5 + Math.random() * 3 : 11 + Math.random() * 12).toFixed(1) + 's');
+            s.style.setProperty('--delay', (-Math.random() * 20).toFixed(1) + 's');
+            s.style.setProperty('--sway', ((Math.random() - 0.5) * 120).toFixed(0) + 'px');
+            s.style.setProperty('--rot', ((Math.random() - 0.5) * 360).toFixed(0) + 'deg');
             fx.appendChild(s);
         }
         document.body.appendChild(fx);
@@ -187,7 +211,20 @@
         ground.setAttribute('aria-hidden', 'true');
         document.body.appendChild(ground);
         scenery.push(ground);
-        if (info.wreath > 0) buildWreath(info.wreath);
+        if (info.winter && info.wreath > 0) buildWreath(info.wreath);
+    }
+
+    // Sarokdísz (kosár, kokárda, galamb, zászló stb.): egy önálló, a fájlban animált SVG, jobbra lent, ahol advent idején a koszorú áll
+    function buildEmblem() {
+        var box = document.createElement('div');
+        box.id = 'season-emblem';
+        box.setAttribute('aria-hidden', 'true');
+        var i = document.createElement('img');
+        i.src = 'season/' + info.preset + '-emblem.svg';
+        i.alt = ''; i.decoding = 'async'; i.draggable = false;
+        box.appendChild(i);
+        document.body.appendChild(box);
+        scenery.push(box);
     }
 
     // --- Köszöntő-kártya ---
@@ -253,10 +290,12 @@
             root.setAttribute('data-season', info.preset);
             root.setAttribute('data-season-kind', info.kind);
             if (info.winter) root.setAttribute('data-season-winter', ''); else root.removeAttribute('data-season-winter');
+            if (info.scene) root.setAttribute('data-season-scene', ''); else root.removeAttribute('data-season-scene');
         } else {
             root.removeAttribute('data-season');
             root.removeAttribute('data-season-kind');
             root.removeAttribute('data-season-winter');
+            root.removeAttribute('data-season-scene');
         }
         if (document.body) { buildFx(); }
         syncButton();
