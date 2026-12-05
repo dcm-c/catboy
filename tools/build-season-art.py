@@ -139,48 +139,69 @@ def ground():
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Fenyőfüzér, 180x52: két lógó füzér, a csomópontoknál piros masni; fényfüzér izzókkal, bogyók, hó
+# Fenyőfüzér, 540x56: három, egymástól különböző lógó füzér (a minta ritkábban ismétlődik); a csomópontoknál piros masni.
+# A bogyók és aranygömbök a füzérben ülnek, az izzók külön, a bogyók közé eső helyeken, vékony drótról LÓGNAK a lombozat alá
 # ---------------------------------------------------------------------------------------------------------------------
 def garland():
     rnd = random.Random(11)
-    W, H = 180, 52
+    SW, N = 180, 3                      # egy füzér szélessége, a füzérek száma egy csempében
+    W, H = SW * N, 56
     nd = Needles(GREENS, 1.9)
 
-    def q(t, x0, x1, y0, sag):      # kvadratikus Bézier a két rögzítési pont között
-        cx = (x0 + x1) / 2
-        cy = y0 + sag * 2
-        return ((1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y0,
-                math.atan2(2 * (1 - t) * (cy - y0) + 2 * t * (y0 - cy), (1 - t) * (cx - x0) * 2 + 2 * t * (x1 - cx)))
+    def q(t, x0, sag):                  # a füzér ívének pontja (kvadratikus Bézier) és érintőszöge
+        x1, y0 = x0 + SW, 8
+        cx, cy = x0 + SW / 2, y0 + sag * 2
+        x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1
+        y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y0
+        ang = math.atan2(2 * (1 - t) * (cy - y0) + 2 * t * (y0 - cy), 2 * (1 - t) * (cx - x0) + 2 * t * (x1 - cx))
+        return x, y, ang
+
+    sags = [20, 17, 22]                 # a három füzér ívmélysége különböző
+    defs = ('<defs><radialGradient id="g"><stop offset="0" stop-color="#fff0b8" stop-opacity=".95"/><stop offset=".45" stop-color="#ffd25a" stop-opacity=".38"/>'
+            '<stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient></defs>')
     b = ''
-    # alap kötél
-    b += '<path d="M-2 8Q90 56 182 8" fill="none" stroke="#12341f" stroke-width="6" stroke-linecap="round"/>'
-    pts = []
-    for layer in range(3):
-        for i in range(0, 46):
-            t = i / 45
-            x, y, a = q(t, -2, 182, 8, 20)
-            ang = a + rnd.uniform(-0.5, 0.5) + (math.pi / 2 if layer == 1 else 0) * rnd.choice([0.5, 1])
-            nd.sprig(rnd, x, y + rnd.uniform(-1, 2), ang + (0.35 if i % 2 else -0.35), rnd.uniform(9, 14) - layer, gap=2.1)
-            pts.append((x, y))
+    for s_ in range(N):
+        x0 = s_ * SW
+        sag = sags[s_]
+        b += '<path d="M%d 8Q%s %s %d 8" fill="none" stroke="#12341f" stroke-width="6" stroke-linecap="round"/>' % (x0 - 2, f(x0 + SW / 2), f(8 + sag * 2), x0 + SW + 2)
+        for layer in range(3):
+            for i in range(0, 46):
+                t = i / 45
+                x, y, a = q(t, x0, sag)
+                ang = a + rnd.uniform(-0.5, 0.5) + (math.pi / 2 if layer == 1 else 0) * rnd.choice([0.5, 1])
+                nd.sprig(rnd, x, y + rnd.uniform(-1, 2), ang + (0.35 if i % 2 else -0.35), rnd.uniform(9, 14) - layer, gap=2.1)
     b += nd.svg()
-    # fényfüzér: izzók a boltozaton, ragyogással
-    defs = '<defs><radialGradient id="g"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/><stop offset=".5" stop-color="#ffcf5a" stop-opacity=".35"/><stop offset="1" stop-color="#ffcf5a" stop-opacity="0"/></radialGradient></defs>'
+    for s_ in range(N):
+        x0 = s_ * SW
+        sag = sags[s_]
+        # bogyók és aranygömbök a lombozatban (t: .08, .28, .5, .72, .92)
+        for t, col in [(.08, '#d63a3a'), (.28, '#e8b93a'), (.5, '#d63a3a'), (.72, '#e8b93a'), (.92, '#d63a3a')]:
+            x, y, a = q(t, x0, sag)
+            b += '<circle cx="%s" cy="%s" r="3.3" fill="%s"/><circle cx="%s" cy="%s" r="1" fill="#fff" opacity=".75"/>' % (f(x), f(y + 2.5), col, f(x - 1), f(y + 1.5))
+        # hó a boltozat tetején
+        for _ in range(30):
+            x, y, a = q(rnd.random(), x0, sag)
+            b += '<circle cx="%s" cy="%s" r="%s" fill="#fff" opacity=".92"/>' % (f(x + rnd.uniform(-2, 2)), f(y - 2.5 + rnd.uniform(-1, 1)), f(rnd.choice([1, 1.4, 1.9])))
+    # izzók: a bogyók KÖZÖTT (t: .18, .39, .61, .82), drótról lógnak a lombozat alá, ragyogással
     bulbs = ''
-    for i, c in enumerate(['#ffd35a', '#ff7a6b', '#ffd35a', '#7fd0ff', '#ffd35a', '#ff7a6b', '#ffd35a']):
-        t = (i + 0.7) / 7.4
-        x, y, a = q(t, -2, 182, 8, 20)
-        bulbs += '<circle cx="%s" cy="%s" r="7" fill="url(#g)"/><circle cx="%s" cy="%s" r="2.5" fill="%s" stroke="#fff6cf" stroke-width=".6"/>' % (f(x), f(y + 5), f(x), f(y + 5), c)
+    cols = ['#ffd35a', '#ff7a6b', '#7fd0ff', '#ffd35a', '#ff7a6b', '#ffd35a']
+    k = 0
+    for s_ in range(N):
+        x0 = s_ * SW
+        sag = sags[s_]
+        for t in (.18, .39, .61, .82):
+            x, y, a = q(t, x0, sag)
+            by = y + 11 + rnd.uniform(0, 2)
+            c = cols[k % len(cols)]
+            k += 1
+            bulbs += ('<path d="M%s %sL%s %s" stroke="#12341f" stroke-width=".9" fill="none"/><circle cx="%s" cy="%s" r="8" fill="url(#g)"/>'
+                      '<rect x="%s" y="%s" width="3.2" height="2.6" rx=".6" fill="#3a3a3a"/>'
+                      '<path d="M%s %sc-2.6 0.5 -3.2 3.6 -1.9 5.2c1.1 1.1 3.5 1.1 4.6 0c1.3 -1.6 0.7 -4.7 -1.9 -5.2z" fill="%s" stroke="#fff6cf" stroke-width=".5"/>'
+                      '<circle cx="%s" cy="%s" r=".8" fill="#fff" opacity=".85"/>') % (
+                f(x), f(y + 1), f(x), f(by - 1), f(x), f(by + 3), f(x - 1.6), f(by - 1.6), f(x + .1), f(by + .8), c, f(x - 1), f(by + 2.4))
     b = defs + b + bulbs
-    # bogyók és aranygömbök
-    for t, col in [(.1, '#d63a3a'), (.24, '#d63a3a'), (.36, '#e8b93a'), (.5, '#d63a3a'), (.64, '#e8b93a'), (.77, '#d63a3a'), (.9, '#d63a3a')]:
-        x, y, a = q(t, -2, 182, 8, 20)
-        b += '<circle cx="%s" cy="%s" r="3.3" fill="%s"/><circle cx="%s" cy="%s" r="1" fill="#fff" opacity=".75"/>' % (f(x), f(y + 2.5), col, f(x - 1), f(y + 1.5))
-    # hó a boltozat tetején
-    for i in range(34):
-        x, y, a = q(rnd.random(), -2, 182, 8, 20)
-        b += '<circle cx="%s" cy="%s" r="%s" fill="#fff" opacity=".92"/>' % (f(x + rnd.uniform(-2, 2)), f(y - 2.5 + rnd.uniform(-1, 1)), f(rnd.choice([1, 1.4, 1.9])))
-    # piros masni a rögzítési pontnál (a tile szélén: fél-fél, így a szomszédos tile-lal egész masni lesz)
-    for cx in (0, 180):
+    # piros masni a rögzítési pontoknál (a csempe szélén fél-fél, így a szomszédos csempével egész masni lesz)
+    for cx in range(0, W + 1, SW):
         b += ('<g transform="translate(%d 6)"><path d="M0 0C-10 -8 -15 2 -9 6C-5 8 -2 4 0 0Z" fill="#c92f2f"/><path d="M0 0C10 -8 15 2 9 6C5 8 2 4 0 0Z" fill="#b22626"/>'
               '<path d="M-2 3C-6 11 -9 14 -12 17L-7 15L-5 19Z" fill="#a82222"/><path d="M2 3C6 11 9 14 12 17L7 15L5 19Z" fill="#a82222"/>'
               '<circle r="3.2" fill="#e04848"/><circle cx="-1" cy="-1" r="1" fill="#ff9a9a" opacity=".8"/></g>' % cx)
