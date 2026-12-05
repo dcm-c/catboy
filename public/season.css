@@ -452,8 +452,8 @@ html[data-season-winter] {
     --sc-hang-h: 34px;
 }
 html[data-season-scene] {
-    --sc-cap-up: 8px;
-    --sc-cap-h: 28px;
+    --sc-cap-up: 12px;
+    --sc-cap-h: 36px;
     --sc-hang-h: 34px;
 }
 
@@ -498,12 +498,13 @@ html:is([data-season-winter], [data-season-scene]) :is(.card.card, .custom-card.
     left: 22px;
     right: 22px;
     height: var(--sc-hang-h);
-    z-index: 3;
+    z-index: 2;
     pointer-events: none;
     background: var(--sc-hang);
     -webkit-mask-image: var(--season-fade);
     mask-image: var(--season-fade);
 }
+/* a lenti díszek a következő kártya sapkája mögé kerülnek (z-index 2 < 3), így a szorosan egymás alatti kártyáknál a sapka takarja a lelógó dísz végét, nem fordítva */
 /* Levágó (overflow: hidden) kártyák: a kívülre lógó dísz levágódna, ezért télen a GYIK-harmonika elemein és az Értékteszt/statisztika
    kártyákon a levágás megszűnik (a belső elemek lekerekítése a kártya belső sugarához igazodik). A harmonikánál a kártyák szorosan
    követik egymást, ott csak a felső hósapka van (lent nincs jégcsap). A .event-card-modern képe miatt marad levágva: ott nincs dísz. */
@@ -531,98 +532,98 @@ html:is([data-season-winter], [data-season-scene]) .event-card-modern.event-card
 html[data-season="husvet"] {
     --sc-sprites: url("season/husvet-sprites.svg");
     --sc-garland: url("season/husvet-garland.svg") repeat-x left top / 360px 38px;
-    --sc-cap: url("season/husvet-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-cap: url("season/husvet-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/husvet-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/husvet-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="viragvasarnap"] {
     --sc-sprites: url("season/viragvasarnap-sprites.svg");
     --sc-garland: url("season/viragvasarnap-garland.svg") repeat-x left top / 360px 38px;
-    --sc-cap: url("season/viragvasarnap-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-cap: url("season/viragvasarnap-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/viragvasarnap-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/viragvasarnap-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="urnapja"] {
     --sc-sprites: url("season/urnapja-sprites.svg");
     --sc-garland: url("season/urnapja-garland.svg") repeat-x left top / 360px 38px;
-    --sc-cap: url("season/urnapja-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-cap: url("season/urnapja-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/urnapja-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/urnapja-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="majalis"] {
     --sc-sprites: url("season/majalis-sprites.svg");
     --sc-garland: url("season/majalis-garland.svg") repeat-x left top / 360px 38px;
-    --sc-cap: url("season/majalis-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-cap: url("season/majalis-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/majalis-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/majalis-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="maria"] {
     --sc-sprites: url("season/maria-sprites.svg");
     --sc-garland: url("season/maria-garland.svg") repeat-x left top / 360px 38px;
-    --sc-cap: url("season/maria-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-cap: url("season/maria-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/maria-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/maria-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="farsang"] {
     --sc-sprites: url("season/farsang-sprites.svg");
     --sc-garland: url("season/farsang-garland.svg") repeat-x left top / 360px 38px;
-    --sc-cap: url("season/farsang-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-cap: url("season/farsang-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/farsang-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/farsang-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="nemzeti"] {
     --sc-sprites: url("season/nemzeti-sprites.svg");
     --sc-garland: url("season/nemzeti-garland.svg") repeat-x left top / 360px 38px;
-    --sc-cap: url("season/nemzeti-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-cap: url("season/nemzeti-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/nemzeti-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/nemzeti-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="pride"] {
     --sc-sprites: url("season/pride-sprites.svg");
     --sc-garland: url("season/pride-garland.svg") repeat-x left top / 360px 38px;
-    --sc-cap: url("season/pride-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-cap: url("season/pride-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/pride-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/pride-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="allamalapitas"] {
     --sc-sprites: url("season/allamalapitas-sprites.svg");
     --sc-garland: url("season/allamalapitas-garland.svg") repeat-x left top / 360px 38px;
-    --sc-cap: url("season/allamalapitas-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-cap: url("season/allamalapitas-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/allamalapitas-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/allamalapitas-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="ujev"] {
     --sc-sprites: url("season/ujev-sprites.svg");
     --sc-garland: url("season/ujev-garland.svg") repeat-x left top / 360px 38px;
-    --sc-cap: url("season/ujev-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-cap: url("season/ujev-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/ujev-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/ujev-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="vizkereszt"] {
     --sc-sprites: url("season/vizkereszt-sprites.svg");
     --sc-garland: url("season/vizkereszt-garland.svg") repeat-x left top / 360px 38px;
-    --sc-cap: url("season/vizkereszt-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-cap: url("season/vizkereszt-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/vizkereszt-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/vizkereszt-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="punkosd"] {
     --sc-sprites: url("season/punkosd-sprites.svg");
     --sc-garland: url("season/punkosd-garland.svg") repeat-x left top / 360px 38px;
-    --sc-cap: url("season/punkosd-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-cap: url("season/punkosd-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/punkosd-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/punkosd-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="felmenny"] {
     --sc-sprites: url("season/felmenny-sprites.svg");
     --sc-garland: url("season/felmenny-garland.svg") repeat-x left top / 360px 38px;
-    --sc-cap: url("season/felmenny-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-cap: url("season/felmenny-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/felmenny-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/felmenny-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="marton"] {
     --sc-sprites: url("season/marton-sprites.svg");
     --sc-garland: url("season/marton-garland.svg") repeat-x left top / 360px 38px;
-    --sc-cap: url("season/marton-cap.svg") round no-repeat left top / 96px 28px;
+    --sc-cap: url("season/marton-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/marton-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/marton-ground.svg") repeat-x left bottom / 480px 50px;
 }

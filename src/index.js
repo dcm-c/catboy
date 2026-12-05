@@ -182,8 +182,10 @@ async function loadAssetJson(env, path) {
     try {
         const res = await env.ASSETS.fetch(new Request(`http://localhost${path}`));
         if (res.ok) return await res.json();
+        console.error(`❌ [Asset hiba] ${path}: HTTP ${res.status}`);
     } catch (e) {
-        console.error(`❌ [Asset hiba] ${path}:`, e);
+        // a hiba szövege is kell a naplóba (a puszta Error-objektum a Workers-naplóban csak a hívási láncot mutatja)
+        console.error(`❌ [Asset hiba] ${path}: ${e && e.name}: ${e && e.message}`);
     }
     return null;
 }
