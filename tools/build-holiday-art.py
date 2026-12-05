@@ -34,9 +34,13 @@ def f(x):
 def save(name, body, w, h, anim=''):
     # a csempék (-cap, -hang, -garland, -ground) preserveAspectRatio="none"-nal készülnek: a CSS `round` ismétlése kissé nyújthatja őket, és így nem marad hézag két csempe között
     par = ' preserveAspectRatio="none"' if name.rsplit('-', 1)[-1] in ('cap.svg', 'hang.svg', 'garland.svg', 'ground.svg') else ''
+    vb = '0 0 %d %d' % (w, h)
+    if name.endswith('-cap.svg'):
+        # a sapka tetején és alján 4-4 egység üres hely marad, hogy a magas virágok és a lelógó zászlók csúcsa ne vágódjon le
+        vb, h = '0 -4 %d %d' % (w, h + 8), h + 8
     with open(os.path.join(OUT, name), 'w', encoding='utf-8') as fh:
         style = ('<style>' + anim + '@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>') if anim else ''
-        fh.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d"%s>%s%s</svg>\n' % (w, h, w, h, par, style, body))
+        fh.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%s" width="%d" height="%d"%s>%s%s</svg>\n' % (vb, w, h, par, style, body))
 
 
 def pt(x, y):
@@ -723,7 +727,7 @@ def clouds_cap(spec, rnd):
 
 def clouds_hang(spec, rnd):
     b = ''
-    items = [(10, 12), (27, 22), (44, 15), (63, 25), (80, 11), (98, 20), (115, 14), (131, 24), (145, 11)]
+    items = [(10, 10), (27, 18), (44, 13), (63, 20), (80, 9), (98, 17), (115, 12), (131, 19), (145, 9)]
     for i, (x, h) in enumerate(items):
         b += '<path d="M%sL%s" stroke="#cfe3f5" stroke-width=".9" stroke-dasharray="1.5 2"/>' % (pt(x, 0), pt(x, h - 3))
         b += cloud(x, h + 4, rnd.choice([13, 15, 17]), '#ffffff', spec['shadow'])
@@ -1533,7 +1537,7 @@ def css_blocks():
     out = ''
     for n in KITS:
         out += ('html[data-season="%s"] {\n    --sc-sprites: url("season/%s-sprites.svg");\n    --sc-garland: url("season/%s-garland.svg") repeat-x left top / 360px 38px;\n'
-                '    --sc-cap: url("season/%s-cap.svg") round no-repeat left top / 96px 28px;\n    --sc-hang: url("season/%s-hang.svg") round no-repeat left top / 150px 34px;\n'
+                '    --sc-cap: url("season/%s-cap.svg") round no-repeat left top / 96px 36px;\n    --sc-hang: url("season/%s-hang.svg") round no-repeat left top / 150px 34px;\n'
                 '    --sc-ground: url("season/%s-ground.svg") repeat-x left bottom / 480px 50px;\n}\n') % ((n,) * 6)
     return out
 

@@ -216,6 +216,12 @@ test('minden rajzolt ünnepnek megvan a hat rajza és a CSS-blokkja, a sarokdís
     // a csempék nyújthatók (a CSS `round` ismétlése miatt), különben hézag marad közöttük
     for (const f of fs.readdirSync(pub('season')).filter(x => /-(cap|hang|garland|ground)\.svg$/.test(x) && !/^(snow|icicles|garland)/.test(x)))
         assert.match(fs.readFileSync(pub('season/' + f), 'utf8'), /preserveAspectRatio="none"/, f);
+    // a sapka rajza fejteret kap (viewBox y=-4, 36 egység), és a CSS ugyanekkora sávot rajzol: így a virágok és a zászlók csúcsa nem vágódik le
+    for (const n of names.filter(x => S.PRESETS[x].scene)) {
+        assert.match(fs.readFileSync(pub('season/' + n + '-cap.svg'), 'utf8'), /viewBox="0 -4 96 36" width="96" height="36"/, n);
+        assert.ok(css.includes('season/' + n + '-cap.svg") round no-repeat left top / 96px 36px'), n + ' sapka mérete a CSS-ben');
+    }
+    assert.match(css, /html\[data-season-scene\] \{[^}]*--sc-cap-up: 12px;[^}]*--sc-cap-h: 36px;/);
 });
 
 test('csendes napokon csak az álló sarokdísz marad (nincs hulló elem, nincs rajzolt díszlet)', () => {
