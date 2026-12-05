@@ -303,4 +303,6 @@ test('a 404 és az offline oldalon a dinós minijáték fut (külső fájlból, 
     assert.doesNotThrow(() => new Function(game));            // szintaktikailag érvényes
     assert.ok(!/fetch\(|XMLHttpRequest|localStorage|sessionStorage|document\.cookie/.test(game), 'nincs hálózat, nincs mentés');
     assert.match(read('sw.js'), /'\/offline', '\/dino\.js'/);
+    // az ugrás csúcsa a vászon magasságából számolódik, így a fiú feje nem lóghat ki a keretből
+    assert.match(game, /JUMP_V = Math\.sqrt\(2 \* GRAVITY \* \(GROUND - ROWS \* PX - \d+\)\)/);
 });

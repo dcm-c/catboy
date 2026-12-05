@@ -47,6 +47,9 @@
     ];
 
     var ROWS = BODY.length + 3;   // a fiú magassága pixelképben (test + láb)
+    var GRAVITY = 0.6;
+    // Az ugrás csúcsa úgy van méretezve, hogy a fiú feje a vászon tetején belül maradjon (nem lóg ki a keretből)
+    var JUMP_V = Math.sqrt(2 * GRAVITY * (GROUND - ROWS * PX - 8));
     var best = 0;
     var s;   // a játék állapota
 
@@ -66,14 +69,14 @@
             return;
         }
         s.started = true;
-        if (s.y === 0) s.vy = 11;
+        if (s.y === 0) s.vy = JUMP_V;
     }
 
     function update(k) {
         s.t += k;
         s.dist += s.speed * k;
         s.speed = 5 + s.dist / 2500;                         // lassan gyorsul
-        s.vy -= 0.6 * k;                                     // gravitáció
+        s.vy -= GRAVITY * k;                                     // gravitáció
         s.y = Math.max(0, s.y + s.vy * k);
         if (s.y === 0 && s.vy < 0) s.vy = 0;
 
