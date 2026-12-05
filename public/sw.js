@@ -9,12 +9,12 @@
 // - Ha offline vagy és olyan oldalt kérsz, ami nincs eltárolva: az /offline oldal jelenik meg.
 // Új kiadásnál elég a VERSION-t növelni: a régi gyorsítótár törlődik.
 // =========================================================
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = 'mfsz-' + VERSION;
 const NETWORK_TIMEOUT_MS = 4000;
 
 const PRECACHE = [
-    '/eletut', '/offline',
+    '/eletut', '/offline', '/dino.js',
     '/style.css', '/themes.css', '/season.css', '/eletut.css',
     '/uwu.js', '/theme.js', '/season.js', '/season-theme.js', '/analytics.js', '/script.js',
     '/eletut-data.js', '/eletut-events.js', '/eletut-engine.js', '/eletut-assets.js', '/eletut-drawn.js', '/eletut-char.js',

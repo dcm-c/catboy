@@ -9,6 +9,7 @@
     <style>
         body { font-family: system-ui, sans-serif; background: #fdf2f5; color: #3c2846; display: grid; place-items: center; min-height: 100vh; margin: 0; text-align: center; padding: 1rem; }
         a { color: #d65a82; font-weight: 700; }
+        @media (prefers-color-scheme: dark) { body { background: #15111f; color: #f3e8f1; } }
     </style>
 </head>
 <body>
@@ -16,6 +17,9 @@
         <h1>404 🙀</h1>
         <p>Ez az oldal nem található, vagy időközben elköltözött.</p>
         <p><a href="/">Vissza a kezdőlapra</a> · <a href="/fogalom">Mi az a femboy?</a> · <a href="/gallery">Galéria</a></p>
+        <canvas id="dino" width="600" height="150" tabindex="0" role="img" aria-label="Minijáték: egy femboy fiú fut, és tárgyakat kell átugrani (szóköz, felfelé nyíl vagy koppintás)" style="display:block;width:100%;max-width:600px;height:auto;margin:1.5rem auto 0;image-rendering:pixelated;touch-action:manipulation;cursor:pointer;color:inherit;outline-offset:4px"></canvas>
+        <p style="font-size:.85rem;opacity:.7;margin-top:.5rem">Unalmas a várakozás? Ugráld át a tárgyakat: szóköz, ↑ vagy koppintás.</p>
+        <script src="/dino.js" defer></script>
     </main>
 </body>
 </html>

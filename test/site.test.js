@@ -291,3 +291,16 @@ test('PWA: a manifest érvényes, az Életút hivatkozza, a szolgáltatás-munk�
     assert.match(headers, /worker-src 'self'/);
     assert.match(headers, /\/sw\.js\s+Cache-Control: no-cache/);
 });
+
+test('a 404 és az offline oldalon a dinós minijáték fut (külső fájlból, a CSP miatt), és kapcsolat nélkül is elérhető', () => {
+    for (const f of ['404.html', 'offline.html']) {
+        const html = read(f);
+        assert.match(html, /<canvas id="dino"/, f);
+        assert.match(html, /<script src="\/dino\.js" defer><\/script>/, f);
+        assert.ok(!/<script(?![^>]*src=)[^>]*>/.test(html), f + ': nincs beágyazott szkript');
+    }
+    const game = read('dino.js');
+    assert.doesNotThrow(() => new Function(game));            // szintaktikailag érvényes
+    assert.ok(!/fetch\(|XMLHttpRequest|localStorage|sessionStorage|document\.cookie/.test(game), 'nincs hálózat, nincs mentés');
+    assert.match(read('sw.js'), /'\/offline', '\/dino\.js'/);
+});
