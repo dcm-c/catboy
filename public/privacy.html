@@ -184,7 +184,10 @@
                                 visszavonhatod: írj nekünk a Discordon vagy a kapcsolati űrlapon, és hivatkozz a beküldéskor kapott azonosítóra,
                                 a képet töröljük a galériából és a Discordról. A képen látható mindenki beleegyezése a te felelősséged.
                                 Ha a képi előszűrés be van kapcsolva, a képet a Cloudflare Workers AI szolgáltatása is megvizsgálja, tárolás nélkül.</li>
-                            <li><strong>Cloudflare Turnstile:</strong> Az űrlapok visszaélés elleni védelmét (captcha) a Cloudflare Turnstile adja. Ez
+                            <li><strong>Cloudflare Turnstile:</strong> Az űrlapok, az Értékteszt-eredmény beküldése és az üzemeltetői statisztika
+                                lekérése („nem vagyok robot”) visszaélés elleni védelmét (captcha) a Cloudflare Turnstile adja.
+                                A szkriptje csak akkor töltődik be, amikor ezekre a funkciókra szükséged van (az Értékteszt eredményénél a beküldés
+                                hozzájárulásának bejelölése után, az üzemeltetői statisztikánál a lekéréskor). Ez
                                 a böngésződről és az IP-címedről technikai adatokat olvashat ki, hogy eldöntse, ember vagy-e. A küldések számolásához
                                 az IP-címed egyirányú lenyomatát legfeljebb 15 percig őrizzük.</li>
                             <li><strong>Discord Widget:</strong> A főoldalon található beágyazott modul közvetlenül a

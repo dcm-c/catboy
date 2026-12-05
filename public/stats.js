@@ -205,19 +205,36 @@
     }
 
     var login = doc.getElementById('st-login'), usage = doc.getElementById('st-usage'), tokenInput = doc.getElementById('st-token'), daysSel = doc.getElementById('st-days');
+    var usageGate = doc.getElementById('st-usage-captcha');
+    var usageBusy = false;
+    // Az üzemeltetői lekérés „nem vagyok robot” ellenőrzéssel védett (captcha.js); a szerver az X-Captcha-Token és az Authorization fejlécet is várja
     function loadUsage() {
         var token = tokenInput.value || '';
-        if (!token) return;
-        clear(usage); usage.appendChild(el('p', 'text-muted', 'Betöltés…'));
-        fetch('/api/stats/usage?days=' + encodeURIComponent(daysSel.value), { headers: { Authorization: 'Bearer ' + token } })
+        if (!token || usageBusy) return;
+        usageBusy = true;
+        clear(usage);
+        var gate = window.MFSZCaptcha && usageGate
+            ? window.MFSZCaptcha.solve(usageGate, 'stats-usage', 'Igazold, hogy nem vagy robot:')
+            : Promise.resolve('');
+        gate.then(function (cap) {
+            clear(usage); usage.appendChild(el('p', 'text-muted', 'Betöltés…'));
+            var headers = { Authorization: 'Bearer ' + token };
+            if (cap) headers['X-Captcha-Token'] = cap;
+            return fetch('/api/stats/usage?days=' + encodeURIComponent(daysSel.value), { headers: headers });
+        })
             .then(function (r) {
+                if (r.status === 403) throw new Error('A „nem vagyok robot” ellenőrzés nem sikerült vagy lejárt, próbáld újra.');
                 if (r.status === 401) throw new Error('Hibás kulcs.');
-                if (r.status === 503) throw new Error('A használati statisztika nincs bekapcsolva (hiányzik a STATS_TOKEN titok).');
+                if (r.status === 503) throw new Error('A használati statisztika nincs bekapcsolva, vagy az ellenőrzés most nem érhető el.');
                 if (!r.ok) throw new Error('Hiba: ' + r.status);
                 return r.json();
             })
             .then(function (u) { try { sessionStorage.setItem('mfsz-stats-token', token); } catch (e) { /* nem baj */ } renderUsage(usage, u); })
-            .catch(function (e) { clear(usage); usage.appendChild(el('p', 'text-danger', e.message || 'Nem sikerült betölteni.')); });
+            .catch(function (e) {
+                try { sessionStorage.removeItem('mfsz-stats-token'); } catch (x) { /* nem baj */ }
+                clear(usage); usage.appendChild(el('p', 'text-danger', (e && e.message) || 'Nem sikerült betölteni.'));
+            })
+            .then(function () { usageBusy = false; });
     }
     if (login) {
         login.addEventListener('submit', function (e) { e.preventDefault(); loadUsage(); });

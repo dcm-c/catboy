@@ -47,9 +47,18 @@ Korlátok: a törzs legfeljebb 4 KB; napi legfeljebb 3000 új szakasz/esemény s
 | Végpont | Mi | Védelem |
 |---|---|---|
 | `POST /api/an` | használati jelzés | azonos eredet (Origin / Sec-Fetch-Site), DNT/GPC esetén 204 és eldobás, méret- és kérésszám-korlát |
-| `POST /api/submit` | teszt-beküldés | azonos eredet, méret- és kérésszám-korlát |
-| `GET /api/stats/test` | közösségi összesítő (nyilvános, 5 percig gyorsítótárazható) | k-anonimitás |
-| `GET /api/stats/usage?days=N` | használati összesítő | `Authorization: Bearer <STATS_TOKEN>` |
+| `POST /api/submit` | teszt-beküldés | azonos eredet, méret- és kérésszám-korlát, **„nem vagyok robot” (Turnstile, `stats-submit`)** |
+| `GET /api/stats/test` | közösségi összesítő (nyilvános) | k-anonimitás, gyorsítótárazott; captcha nélkül |
+| `GET /api/stats/usage?days=N` | használati összesítő (üzemeltetői) | **„nem vagyok robot” (Turnstile, `stats-usage`)**, majd `Authorization: Bearer <STATS_TOKEN>`; a válasz nem gyorsítótárazható |
+
+## „Nem vagyok robot” (Turnstile)
+
+A teszt-beküldést és az üzemeltetői használati statisztika lekérését a Cloudflare Turnstile védi (ugyanaz a widget és kulcs, mint az űrlapoknál: `TURNSTILE_SITEKEY` a `wrangler.jsonc`-ban, `TURNSTILE_SECRET` titokként, lásd `docs/FORMS.md`).
+
+- **Kliens** (`public/captcha.js`): a site key-t a `/api/form/config` adja; a widget a Cloudflare szkriptjét csak akkor tölti be, amikor kell: a Statisztika oldalon az üzemeltetői „Megnézem” gombra, az Értékteszt eredményénél a beküldés hozzájárulásának bejelölése után. A tokent az `X-Captcha-Token` fejléc viszi.
+- **Szerver** (`captchaGate` a `src/stats.js`-ben, az ellenőrzés a `src/forms.js` `verifyCaptcha`-ja): a token a hosztnévhez és a művelethez (`stats-submit` / `stats-usage`) kötött, egyszer használható, hiányzó vagy rossz tokenre 403, ha a Cloudflare nem elérhető, 503 (zárt hibakezelés). Az olcsó ellenőrzések (metódus, eredet, méret; a használati statisztikánál a `STATS_TOKEN` megléte) előbb futnak. A használati statisztikánál a captcha a kulcs ellenőrzése **előtt** fut, így a kulcs találgatásához minden próbálkozáshoz megoldott captcha kell; a válasz `Cache-Control: private, no-store`.
+- **Nem érinti:** a névtelen használati jelzést (`/api/an`, azt a böngésző magától küldi, DNT/GPC-t tiszteli) és a nyilvános közösségi összesítőt (`/api/stats/test`: csak aggregált, k-anonim adat, gyorsítótárból szolgálja ki a Cloudflare, ezért a Workert alig terheli). A használati összesítő a captcha mellett a `STATS_TOKEN` titokkal is védett.
+- **Ha a Turnstile nincs beállítva** (nincs `TURNSTILE_SECRET`), nincs captcha-védelem, és a kliens sem kér tokent: a helyi fejlesztés működik, de éles telepítésnél a titkot be kell állítani, különben a végpontok védelem nélkül maradnak.
 
 ## Teendők, ha bővül az oldal
 

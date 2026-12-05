@@ -9,12 +9,25 @@
 //  - a nyilvános összesítőkben kis esetszám (k-anonimitás) mellett nem jelenítünk meg részleteket.
 // Tárolás: egyetlen SQLite-alapú Durable Object ("Stats", az "global" példány).
 
+import { verifyCaptcha, captchaReady } from './forms.js';
+
 export const ROUTES = {
     beacon: '/api/an',
     submit: '/api/submit',
     test: '/api/stats/test',
     usage: '/api/stats/usage',
     health: '/api/stats/health',
+};
+
+// „Nem vagyok robot” (Cloudflare Turnstile) a teszt-eredmény beküldésénél és az üzemeltetői használati statisztika lekérésénél.
+// A kliens a tokent az X-Captcha-Token fejlécben küldi; a token az oldalhoz és a művelethez (action) kötött, egyszer használható.
+// A névtelen használati jelzésre (/api/an) nem vonatkozik (azt a böngésző magától küldi), a nyilvános közösségi összesítőre sem.
+// A használati statisztika a captcha mellett továbbra is titokkal (STATS_TOKEN) védett.
+// Ha a Turnstile nincs beállítva (TURNSTILE_SECRET / TURNSTILE_SITEKEY hiányzik), nincs captcha-védelem: a kliens sem kér tokent
+// (a /api/form/config turnstileSiteKey-je ilyenkor null), így a helyi fejlesztés és a beállítatlan telepítés is működik.
+export const CAPTCHA = {
+    header: 'X-Captcha-Token',
+    actions: { [ROUTES.submit]: 'stats-submit', [ROUTES.usage]: 'stats-usage' },
 };
 
 export const LIMITS = {
@@ -422,6 +435,15 @@ export function sameOrigin(request, url) {
     return !site || site === 'same-origin' || site === 'none';
 }
 
+// null, ha a kérés átmehet; különben a kész hibaválasz (403: hiányzó/érvénytelen token, 503: a Cloudflare nem elérhető)
+export async function captchaGate(request, env, url, path) {
+    if (!captchaReady(env)) return null;
+    const v = await verifyCaptcha(env, request, request.headers.get(CAPTCHA.header), CAPTCHA.actions[path], url.hostname);
+    if (v.ok) return null;
+    if (v.reason === 'unreachable') return json({ error: 'A „nem vagyok robot” ellenőrzés most nem érhető el, próbáld újra később.', code: 'captcha_unreachable' }, 503);
+    return json({ error: v.reason === 'missing' ? 'Előbb igazold, hogy nem vagy robot.' : 'A „nem vagyok robot” ellenőrzés nem sikerült, próbáld újra.', code: 'captcha' }, 403);
+}
+
 // Visszaad egy Response-t, ha az útvonal a miénk; null-t, ha nem (akkor megy tovább az eszközökhöz).
 export async function handleStats(request, env, url) {
     const path = url.pathname;
@@ -447,6 +469,7 @@ export async function handleStats(request, env, url) {
         if (path === ROUTES.beacon && (request.headers.get('DNT') === '1' || request.headers.get('Sec-GPC') === '1')) return new Response(null, { status: 204 });
         const len = Number(request.headers.get('Content-Length') || 0);
         if (len > LIMITS.bodyMax) return json({ error: 'Túl nagy kérés.' }, 413);
+        if (path === ROUTES.submit) { const gate = await captchaGate(request, env, url, path); if (gate) return gate; }   // az olcsó ellenőrzések után
         return stub().fetch(request);
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'Csak GET engedélyezett.' }, 405, { Allow: 'GET, HEAD' });
@@ -454,7 +477,14 @@ export async function handleStats(request, env, url) {
         const token = env.STATS_TOKEN;
         if (!token) return json({ error: 'A használati statisztika nincs bekapcsolva (hiányzik a STATS_TOKEN).' }, 503);
         const auth = request.headers.get('Authorization') || '';
+        // Előbb a „nem vagyok robot” ellenőrzés, csak utána a kulcs: a kulcs találgatásához minden próbálkozáshoz megoldott captcha kell
+        const gate = await captchaGate(request, env, url, path);
+        if (gate) return gate;
         if (!(await digestEqual(auth, 'Bearer ' + token))) return json({ error: 'Jogosulatlan.' }, 401, { 'WWW-Authenticate': 'Bearer' });
+        const res = await stub().fetch(request);
+        const out = new Response(res.body, res);
+        out.headers.set('Cache-Control', 'private, no-store');
+        return out;
     }
     return stub().fetch(request);
 }
