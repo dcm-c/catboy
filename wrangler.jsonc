@@ -8,6 +8,8 @@
     },
     "assets": {
         "directory": "./public",
+        // A Worker ezen a kötésen át éri el a statikus fájlokat (env.ASSETS: /data/*.json, tartalék válasz). Nélküle env.ASSETS nem létezik.
+        "binding": "ASSETS",
         "not_found_handling": "404-page",
         // A /api/* kéréseket mindig a Worker kapja meg (a böngészős navigáció is, pl. a moderátori jóváhagyó linkek), nem a statikus 404-oldal
         "run_worker_first": [
