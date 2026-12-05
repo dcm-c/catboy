@@ -224,6 +224,8 @@ test('seo: a menü JS nélkül is bejárható (noscript), a belső linkek nem .h
 test('seo: a 404-oldal noindex, a statikus fejlécek és az OG-kép megvannak', () => {
     assert.ok(/noindex/.test(read('404.html')));
     assert.ok(/"not_found_handling":\s*"404-page"/.test(fs.readFileSync(path.join(pub, '..', 'wrangler.jsonc'), 'utf8')));
+    // a Worker az env.ASSETS-en át olvassa a /data/*.json fájlokat: kötés nélkül az undefined ("Cannot read properties of undefined (reading 'fetch')")
+    assert.ok(/"assets":\s*\{[^}]*"binding":\s*"ASSETS"/.test(fs.readFileSync(path.join(pub, '..', 'wrangler.jsonc'), 'utf8')));
     assert.ok(/Cache-Control/.test(read('_headers')));
     assert.ok(fs.statSync(path.join(pub, 'imgs', 'og-mfsz.jpg')).size > 10000);
 });
