@@ -1170,33 +1170,32 @@ def monstrance(rnd):
 
 def cockade(rnd):
     b = ground_shadow(70, 134, 36, 4, .16)
-    cx, cy = 70, 58
-    # szalagok
-    for sgn, x2 in ((-1, 44), (1, 96)):
-        d = 'M%sL%sL%sL%sL%sZ' % (pt(cx + sgn * 6, cy + 10), pt(cx + sgn * 20, cy + 6), pt(x2 + sgn * 12, 130), pt(x2 + sgn * 2, 123), pt(x2 - sgn * 8, 130))
-        d = 'M%s L%s L%s L%s L%s Z' % (pt(cx + sgn * 4, cy + 14), pt(cx + sgn * 22, cy + 8), pt(x2 + sgn * 10, 128), pt(x2 + sgn * 0, 120), pt(x2 - sgn * 12, 128))
-        b += '<defs><clipPath id="tl%d"><path d="%s"/></clipPath></defs>' % (1 if sgn < 0 else 2, d)
-        b += '<g clip-path="url(#tl%d)">' % (1 if sgn < 0 else 2)
-        b += '<rect x="0" y="0" width="140" height="140" fill="#fff"/>'
-        # három, a szalag mentén futó sáv: a szalag iránya szerint döntve
-        ang = math.degrees(math.atan2(128 - (cy + 10), x2 - cx)) - 90
-        b += '<g transform="rotate(%s %s %s)">' % (f(ang), cx, cy + 10)
-        b += '<rect x="%s" y="%s" width="12" height="120" fill="#cf2f3d"/><rect x="%s" y="%s" width="12" height="120" fill="#fff"/><rect x="%s" y="%s" width="12" height="120" fill="#2f8f57"/>' % (cx - 18, cy + 8, cx - 6, cy + 8, cx + 6, cy + 8)
-        b += '</g></g>'
-        b += '<path d="%s" fill="none" stroke="#7a2a30" stroke-width=".9" stroke-linejoin="round" opacity=".7"/>' % d
-    # rozetta: három gyűrű, redőzéssel
+    cx, cy = 70, 56
+    # két szalagvég a rozetta mögül: három, a szalag hosszában futó sáv (piros-fehér-zöld), a végén bevágással
+    for k, rot in enumerate((18, -18)):
+        x0, w, y0, y1 = cx - 9, 19, cy, 122
+        notch = 'M%d %dH%dV%dL%d %dL%d %dZ' % (x0, y0, x0 + w, y1, cx, y1 - 9, x0, y1)
+        b += '<defs><clipPath id="tail%d"><path d="%s"/></clipPath></defs>' % (k, notch)
+        b += '<g transform="rotate(%d %d %d)"><g clip-path="url(#tail%d)">' % (rot, cx, cy, k)
+        for i, col in enumerate(('#cf2f3d', '#ffffff', '#2f8f57')):
+            b += '<rect x="%s" y="%d" width="%s" height="%d" fill="%s"/>' % (f(x0 + i * w / 3), y0, f(w / 3 + .2), y1 - y0, col)
+        b += '</g><path d="%s" fill="none" stroke="#6b4a4a" stroke-width=".9" stroke-linejoin="round" opacity=".55"/></g>' % notch
+    # rozetta: három, redőzött gyűrű (belül piros, középen fehér, kívül zöld), arany gombbal
     b += '<g class="rose">'
-    for r, col in ((35, '#2f8f57'), (24, '#ffffff'), (13, '#cf2f3d')):
-        b += '<circle cx="%d" cy="%d" r="%d" fill="%s" stroke="%s" stroke-width="1"/>' % (cx, cy, r, col, shade(col, -.4))
-    for i in range(48):
-        a = 2 * math.pi * i / 48
-        for r0, r1 in ((24, 35), (13, 24), (0, 13)):
-            if r0 == 0 and i % 2:
-                continue
-            b += '<path d="M%sL%s" stroke="%s" stroke-width="1" opacity=".22"/>' % (pt(cx + math.cos(a) * max(r0, 2), cy + math.sin(a) * max(r0, 2)), pt(cx + math.cos(a) * r1, cy + math.sin(a) * r1), '#000' if i % 2 else '#fff')
+    rings = ((34, '#2f8f57'), (23, '#ffffff'), (12.5, '#cf2f3d'))
+    for r, col in rings:
+        b += '<circle cx="%d" cy="%d" r="%s" fill="%s" stroke="%s" stroke-width="1"/>' % (cx, cy, r, col, shade(col, -.35))
+    n = 40
+    for r0, r1, col in ((23, 34, '#2f8f57'), (12.5, 23, '#ffffff'), (3, 12.5, '#cf2f3d')):
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            dark = i % 2 == 0
+            b += '<path d="M%sL%s" stroke="%s" stroke-width="%s" opacity="%s" stroke-linecap="round"/>' % (
+                pt(cx + math.cos(a) * (r0 + .8), cy + math.sin(a) * (r0 + .8)), pt(cx + math.cos(a) * (r1 - .8), cy + math.sin(a) * (r1 - .8)),
+                shade(col, -.3) if dark else shade(col, .35), '.9' if dark else '.7', '.55' if dark else '.45')
     b += '<circle cx="%d" cy="%d" r="4.4" fill="#e8b93a" stroke="#a8761a" stroke-width=".9"/><circle cx="%s" cy="%s" r="1.3" fill="#fff6c7"/>' % (cx, cy, f(cx - 1.2), f(cy - 1.3))
     b += '</g>'
-    return b, '.rose{transform-origin:70px 58px;animation:rs 6s ease-in-out infinite alternate}@keyframes rs{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}'
+    return b, '.rose{transform-origin:70px 56px;animation:rs 6s ease-in-out infinite alternate}@keyframes rs{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}'
 
 
 def maypole(rnd):
@@ -1252,31 +1251,33 @@ def marian_bouquet(rnd):
 
 
 def coat_of_arms(rnd):
-    b = ground_shadow(70, 134, 34, 3.5, .16)
-    # tűzijátékok a háttérben
-    for i, (x, y, r, c) in enumerate([(26, 40, 17, '#cf2f3d'), (114, 36, 15, '#2f8f57'), (70, 20, 12, '#e8b93a')]):
-        g = '<g class="bst" style="animation-delay:%ss;transform-origin:%dpx %dpx">' % (f(-i * .9), x, y)
+    b = ground_shadow(70, 134, 32, 3.5, .16)
+    # tűzijátékok a háttérben (a címer két oldalán, a korona mellett)
+    for i, (x, y, r, c) in enumerate([(21, 38, 13, '#cf2f3d'), (119, 34, 12, '#2f8f57'), (16, 94, 8, '#e8b93a'), (124, 96, 8, '#cf2f3d')]):
+        g = '<g class="bst" style="animation-delay:%ss;transform-origin:%dpx %dpx">' % (f(-i * .8), x, y)
         for k in range(12):
             a = 2 * math.pi * k / 12
-            g += '<path d="M%sL%s" stroke="%s" stroke-width="2" stroke-linecap="round"/><circle cx="%s" cy="%s" r="1.8" fill="%s"/>' % (
-                pt(x + math.cos(a) * r * .4, y + math.sin(a) * r * .4), pt(x + math.cos(a) * r, y + math.sin(a) * r), c, f(x + math.cos(a) * r * 1.18), f(y + math.sin(a) * r * 1.18), c)
+            g += '<path d="M%sL%s" stroke="%s" stroke-width="1.8" stroke-linecap="round"/><circle cx="%s" cy="%s" r="1.5" fill="%s"/>' % (
+                pt(x + math.cos(a) * r * .4, y + math.sin(a) * r * .4), pt(x + math.cos(a) * r, y + math.sin(a) * r), c, f(x + math.cos(a) * r * 1.16), f(y + math.sin(a) * r * 1.16), c)
         b += g + '</g>'
-    shield = 'M40 52H100V80C100 100 86 114 70 122C54 114 40 100 40 80Z'
+    # pajzs: lapos teteje, lekerekített csúcs
+    shield = 'M38 54H102V80C102 100 88 114 70 124C52 114 38 100 38 80Z'
     b += '<defs><clipPath id="sh"><path d="%s"/></clipPath></defs>' % shield
-    b += '<g clip-path="url(#sh)"><rect x="40" y="52" width="60" height="76" fill="#cf2f3d"/>'
-    for k in range(4):                                                         # Árpád-sávok: bal oldalt
-        b += '<rect x="40" y="%s" width="30" height="9.5" fill="#ffffff"/>' % f(52 + k * 19 + 9.5)
-    b += '<path d="M70 52V128" stroke="#a8761a" stroke-width=".8"/>'
-    # hármas halom és kettős kereszt jobb oldalt
-    b += '<path d="M72 108Q80 96 85 104Q90 94 98 108V122H72Z" fill="#2f8f57" stroke="#1d6a3d" stroke-width=".8"/>'
-    b += '<path d="M85 104V72M78 82H92M80 91H90" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></g>'
+    b += '<g clip-path="url(#sh)"><rect x="38" y="54" width="64" height="72" fill="#cf2f3d"/>'
+    for k in range(4):                                       # Árpád-sávok a bal mezőben: négy ezüst a négy piros között
+        b += '<rect x="38" y="%s" width="32" height="9" fill="#ffffff"/>' % f(54 + 9 + k * 18)
+    b += '<path d="M70 54V126" stroke="#a8761a" stroke-width=".9"/>'
+    # jobb mező: zöld hármas halom, rajta kettős kereszt
+    b += '<path d="M70 108Q73 97 79 101Q86 90 93 101Q99 97 102 108V126H70Z" fill="#2f8f57" stroke="#1d6a3d" stroke-width=".9"/>'
+    b += '<path d="M86 96V64" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M80.5 71H91.5M78 79H94" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></g>'
     b += '<path d="%s" fill="none" stroke="#e8b93a" stroke-width="3" stroke-linejoin="round"/><path d="%s" fill="none" stroke="#a8761a" stroke-width=".9" stroke-linejoin="round"/>' % (shield, shield)
-    # korona
-    b += '<path d="M48 52L50 36L58 44L64 32L70 42L76 32L82 44L90 36L92 52Z" fill="#e8b93a" stroke="#a8761a" stroke-width="1.1" stroke-linejoin="round"/>'
-    b += '<rect x="48" y="49" width="44" height="5" rx="1.5" fill="#f2c94c" stroke="#a8761a" stroke-width=".9"/>'
-    for x, c in [(56, '#cf2f3d'), (70, '#2f8f57'), (84, '#cf2f3d')]:
-        b += '<circle cx="%d" cy="51.5" r="1.8" fill="%s"/>' % (x, c)
-    b += '<path d="M70 42V30M65 34H75" stroke="#e8b93a" stroke-width="2.6" stroke-linecap="round"/>'
+    # Szent Korona egyszerűsítve: pánt drágakövekkel, két keresztbe ívelő pánt, kupola, kereszt
+    b += '<path d="M47 48Q47 28 70 25Q93 28 93 48Z" fill="#f2c94c" stroke="#a8761a" stroke-width="1.1" stroke-linejoin="round"/>'
+    b += '<path d="M70 25V48M58 30Q60 40 59 48M82 30Q80 40 81 48" stroke="#a8761a" stroke-width="1" fill="none" stroke-linecap="round"/>'
+    b += '<rect x="45" y="46" width="50" height="8" rx="2" fill="#e8b93a" stroke="#a8761a" stroke-width="1"/>'
+    for x, c in [(53, '#cf2f3d'), (62, '#3a7fd0'), (70, '#2f8f57'), (78, '#3a7fd0'), (87, '#cf2f3d')]:
+        b += '<circle cx="%d" cy="50" r="2" fill="%s" stroke="#a8761a" stroke-width=".5"/>' % (x, c)
+    b += '<path d="M70 25V15M66 19H74" stroke="#e8b93a" stroke-width="2.6" stroke-linecap="round"/><path d="M70 25V15M66 19H74" stroke="#a8761a" stroke-width=".7" stroke-linecap="round"/>'
     return b, '.bst{animation:bs 2.6s ease-in-out infinite}@keyframes bs{0%,100%{opacity:.3;transform:scale(.7)}50%{opacity:1;transform:scale(1.08)}}'
 
 
