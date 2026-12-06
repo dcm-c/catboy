@@ -216,6 +216,7 @@ test('bekapcsolva: spoileres, véletlen nevű, megtisztított kép megy a Discor
         assert.ok(!all.includes('TRACKING') && !all.includes('igsh'), 'a követőparaméter eldobva');
         assert.match(payload.content, /\/api\/mod\/approve\?ref=KP-/);
         assert.match(payload.content, /\/api\/mod\/reject\?ref=KP-/);
+        assert.match(payload.content, /\/api\/mod\/ban\?ref=KP-/);
         // a függő beküldés a KV-ban, a Discord-üzenet azonosítójával
         const pend = JSON.parse(e.REDDIT_CACHE.m.get('gallery:pend:' + r.body.ref));
         assert.deepEqual([pend.mid, pend.cat, pend.nick, pend.link], ['999000111222333444', 'outfits', 'Cica', 'https://www.instagram.com/cica_valaki']);
@@ -289,6 +290,32 @@ test('letiltás: gyermekvédelmi találat után az IP 24 órára ki van zárva a
         assert.ok(!keys.includes(ip), 'az IP nem szerepel a kulcsban');
         const val = [...e.REDDIT_CACHE.m.entries()].filter(([k]) => k.startsWith('strike:')).map(([, v]) => v).join(' ');
         assert.ok(!val.includes('preteen'), 'a tartalmat nem tároljuk');
+    } finally { n.restore(); }
+});
+
+test('moderátori IP-tiltás: a beküldő hálózati lenyomata csak kulcsolt hash, a tiltás blokkolja a következő beküldést, a feloldás visszaadja', async () => {
+    const n = net();
+    const e = env();
+    try {
+        const ip = '198.51.100.77';
+        const r = await send(jpeg(100, 80), {}, e, ip);
+        assert.equal(r.status, 200);
+        const ipRec = e.REDDIT_CACHE.m.get('gallery:ip:' + r.body.ref);
+        assert.match(JSON.parse(ipRec).h, /^[0-9a-f]{32}$/);
+        assert.ok(!ipRec.includes(ip) && ![...e.REDDIT_CACHE.m.keys()].join(' ').includes(ip), 'az IP nyersen nem kerül tárolásra');
+        const modPost = async (action, extra) => {
+            const gal = await import('../src/gallery.js');
+            const sig = new URL(await gal.modLink(e, 'https://femboy.hu', action, r.body.ref)).searchParams.get('sig');
+            const body = new URLSearchParams(Object.assign({ ref: r.body.ref, sig }, extra || {})).toString();
+            return worker.fetch(new Request('https://femboy.hu/api/mod/' + action, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: 'https://femboy.hu', 'Content-Length': String(body.length) }, body }), e);
+        };
+        assert.equal((await modPost('ban', { days: '7' })).status, 200);
+        const blocked = await send(jpeg(100, 80), {}, e, ip);
+        assert.equal(blocked.status, 429);
+        assert.equal(blocked.body.code, 'blocked');
+        assert.equal((await send(jpeg(100, 80), {}, e, '198.51.100.78')).status, 200, 'másik IP-t nem érinti');
+        assert.equal((await modPost('lift')).status, 200);
+        assert.equal((await send(jpeg(100, 80), {}, e, ip)).status, 200, 'a feloldás után újra küldhet');
     } finally { n.restore(); }
 });
 

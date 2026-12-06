@@ -165,7 +165,11 @@
                                 továbbítja, ahol csak a moderátorok látják. Az IP-címedet nem továbbítjuk a Discordnak, és nem tároljuk az üzenettel.
                                 Az unban-kérelem kap egy véletlenszerű követési azonosítót (pl. <code>UB-7K3M9QXD</code>), amelyet a küldés után
                                 megkapsz, és a moderátorok is látnak a kérelem mellett. Az azonosító semmilyen adatodból nem
-                                számolódik, és a szerverünk nem tárolja, csak a Discord-üzenetben és a te képernyődön létezik.</li>
+                                számolódik. Az azonosítóval a Szabályzat oldalon megnézheted a kérelmed állapotát (folyamatban, kiegészítést kérünk,
+                                elfogadva, elutasítva) és a moderátorok esetleges megjegyzését. Ehhez a szerverünk (Cloudflare tárhely) egy
+                                rekordot őriz, amely <strong>kizárólag</strong> az azonosítót, az állapotot, a megjegyzést és két időpontot tartalmaz, a
+                                neved, felhasználóneved, IP-címed vagy a kérelem szövege nélkül, így az azonosító nélkül nem köthető hozzád.
+                                A rekord a döntés után 90 nappal, döntés hiányában 180 nap után magától törlődik. A lekérdezést captcha védi.</li>
                             <li><strong>Képbeküldés (a galériában, ha be van kapcsolva):</strong> Ha képet (vagy legfeljebb 3 képből álló galériaposztot) küldesz be, megadhatsz egy becenevet, egy rövid leírást és
                                 egyetlen Reddit/Instagram/X hivatkozást, kategóriát kell választanod, és nyilatkoznod kell arról, hogy a tartalom
                                 SFW, hogy a tiéd vagy engedélyed van rá, és hogy hozzájárulsz a közzétételhez. A szerverünk ellenőrzi a fájl típusát
@@ -176,8 +180,13 @@
                                 szöveget nem tároljuk). Ezután a kép (elhomályosított melléklet), az általad megadott adatok, a nyilatkozataid és
                                 egy véletlen azonosító a Discord moderációs csatornánkra kerül, ahol csak a moderátorok látják. A beküldés adatait
                                 (kép-azonosító, kategória, becenév, leírás, hivatkozás) legfeljebb 30 napig, a jóváhagyás/elutasítás döntéséig őrizzük
-                                a Cloudflare tárhelyén; az IP-címedet nem továbbítjuk, és nem tároljuk a beküldéssel. <strong>Semmi sem kerül ki
-                                automatikusan:</strong> minden beküldést moderátor néz át. Elutasításkor a kép törlődik a Discordról. Jóváhagyás esetén a kép
+                                a Cloudflare tárhelyén; az IP-címedet nem továbbítjuk, és nem tároljuk a beküldéssel (kivéve az alább leírt egyirányú lenyomatot). <strong>Semmi sem kerül ki
+                                automatikusan:</strong> minden beküldést moderátor néz át. Elutasításkor a kép törlődik a Discordról. Ha a moderátorok egy közzétett képet levesznek, az a moderációs csatornán
+                                marad (legfeljebb 90 napig tartjuk nyilván), onnan újra kihelyezhető, vagy véglegesen törölhető. Szabályszegő beküldés
+                                esetén a moderátor a beküldő hálózatát 7–90 napra kizárhatja a képbeküldésből: ehhez minden beküldésnél az IP-címedből
+                                titkos kulccsal képzett, visszafejthetetlen lenyomatot őrzünk 90 napig (a nyers IP-cím nem tárolódik), a tiltás a lejártáig
+                                vagy feloldásig tart. A lenyomat más célra nem használható, és a kép végleges törlésekor (aktív tiltás hiányában) azonnal törlődik.
+                                Jóváhagyás esetén a kép
                                 a Discord képszerverén tárolva, a galériában a megadott becenévvel és hivatkozással (vagy név nélkül) jelenik meg;
                                 ilyenkor az oldal látogatóinak böngészője közvetlenül a Discord képszerveréről tölti le a képet, így a Discord látja
                                 a látogató IP-címét (a hivatkozó oldal nevét nem küldjük el neki). A beküldött képet és a hozzájárulásodat bármikor

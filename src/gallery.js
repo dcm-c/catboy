@@ -2,14 +2,18 @@
 // KÖZÖSSÉGI GALÉRIA: moderátori jóváhagyás és nyilvános lista (Cloudflare Worker - src/gallery.js)
 //
 //   GET  /api/gallery                     -> nyilvános lista a jóváhagyott képekről (Discord CDN-URL-ekkel)
-//   GET  /api/mod/{approve|reject|remove}?ref=KP-…&sig=…   -> megerősítő oldal (nem változtat semmit)
-//   POST /api/mod/{approve|reject|remove}                  -> végrehajtás (ref + sig + azonos eredet)
+//   GET  /api/mod/{approve|reject|remove|republish|delete|ban|lift}?ref=KP-…&sig=…   -> megerősítő oldal (nem változtat semmit)
+//   GET  /api/mod/verdict?ref=UB-…&sig=…                   -> unban-döntés rögzítése (állapot + megjegyzés a kérelmezőnek)
+//   POST /api/mod/{…}                                      -> végrehajtás (ref + sig + azonos eredet)
 //
 // Folyamat: a beküldés a privát moderációs csatornára kerül (src/forms.js), az üzenet aláírt gombokat (linkeket) tartalmaz. A
 // moderátor a linkre kattint, megerősíti, és a kép kikerül a galériára (vagy törlődik). Semmi nem jelenik meg automatikusan.
 //
 // Tárolás (ingyenes keretben marad): a kép a Discordon van (nem nálunk), a metaadatok a meglévő KV-ban (REDDIT_CACHE):
-//   gallery:pend:<ref>   függő beküldés (30 nap után magától törlődik)
+//   gallery:pend:<ref>   függő beküldés (30 nap után magától törlődik), vagy levett kép (st = "held", 90 nap)
+//   gallery:ip:<ref>     a beküldő kulcsolt hálózati lenyomata (90 nap), csak az IP-tiltáshoz
+//   ban:img:<hash>       aktív IP-tiltás (a tiltás hosszáig él)
+//   unban:<ref>          unban-követés: állapot + moderátori megjegyzés (180 nap, döntés után 90)
 //   gallery:index        a jóváhagyottak listája (legfeljebb 300 elem)
 //   gallery:urls         a Discord-képek friss URL-jei (egyetlen kulcs: kevés KV-írás)
 //
@@ -35,7 +39,15 @@ const LIST_MAX = 60;           // ennyi kép kerül a nyilvános listára
 const RESOLVE_MAX = 20;        // egy kérésben legfeljebb ennyi Discord-lekérdezés (ingyenes csomag: 50 alkérés/kérés)
 const URL_TTL_MAX = 12 * 3600; // a feloldott URL-t legfeljebb ennyi ideig tartjuk meg
 const CATEGORIES = ['outfits', 'events', 'politics', 'art'];
-const ACTIONS = ['approve', 'reject', 'remove'];
+const UB_RE = /^UB-[2-9A-HJKMNP-TV-Z]{8}$/;
+const ACTIONS = ['approve', 'reject', 'remove', 'republish', 'delete', 'ban', 'lift', 'verdict'];
+const BAN_DAYS = [7, 30, 90];
+const HELD_TTL = 90 * 24 * 3600;   // a levett kép nyilvántartása
+const IP_TTL = 90 * 24 * 3600;     // a beküldő kulcsolt hálózati lenyomata (csak a tiltás lehetőségéhez)
+const UB_TTL = 180 * 24 * 3600;    // unban-követés: függő állapotban
+const UB_DONE_TTL = 90 * 24 * 3600; // döntés után
+const NOTE_MAX = 500;
+const UB_STATUS = { pending: 'Folyamatban', info: 'Kiegészítést kérünk', accepted: 'Elfogadva', rejected: 'Elutasítva' };
 
 export const CATEGORY_LABELS = { outfits: 'Outfitek', events: 'Események', politics: 'Politika', art: 'Art' };
 
@@ -79,7 +91,7 @@ function jsonReply(body, status = 200, headers = {}) {
 // A moderátori oldal egyetlen, kis, beágyazott stílust kap (a /api/ általános CSP-je ezt felülírja, ezért itt külön, szigorú CSP van)
 function page(title, bodyHtml, status = 200) {
     const html = `<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${escapeHtml(title)}</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:560px;margin:3rem auto;padding:0 1rem;color:#3b2d4f;background:#fff7fb}h1{font-size:1.3rem}dl{background:#fff;border:1px solid #efd3e4;border-radius:12px;padding:1rem}dt{font-weight:700;margin-top:.6rem}dd{margin:0;overflow-wrap:anywhere}button{font:inherit;font-weight:700;padding:.6rem 1.2rem;border:0;border-radius:999px;background:#f5a9b8;color:#3b2d4f;cursor:pointer}button.danger{background:#e0566e;color:#fff}.ok{color:#1c7a4a}.err{color:#b3261e}</style></head><body>${bodyHtml}</body></html>`;
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:560px;margin:3rem auto;padding:0 1rem;color:#3b2d4f;background:#fff7fb}h1{font-size:1.3rem}dl{background:#fff;border:1px solid #efd3e4;border-radius:12px;padding:1rem}dt{font-weight:700;margin-top:.6rem}dd{margin:0;overflow-wrap:anywhere}button{font:inherit;font-weight:700;padding:.6rem 1.2rem;border:0;border-radius:999px;background:#f5a9b8;color:#3b2d4f;cursor:pointer}button.danger{background:#e0566e;color:#fff}textarea,select{font:inherit;width:100%;box-sizing:border-box;padding:.4rem;border:1px solid #efd3e4;border-radius:8px;margin-top:.3rem}.small{font-size:.85rem;opacity:.8}.ok{color:#1c7a4a}.err{color:#b3261e}</style></head><body>${bodyHtml}</body></html>`;
     return new Response(html, {
         status,
         headers: {
@@ -96,8 +108,10 @@ function page(title, bodyHtml, status = 200) {
 // Függő beküldések és a jóváhagyott lista (KV)
 // ---------------------------------------------------------
 
-export async function savePending(env, ref, rec) {
+export async function savePending(env, ref, rec, ipHashValue) {
     await env.REDDIT_CACHE.put(`gallery:pend:${ref}`, JSON.stringify(rec), { expirationTtl: PEND_TTL });
+    // A beküldő hálózati címének kulcsolt lenyomata (nem visszafejthető): kizárólag a moderátori IP-tiltáshoz, 90 napig
+    if (ipHashValue) await env.REDDIT_CACHE.put(`gallery:ip:${ref}`, JSON.stringify({ h: ipHashValue }), { expirationTtl: IP_TTL });
 }
 const getPending = (env, ref) => env.REDDIT_CACHE.get(`gallery:pend:${ref}`, 'json');
 const getIndex = async (env) => {
@@ -135,8 +149,83 @@ async function discordDelete(env, mid) {
 // ---------------------------------------------------------
 // Moderátori műveletek
 // ---------------------------------------------------------
+//
+// Egy kép állapotai: függő (gallery:pend, st nélkül) -> kint (gallery:index) <-> levéve (gallery:pend, st = "held"). A levett kép a privát
+// moderációs csatornán marad (legfeljebb 90 napig tartjuk nyilván), onnan újra kihelyezhető vagy véglegesen törölhető. A tiltás (IP) a beküldő
+// hálózati címének kulcsolt lenyomatára szól, 7–90 napra, és a kép levételével jár.
 
-const LABEL = { approve: 'Jóváhagyás', reject: 'Elutasítás (a kép törlése a Discordról)', remove: 'Levétel a galériáról (a kép törlése a Discordról)' };
+const LABEL = {
+    approve: 'Jóváhagyás',
+    reject: 'Elutasítás (a kép törlése a Discordról)',
+    remove: 'Levétel a galériáról (a kép a moderációs csatornán marad, később újra kihelyezhető)',
+    republish: 'Újrakihelyezés a galérián',
+    delete: 'Végleges törlés (a kép a Discordról is törlődik)',
+    ban: 'IP-tiltás (a kép le is kerül a galériáról)',
+    lift: 'IP-tiltás feloldása',
+    verdict: 'Döntés rögzítése az unban-kérelemhez',
+};
+const DANGER = new Set(['reject', 'remove', 'delete', 'ban']);
+
+const nowSec = () => Math.floor(Date.now() / 1000);
+
+// A moderátori üzenet a kép állapotához illő linkeket kapja (a régi linkek az üzenet átírásával érvénytelenség nélkül is eltűnnek a nézetből)
+export async function modContent(env, origin, state, ref, banned = false) {
+    const L = (a) => modLink(env, origin, a, ref);
+    if (state === 'pending') {
+        const [ok, no, ban] = await Promise.all([L('approve'), L('reject'), L('ban')]);
+        return `**Moderáció:** [✅ Jóváhagyás](${ok}) · [🗑️ Elutasítás](${no}) · [🚫 IP-tiltás](${ban})\nNézd meg a képet (spoiler), és csak akkor hagyd jóvá, ha SFW, nincs rajta meztelenség, szexuális tartalom vagy sérthető helyzetben lévő kiskorú.`;
+    }
+    if (state === 'published') {
+        const [rm, ban] = await Promise.all([L('remove'), L('ban')]);
+        return `✅ **Jóváhagyva**, kint van a galérián (legfeljebb 10 percen belül látszik). [↩️ Levétel](${rm}) · [🚫 IP-tiltás](${ban})`;
+    }
+    const [re, del, ban, lift] = await Promise.all([L('republish'), L('delete'), L('ban'), banned ? L('lift') : '']);
+    return `⏸️ **Levéve a galériáról**${banned ? ' (a beküldő IP-je tiltva)' : ''}, nem látható. [♻️ Újrakihelyezés](${re}) · [🗑️ Törlés](${del}) · ${banned ? `[✅ Tiltás feloldása](${lift})` : `[🚫 IP-tiltás](${ban})`}`;
+}
+
+export async function ipHash(env, request) {
+    const ip = request.headers.get('CF-Connecting-IP') || 'ismeretlen';
+    const key = await crypto.subtle.importKey('raw', enc.encode(env.MOD_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    return hex(await crypto.subtle.sign('HMAC', key, enc.encode('mfsz-ban|' + ip))).slice(0, 32);
+}
+
+// Tiltott-e a beküldő (a képbeküldés előtt hívja a src/forms.js). Hiba esetén nem tiltunk (a KV hibája ne zárja ki a jó szándékú beküldőket).
+export async function imageBanned(env, request) {
+    if (!modReady(env)) return false;
+    try {
+        const rec = await env.REDDIT_CACHE.get(`ban:img:${await ipHash(env, request)}`, 'json');
+        return !!(rec && rec.until > nowSec());
+    } catch { return false; }
+}
+
+// Unban-kérelem követési rekordja: csak az állapot és a moderátor megjegyzése, semmilyen személyes adat
+export async function saveUnban(env, ref) {
+    await env.REDDIT_CACHE.put(`unban:${ref}`, JSON.stringify({ s: 'pending', ts: nowSec() }), { expirationTtl: UB_TTL });
+}
+export async function unbanStatus(env, ref) {
+    if (!UB_RE.test(ref) || !env.REDDIT_CACHE) return null;
+    const rec = await env.REDDIT_CACHE.get(`unban:${ref}`, 'json');
+    if (!rec || !UB_STATUS[rec.s]) return null;
+    return { status: rec.s, label: UB_STATUS[rec.s], note: typeof rec.note === 'string' ? rec.note : '', updated: rec.up || rec.ts || 0 };
+}
+
+async function readModForm(request, url) {
+    // Azonos eredet: az Origin fejléc, vagy ha a böngésző nem küldi / „null” (ez a Referrer-Policy: no-referrer miatt előfordul űrlap-POST-nál),
+    // akkor a böngésző által hamisíthatatlanul beállított Sec-Fetch-Site: same-origin. Az aláírt link egyébként is titok, ez a második védvonal.
+    const origin = request.headers.get('Origin');
+    let same = false;
+    if (origin && origin !== 'null') {
+        try { same = new URL(origin).host === url.host; } catch { /* érvénytelen */ }
+    } else {
+        same = request.headers.get('Sec-Fetch-Site') === 'same-origin';
+    }
+    if (!same) return { res: page('Tiltva', '<h1>A kérés nem erről az oldalról érkezett.</h1>', 403) };
+    const len = Number(request.headers.get('Content-Length'));
+    if (len > 4096) return { res: page('Hiba', '<h1>Túl hosszú kérés.</h1>', 413) };
+    try { return { form: await request.formData() }; } catch { return { res: page('Hiba', '<h1>Érvénytelen kérés.</h1>', 400) }; }
+}
+
+const cleanNote = (v) => String(v == null ? '' : v).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, NOTE_MAX);
 
 async function handleMod(request, env, url, action) {
     if (!ACTIONS.includes(action)) return page('Nem található', '<h1>Nem található</h1>', 404);
@@ -145,22 +234,11 @@ async function handleMod(request, env, url, action) {
     const isPost = request.method === 'POST';
     if (!isPost && request.method !== 'GET' && request.method !== 'HEAD') return page('Nem engedélyezett', '<h1>Nem engedélyezett</h1>', 405);
 
-    let ref, sig;
+    let ref, sig, form = null;
     if (isPost) {
-        // Azonos eredet: az Origin fejléc, vagy ha a böngésző nem küldi / „null” (ez a Referrer-Policy: no-referrer miatt előfordul űrlap-POST-nál),
-        // akkor a böngésző által hamisíthatatlanul beállított Sec-Fetch-Site: same-origin. Az aláírt link egyébként is titok, ez a második védvonal.
-        const origin = request.headers.get('Origin');
-        let same = false;
-        if (origin && origin !== 'null') {
-            try { same = new URL(origin).host === url.host; } catch { /* érvénytelen */ }
-        } else {
-            same = request.headers.get('Sec-Fetch-Site') === 'same-origin';
-        }
-        if (!same) return page('Tiltva', '<h1>A kérés nem erről az oldalról érkezett.</h1>', 403);
-        const len = Number(request.headers.get('Content-Length'));
-        if (len > 2048) return page('Hiba', '<h1>Túl hosszú kérés.</h1>', 413);
-        let form;
-        try { form = await request.formData(); } catch { return page('Hiba', '<h1>Érvénytelen kérés.</h1>', 400); }
+        const r = await readModForm(request, url);
+        if (r.res) return r.res;
+        form = r.form;
         ref = String(form.get('ref') || '');
         sig = String(form.get('sig') || '');
     } else {
@@ -168,46 +246,127 @@ async function handleMod(request, env, url, action) {
         sig = url.searchParams.get('sig') || '';
     }
     // Az aláírást a KV-olvasás ELŐTT ellenőrizzük: hamis kérésekre nem fogyasztunk tárhely-műveletet
-    if (!REF_RE.test(ref) || !/^[0-9a-f]{32}$/.test(sig) || !(await safeEqual(sig, await modSig(env, action, ref)))) {
+    const refRe = action === 'verdict' ? UB_RE : REF_RE;
+    if (!refRe.test(ref) || !/^[0-9a-f]{32}$/.test(sig) || !(await safeEqual(sig, await modSig(env, action, ref)))) {
         return page('Érvénytelen link', '<h1>Érvénytelen vagy módosított link</h1>', 403);
     }
+    if (action === 'verdict') return handleVerdict(env, isPost, form, ref, sig);
+    if (action === 'lift') return handleLift(env, url, isPost, ref, sig);
 
     const index = await getIndex(env);
     const published = index.find((x) => x.ref === ref);
     const pending = published ? null : await getPending(env, ref);
     const rec = published || pending;
+    const state = published ? 'published' : pending ? (pending.st === 'held' ? 'held' : 'pending') : null;
 
     if (!rec) console.error('gallery: nincs függő beküldés ehhez az azonosítóhoz (lejárt, feldolgozva, vagy a KV-mentés nem sikerült)');
     if (!rec) return page('Már feldolgozva', '<h1>Ez a beküldés már feldolgozva vagy lejárt</h1><p>Nincs további teendő. (Ha most küldték be, és mégsem találjuk, nézd meg a Worker naplóját: a függő beküldés KV-mentése nem sikerült.)</p>', 404);
-    if (action === 'remove' && !published) return page('Nincs kint', '<h1>Ez a kép nincs kint a galérián</h1>', 409);
-    if (action !== 'remove' && published) return page('Már kint van', '<h1>Ez a kép már kint van a galérián</h1><p>Levételhez használd a Discord-üzenet „Levétel” linkjét.</p>', 409);
+    if (action === 'remove' && state !== 'published') return page('Nincs kint', '<h1>Ez a kép nincs kint a galérián</h1>', 409);
+    if (action === 'approve' && state === 'published') return page('Már kint van', '<h1>Ez a kép már kint van a galérián</h1><p>Levételhez használd a Discord-üzenet „Levétel” linkjét.</p>', 409);
+    if (action === 'approve' && state === 'held') return page('Le van véve', '<h1>Ez a kép le van véve a galériáról</h1><p>Visszatételhez használd a Discord-üzenet „Újrakihelyezés” linkjét.</p>', 409);
+    if (action === 'reject' && state !== 'pending') return page('Már feldolgozva', '<h1>Ez a beküldés már nem függő</h1><p>Törléshez használd a Discord-üzenet „Törlés” vagy „Levétel” linkjét.</p>', 409);
+    if (action === 'republish' && state !== 'held') return page('Nincs levéve', `<h1>${state === 'published' ? 'Ez a kép már kint van a galérián' : 'Ez a kép nincs levéve'}</h1>`, 409);
 
     if (!isPost) {
-        const rows = [['Azonosító', ref], ['Kategória', CATEGORY_LABELS[rec.cat] || rec.cat], ['Becenév', rec.nick || '(névtelen)'], ['Leírás', rec.caption || '(nincs)'], ['Hivatkozás', rec.link || '(nincs)']];
+        const rows = [['Azonosító', ref], ['Állapot', { pending: 'jóváhagyásra vár', published: 'kint van a galérián', held: 'levéve (újra kihelyezhető)' }[state]], ['Kategória', CATEGORY_LABELS[rec.cat] || rec.cat], ['Becenév', rec.nick || '(névtelen)'], ['Leírás', rec.caption || '(nincs)'], ['Hivatkozás', rec.link || '(nincs)']];
         const dl = rows.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join('');
+        const extra = action === 'ban'
+            ? `<p><label>Tiltás hossza <select name="days">${BAN_DAYS.map((d) => `<option value="${d}"${d === 30 ? ' selected' : ''}>${d} nap</option>`).join('')}</select></label></p><p class="small">A tiltás a beküldő hálózati címének titkosított lenyomatára szól: ebből a hálózatból nem lehet képet beküldeni. A kép is lekerül a galériáról.</p>`
+            : '';
         return page(LABEL[action], `<h1>${escapeHtml(LABEL[action])}</h1><dl>${dl}</dl>
-<form method="post" action="/api/mod/${action}"><input type="hidden" name="ref" value="${escapeHtml(ref)}"><input type="hidden" name="sig" value="${escapeHtml(sig)}">
-<p><button type="submit" class="${action === 'approve' ? '' : 'danger'}">Megerősítem</button></p></form>
+<form method="post" action="/api/mod/${action}"><input type="hidden" name="ref" value="${escapeHtml(ref)}"><input type="hidden" name="sig" value="${escapeHtml(sig)}">${extra}
+<p><button type="submit" class="${DANGER.has(action) ? 'danger' : ''}">Megerősítem</button></p></form>
 <p>Ellenőrizd a képet a Discord-üzenetben (a mellékletet spoiler takarja). Csak SFW kép kerülhet ki.</p>`);
     }
 
     const origin = url.origin;
-    if (action === 'approve') {
+    const patch = async (st, banned) => { await discordPatch(env, rec.mid, await modContent(env, origin, st, ref, banned)).catch(() => false); };
+
+    if (action === 'approve' || action === 'republish') {
         if (!MID_RE.test(String(rec.mid))) return page('Hiba', '<h1>A beküldéshez nem tartozik Discord-üzenet</h1>', 409);
-        const entry = { id: (await sha256Hex('mfsz-gal|' + ref)).slice(0, 12), ref, mid: rec.mid, cat: rec.cat, nick: rec.nick || '', caption: rec.caption || '', link: rec.link || '', n: Math.min(3, Math.max(1, Number(rec.n) || 1)), ts: Math.floor(Date.now() / 1000) };
+        const entry = { id: (await sha256Hex('mfsz-gal|' + ref)).slice(0, 12), ref, mid: rec.mid, cat: rec.cat, nick: rec.nick || '', caption: rec.caption || '', link: rec.link || '', n: Math.min(3, Math.max(1, Number(rec.n) || 1)), ts: nowSec() };
         await putIndex(env, [entry, ...index.filter((x) => x.ref !== ref)]);
         await env.REDDIT_CACHE.delete(`gallery:pend:${ref}`);
-        const rm = await modLink(env, origin, 'remove', ref);
-        await discordPatch(env, rec.mid, `✅ **Jóváhagyva**, kint van a galérián (legfeljebb 10 percen belül látszik). [↩️ Levétel](${rm})`).catch(() => false);
-        return page('Kész', '<h1 class="ok">Jóváhagyva ✔</h1><p>A kép megjelenik a galérián (a gyorsítótár miatt legfeljebb 10 perc).</p>');
+        await patch('published');
+        return page('Kész', `<h1 class="ok">${action === 'approve' ? 'Jóváhagyva' : 'Újra kihelyezve'} ✔</h1><p>A kép megjelenik a galérián (a gyorsítótár miatt legfeljebb 10 perc).</p>`);
     }
 
-    // reject / remove: a kép a Discordról is törlődik (a visszavonás joga és az adattakarékosság miatt)
+    // Levétel és tiltás: a kép lekerül a galériáról, de a moderációs csatornán marad (újrakihelyezhető)
+    const hold = async (banned) => {
+        const held = { st: 'held', mid: rec.mid, cat: rec.cat, nick: rec.nick || '', caption: rec.caption || '', link: rec.link || '', n: rec.n, ts: rec.ts };
+        if (published) await putIndex(env, index.filter((x) => x.ref !== ref));
+        await env.REDDIT_CACHE.put(`gallery:pend:${ref}`, JSON.stringify(held), { expirationTtl: HELD_TTL });
+        await dropUrl(env, ref);
+        await patch('held', banned);
+    };
+
+    if (action === 'remove') {
+        await hold(false);
+        return page('Kész', '<h1 class="ok">Levéve ✔</h1><p>A kép lekerült a galériáról (legfeljebb 10 perc a gyorsítótár miatt). A moderációs csatornán megmaradt: a Discord-üzenetben újra kihelyezheted, vagy véglegesen törölheted.</p>');
+    }
+
+    if (action === 'ban') {
+        const ipRec = await env.REDDIT_CACHE.get(`gallery:ip:${ref}`, 'json');
+        if (!ipRec || !/^[0-9a-f]{32}$/.test(String(ipRec.h))) return page('Nem lehetséges', '<h1>A beküldő lenyomata már nem áll rendelkezésre</h1><p>A hálózati lenyomatot 90 nap után törlöm, ezért ehhez a képhez már nem adható tiltás.</p>', 409);
+        const d = Number(form.get('days'));
+        const days = BAN_DAYS.includes(d) ? d : 30;
+        const ttl = days * 86400;
+        await env.REDDIT_CACHE.put(`ban:img:${ipRec.h}`, JSON.stringify({ ref, until: nowSec() + ttl, ts: nowSec() }), { expirationTtl: ttl });
+        await env.REDDIT_CACHE.put(`gallery:ip:${ref}`, JSON.stringify({ h: ipRec.h, until: nowSec() + ttl }), { expirationTtl: ttl });
+        await hold(true);
+        const lift = await modLink(env, origin, 'lift', ref);
+        return page('Kész', `<h1 class="ok">Tiltva ${days} napra ✔</h1><p>A kép lekerült a galériáról. Ha tévedtél: <a href="${escapeHtml(lift)}">a tiltás feloldása</a> (a Discord-üzenetben is ott a link).</p>`);
+    }
+
+    // reject / delete: a kép a Discordról is törlődik (a visszavonás joga és az adattakarékosság miatt)
     const gone = await discordDelete(env, rec.mid).catch(() => false);
-    if (action === 'remove') await putIndex(env, index.filter((x) => x.ref !== ref));
-    else await env.REDDIT_CACHE.delete(`gallery:pend:${ref}`);
+    if (published) await putIndex(env, index.filter((x) => x.ref !== ref));
+    await env.REDDIT_CACHE.delete(`gallery:pend:${ref}`);
     await dropUrl(env, ref);
-    return page('Kész', `<h1 class="ok">${action === 'remove' ? 'Levéve' : 'Elutasítva'} ✔</h1><p>${gone ? 'A Discord-üzenet törölve.' : 'A Discord-üzenetet kézzel is töröld, ha még látszik.'}</p>`);
+    // A hálózati lenyomatot nem őrizzük tovább a szükségesnél: csak aktív tiltás esetén marad meg (annak lejártáig, a feloldhatóságért)
+    try {
+        const ipRec = await env.REDDIT_CACHE.get(`gallery:ip:${ref}`, 'json');
+        if (ipRec && !(ipRec.until > nowSec())) await env.REDDIT_CACHE.delete(`gallery:ip:${ref}`);
+    } catch { /* lejár magától */ }
+    return page('Kész', `<h1 class="ok">${action === 'reject' ? 'Elutasítva' : 'Törölve'} ✔</h1><p>${gone ? 'A Discord-üzenet törölve.' : 'A Discord-üzenetet kézzel is töröld, ha még látszik.'}</p>`);
+}
+
+async function handleLift(env, url, isPost, ref, sig) {
+    const ipRec = await env.REDDIT_CACHE.get(`gallery:ip:${ref}`, 'json');
+    const h = ipRec && /^[0-9a-f]{32}$/.test(String(ipRec.h)) ? ipRec.h : '';
+    const ban = h ? await env.REDDIT_CACHE.get(`ban:img:${h}`, 'json') : null;
+    if (!ban || !(ban.until > nowSec())) return page('Nincs tiltás', '<h1>Ehhez a képhez nincs aktív tiltás</h1><p>Lejárt, már fel lett oldva, vagy nem is volt.</p>', 404);
+    if (!isPost) {
+        return page(LABEL.lift, `<h1>${escapeHtml(LABEL.lift)}</h1><dl><dt>Azonosító</dt><dd>${escapeHtml(ref)}</dd><dt>A tiltás lejár</dt><dd>${escapeHtml(new Date(ban.until * 1000).toISOString().slice(0, 16).replace('T', ' '))} UTC</dd></dl>
+<form method="post" action="/api/mod/lift"><input type="hidden" name="ref" value="${escapeHtml(ref)}"><input type="hidden" name="sig" value="${escapeHtml(sig)}"><p><button type="submit">Megerősítem</button></p></form>`);
+    }
+    await env.REDDIT_CACHE.delete(`ban:img:${h}`);
+    await env.REDDIT_CACHE.delete(`gallery:ip:${ref}`);
+    // Ha a kép levéve van, az üzenetről eltűnik a „feloldás” link
+    try {
+        const held = await getPending(env, ref);
+        if (held && held.st === 'held') await discordPatch(env, held.mid, await modContent(env, url.origin, 'held', ref, false));
+    } catch { /* nem baj */ }
+    return page('Kész', '<h1 class="ok">Tiltás feloldva ✔</h1><p>A beküldő újra küldhet képet.</p>');
+}
+
+async function handleVerdict(env, isPost, form, ref, sig) {
+    const rec = await env.REDDIT_CACHE.get(`unban:${ref}`, 'json');
+    if (!rec || !UB_STATUS[rec.s]) return page('Nincs rekord', '<h1>Ehhez a kérelemhez nincs követési rekord</h1><p>Lejárt (6 hónap), vagy a mentése nem sikerült.</p>', 404);
+    if (!isPost) {
+        const opts = Object.entries(UB_STATUS).map(([k, v]) => `<option value="${k}"${k === rec.s ? ' selected' : ''}>${escapeHtml(v)}</option>`).join('');
+        return page(LABEL.verdict, `<h1>${escapeHtml(LABEL.verdict)}</h1><dl><dt>Azonosító</dt><dd>${escapeHtml(ref)}</dd><dt>Jelenlegi állapot</dt><dd>${escapeHtml(UB_STATUS[rec.s])}</dd><dt>Jelenlegi megjegyzés</dt><dd>${escapeHtml(rec.note || '(nincs)')}</dd></dl>
+<form method="post" action="/api/mod/verdict"><input type="hidden" name="ref" value="${escapeHtml(ref)}"><input type="hidden" name="sig" value="${escapeHtml(sig)}">
+<p><label>Döntés <select name="s">${opts}</select></label></p>
+<p><label>Megjegyzés a kérelmezőnek (nem kötelező, legfeljebb ${NOTE_MAX} karakter) <textarea name="note" rows="5" maxlength="${NOTE_MAX}">${escapeHtml(rec.note || '')}</textarea></label></p>
+<p class="small">A kérelmező az azonosítóval, a weboldalon láthatja ezt. Ne írj bele személyes adatot (se a sajátodat, se másét).</p>
+<p><button type="submit">Mentés</button></p></form>`);
+    }
+    const s = String(form.get('s') || '');
+    if (!UB_STATUS[s]) return page('Hiba', '<h1>Ismeretlen döntés.</h1>', 400);
+    const done = s === 'accepted' || s === 'rejected';
+    await env.REDDIT_CACHE.put(`unban:${ref}`, JSON.stringify({ s, note: cleanNote(form.get('note')), ts: rec.ts || nowSec(), up: nowSec() }), { expirationTtl: done ? UB_DONE_TTL : UB_TTL });
+    return page('Kész', `<h1 class="ok">Rögzítve ✔</h1><p>Állapot: <strong>${escapeHtml(UB_STATUS[s])}</strong>. A kérelmező az azonosítóval megnézheti.${done ? ' A rekord 90 nap után magától törlődik.' : ''}</p>`);
 }
 
 // ---------------------------------------------------------

@@ -13,6 +13,11 @@ test('minden saját űrlap az adatkezelési kapun megy át, captchával, és nin
         const html = read(f);
         assert.ok(!/formspree/i.test(html), f + ': Formspree-hivatkozás maradt');
         for (const m of html.matchAll(/<form\b[^>]*>/g)) {
+            if (/id="unbanStatusForm"/.test(m[0])) {   // az unban-állapot lekérdezése: csak a (véletlen) azonosítót küldi, captchával, adatkezelési kapu nélkül
+                assert.ok(!/\baction=/.test(m[0]), f + ': az állapot-űrlap ne küldjön külső címre');
+                assert.ok(/captcha\.js/.test(html) && /unban-status\.js/.test(html), f + ': hiányzik a captcha vagy a kliens');
+                continue;
+            }
             if (/id="st-login"/.test(m[0])) continue;   // a statisztika-oldal belépője: nem küld sehova, csak a titkot kéri
             assert.ok(/data-mfsz-form="(contact|unban|image)"/.test(m[0]), f + ': ismeretlen űrlap: ' + m[0]);
             assert.ok(/data-privacy-gate/.test(m[0]), f + ': kapu nélküli űrlap: ' + m[0]);
@@ -199,7 +204,8 @@ test('seo: a sitemap az átirányítás nélküli címeket sorolja, és minden i
     assert.ok(!locs.some(l => /\.html$/.test(l)), 'a .html-es cím átirányít');
     const robots = read('robots.txt');
     assert.ok(/Sitemap: https:\/\/femboy\.hu\/sitemap\.xml/.test(robots));
-    assert.ok(!/Disallow: \/api/.test(robots), 'a galéria az /api/reddit-ből tölt, a keresőnek is elérhetőnek kell lennie');
+    assert.ok(!/Disallow: \/api\/?\s*$/m.test(robots) && !/Disallow: \/api\/(gallery|reddit)/.test(robots), 'a galéria az /api/gallery-ből és /api/reddit-ből tölt, a keresőnek is elérhetőnek kell lennie');
+    for (const p of ['/api/mod/', '/api/form/', '/api/stats/']) assert.ok(new RegExp('^Disallow: ' + p + '$', 'm').test(robots), p + ' tiltva legyen (moderátori / űrlap / statisztika végpont)');
 });
 
 test('seo: a strukturált adatok a valódi domainre mutatnak, és érvényes JSON-ok', () => {

@@ -271,7 +271,7 @@
             say('', '');
             panel.innerHTML = '<div class="form-success-emoji" aria-hidden="true">💌</div>' +
                 '<h3 class="h4 fw-bold mb-2">Sikeresen elküldve!</h3><p class="mb-3"></p>' +
-                '<button type="button" class="btn btn-sm btn-outline-primary rounded-pill">Új ' + (kind === 'unban' ? 'kérelem' : kind === 'image' ? 'kép' : 'üzenet') + '</button>';
+                '<button type="button" class="btn btn-sm btn-outline-primary rounded-pill" data-form-again>Új ' + (kind === 'unban' ? 'kérelem' : kind === 'image' ? 'kép' : 'üzenet') + '</button>';
             panel.querySelector('p').textContent = message || 'Köszönjük, megkaptuk!';
             if (ref && /^[A-Z]{2}-[A-Z0-9]{8}$/.test(String(ref))) {
                 // Követési azonosító: csak a Discord-üzenetben és itt él, a szerver nem tárolja
@@ -288,7 +288,20 @@
                 box.querySelector('code').after(copy);
                 panel.querySelector('p').after(box);
             }
-            panel.querySelector('button').addEventListener('click', function () {
+            if (kind === 'unban' && ref) {
+                // Ha a szerver követi a kérelmeket, az azonosítóval a Szabályzat oldalon megnézhető a döntés és a megjegyzés
+                loadConfig().then(function (cfg) {
+                    if (!cfg || !cfg.ready || !cfg.ready.unbanStatus) return;
+                    var note = panel.querySelector('.form-ref-note');
+                    if (note) note.textContent = 'Jegyezd fel vagy másold ki: ez az oldal bezárása után már nem látszik. Az azonosítóval a Szabályzat oldalon bármikor megnézheted a kérelmed állapotát és a moderátorok megjegyzését.';
+                    var a = el('a', 'btn btn-sm btn-primary rounded-pill mb-3');
+                    a.href = '/rules#unbanStatusCollapse';
+                    a.textContent = 'Állapot ellenőrzése';
+                    var anchor = panel.querySelector('.form-ref');
+                    if (anchor) anchor.after(a);
+                });
+            }
+            panel.querySelector('[data-form-again]').addEventListener('click', function () {
                 form.reset();
                 refreshGate();
                 startedAt = Date.now();
