@@ -3,5 +3,11 @@ Allow: /
 Disallow: /data/
 Disallow: /fovi.html
 Disallow: /fovi
+# Moderátori és űrlap-végpontok: nem tartalom, csak aláírt linkek / POST-ok (a galéria listája és a Reddit-feed, /api/gallery és /api/reddit, szándékosan elérhető marad)
+Disallow: /api/mod/
+Disallow: /api/form/
+Disallow: /api/stats/
+Disallow: /api/submit
+Disallow: /api/an
 
 Sitemap: https://femboy.hu/sitemap.xml

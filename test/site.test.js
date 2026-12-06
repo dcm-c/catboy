@@ -204,7 +204,8 @@ test('seo: a sitemap az átirányítás nélküli címeket sorolja, és minden i
     assert.ok(!locs.some(l => /\.html$/.test(l)), 'a .html-es cím átirányít');
     const robots = read('robots.txt');
     assert.ok(/Sitemap: https:\/\/femboy\.hu\/sitemap\.xml/.test(robots));
-    assert.ok(!/Disallow: \/api/.test(robots), 'a galéria az /api/reddit-ből tölt, a keresőnek is elérhetőnek kell lennie');
+    assert.ok(!/Disallow: \/api\/?\s*$/m.test(robots) && !/Disallow: \/api\/(gallery|reddit)/.test(robots), 'a galéria az /api/gallery-ből és /api/reddit-ből tölt, a keresőnek is elérhetőnek kell lennie');
+    for (const p of ['/api/mod/', '/api/form/', '/api/stats/']) assert.ok(new RegExp('^Disallow: ' + p + '$', 'm').test(robots), p + ' tiltva legyen (moderátori / űrlap / statisztika végpont)');
 });
 
 test('seo: a strukturált adatok a valódi domainre mutatnak, és érvényes JSON-ok', () => {
