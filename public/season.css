@@ -15,6 +15,8 @@ html[data-season] {
 
 html[data-season][data-bs-theme="dark"] {
     --bg-gradient: var(--s-bg-dark);
+    /* sötét háttéren a világosabb (eredeti) accent olvasható, világoson a sötétebb: --s-a világos, --s-a-dark sötét témára */
+    --pink: var(--s-a-dark, var(--s-a));
 }
 
 /* Vékony díszsáv a navigáció tetején (a navbar fixed-top, így nem tol el semmit) */
@@ -29,14 +31,16 @@ html[data-season] .navbar-glass::before {
     pointer-events: none;
 }
 html[data-season="ujev"] {
-    --s-a: #c99a2e;
+    --s-a: #937122;
+    --s-a-dark: #c99a2e;
     --s-b: #6c8ae4;
     --s-bg: linear-gradient(135deg, #fffbea 0%, #eef1ff 100%);
     --s-bg-dark: linear-gradient(135deg, #1b170c 0%, #10142a 100%);
     --s-bar: linear-gradient(90deg,#c99a2e,#f3e3a3,#9fb3f2,#f3e3a3,#c99a2e);
 }
 html[data-season="vizkereszt"] {
-    --s-a: #cfa13a;
+    --s-a: #937124;
+    --s-a-dark: #cfa13a;
     --s-b: #6f9fdc;
     --s-bg: linear-gradient(135deg, #fff9e8 0%, #eaf3ff 100%);
     --s-bg-dark: linear-gradient(135deg, #1d180c 0%, #0f1a2c 100%);
@@ -64,7 +68,8 @@ html[data-season="advent"] {
     --s-bar: linear-gradient(90deg,#8a68c4,#d6a935,#8a68c4);
 }
 html[data-season="farsang"] {
-    --s-a: #d95a9f;
+    --s-a: #d1378a;
+    --s-a-dark: #d95a9f;
     --s-b: #4fb9e8;
     --s-bg: linear-gradient(135deg, #fff0f8 0%, #f0f8ff 100%);
     --s-bg-dark: linear-gradient(135deg, #241020 0%, #0f1a28 100%);
@@ -85,21 +90,24 @@ html[data-season="nagypentek"] {
     --s-bar: linear-gradient(90deg,#4b4560,#4b4560);
 }
 html[data-season="viragvasarnap"] {
-    --s-a: #6aa85b;
+    --s-a: #508145;
+    --s-a-dark: #6aa85b;
     --s-b: #a5d08a;
     --s-bg: linear-gradient(135deg, #f3faee 0%, #fffdea 100%);
     --s-bg-dark: linear-gradient(135deg, #121e14 0%, #1a1c0f 100%);
     --s-bar: linear-gradient(90deg,#6aa85b,#cfe8a8,#6aa85b);
 }
 html[data-season="husvet"] {
-    --s-a: #66b883;
+    --s-a: #3d8356;
+    --s-a-dark: #66b883;
     --s-b: #e8bf3c;
     --s-bg: linear-gradient(135deg, #f4fff3 0%, #fffbe3 100%);
     --s-bg-dark: linear-gradient(135deg, #101d15 0%, #1d1a0d 100%);
     --s-bar: linear-gradient(90deg,#66b883,#f4d35e,#f4a6c0,#66b883);
 }
 html[data-season="felmenny"] {
-    --s-a: #6aa7de;
+    --s-a: #2b7ac1;
+    --s-a-dark: #6aa7de;
     --s-b: #a9cdee;
     --s-bg: linear-gradient(135deg, #eef7ff 0%, #fafcff 100%);
     --s-bg-dark: linear-gradient(135deg, #0e1a2a 0%, #141c28 100%);
@@ -113,7 +121,8 @@ html[data-season="punkosd"] {
     --s-bar: linear-gradient(90deg,#d9542f,#f2b84b,#d9542f);
 }
 html[data-season="urnapja"] {
-    --s-a: #d9719f;
+    --s-a: #cc417e;
+    --s-a-dark: #d9719f;
     --s-b: #d9b24f;
     --s-bg: linear-gradient(135deg, #fff2f7 0%, #fffbea 100%);
     --s-bg-dark: linear-gradient(135deg, #261320 0%, #221d0e 100%);
@@ -148,7 +157,8 @@ html[data-season="majalis"] {
     --s-bar: linear-gradient(90deg,#d9485f,#6fb25f,#d9485f);
 }
 html[data-season="maria"] {
-    --s-a: #5f93d3;
+    --s-a: #3677c6;
+    --s-a-dark: #5f93d3;
     --s-b: #aecbed;
     --s-bg: linear-gradient(135deg, #eef5ff 0%, #fdfdff 100%);
     --s-bg-dark: linear-gradient(135deg, #0f1a2c 0%, #141a24 100%);
@@ -162,21 +172,24 @@ html[data-season="reformacio"] {
     --s-bar: linear-gradient(90deg,#b13d46,#ffffff,#3c68ad);
 }
 html[data-season="emlekezes"] {
-    --s-a: #b88c43;
+    --s-a: #937035;
+    --s-a-dark: #b88c43;
     --s-b: #80859e;
     --s-bg: linear-gradient(135deg, #f7f3ec 0%, #f1f1f5 100%);
     --s-bg-dark: linear-gradient(135deg, #1b1710 0%, #121218 100%);
     --s-bar: linear-gradient(90deg,#b88c43,#b88c43);
 }
 html[data-season="marton"] {
-    --s-a: #bf7f2d;
+    --s-a: #a06a26;
+    --s-a-dark: #bf7f2d;
     --s-b: #8a58a3;
     --s-bg: linear-gradient(135deg, #fff6e8 0%, #f7eefa 100%);
     --s-bg-dark: linear-gradient(135deg, #221a0d 0%, #1c1224 100%);
     --s-bar: linear-gradient(90deg,#bf7f2d,#8a58a3,#bf7f2d);
 }
 html[data-season="pride"] {
-    --s-a: #f5a9b8;
+    --s-a: #c73c78;
+    --s-a-dark: #f5a9b8;
     --s-b: #5bcefa;
     --s-bg: linear-gradient(135deg, #fff5f7 0%, #e6f7ff 100%);
     --s-bg-dark: linear-gradient(135deg, #15111f 0%, #0d1824 100%);
@@ -464,7 +477,7 @@ html:is([data-season-winter], [data-season-scene]) .navbar-glass::after {
     left: 0;
     right: 0;
     top: calc(100% - 4px);
-    height: 40px;
+    height: 48px;
     background: var(--sc-garland);
     pointer-events: none;
 }
@@ -531,98 +544,98 @@ html:is([data-season-winter], [data-season-scene]) .event-card-modern.event-card
 /* --- Ünnepenkénti díszlet: a tools/build-holiday-art.py --css állítja elő (a rajzok: public/season/<név>-*.svg) --- */
 html[data-season="husvet"] {
     --sc-sprites: url("season/husvet-sprites.svg");
-    --sc-garland: url("season/husvet-garland.svg") repeat-x left top / 360px 38px;
+    --sc-garland: url("season/husvet-garland.svg") repeat-x left top / 360px 46px;
     --sc-cap: url("season/husvet-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/husvet-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/husvet-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="viragvasarnap"] {
     --sc-sprites: url("season/viragvasarnap-sprites.svg");
-    --sc-garland: url("season/viragvasarnap-garland.svg") repeat-x left top / 360px 38px;
+    --sc-garland: url("season/viragvasarnap-garland.svg") repeat-x left top / 360px 46px;
     --sc-cap: url("season/viragvasarnap-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/viragvasarnap-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/viragvasarnap-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="urnapja"] {
     --sc-sprites: url("season/urnapja-sprites.svg");
-    --sc-garland: url("season/urnapja-garland.svg") repeat-x left top / 360px 38px;
+    --sc-garland: url("season/urnapja-garland.svg") repeat-x left top / 360px 46px;
     --sc-cap: url("season/urnapja-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/urnapja-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/urnapja-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="majalis"] {
     --sc-sprites: url("season/majalis-sprites.svg");
-    --sc-garland: url("season/majalis-garland.svg") repeat-x left top / 360px 38px;
+    --sc-garland: url("season/majalis-garland.svg") repeat-x left top / 360px 46px;
     --sc-cap: url("season/majalis-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/majalis-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/majalis-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="maria"] {
     --sc-sprites: url("season/maria-sprites.svg");
-    --sc-garland: url("season/maria-garland.svg") repeat-x left top / 360px 38px;
+    --sc-garland: url("season/maria-garland.svg") repeat-x left top / 360px 46px;
     --sc-cap: url("season/maria-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/maria-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/maria-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="farsang"] {
     --sc-sprites: url("season/farsang-sprites.svg");
-    --sc-garland: url("season/farsang-garland.svg") repeat-x left top / 360px 38px;
+    --sc-garland: url("season/farsang-garland.svg") repeat-x left top / 360px 46px;
     --sc-cap: url("season/farsang-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/farsang-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/farsang-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="nemzeti"] {
     --sc-sprites: url("season/nemzeti-sprites.svg");
-    --sc-garland: url("season/nemzeti-garland.svg") repeat-x left top / 360px 38px;
+    --sc-garland: url("season/nemzeti-garland.svg") repeat-x left top / 360px 46px;
     --sc-cap: url("season/nemzeti-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/nemzeti-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/nemzeti-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="pride"] {
     --sc-sprites: url("season/pride-sprites.svg");
-    --sc-garland: url("season/pride-garland.svg") repeat-x left top / 360px 38px;
+    --sc-garland: url("season/pride-garland.svg") repeat-x left top / 360px 46px;
     --sc-cap: url("season/pride-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/pride-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/pride-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="allamalapitas"] {
     --sc-sprites: url("season/allamalapitas-sprites.svg");
-    --sc-garland: url("season/allamalapitas-garland.svg") repeat-x left top / 360px 38px;
+    --sc-garland: url("season/allamalapitas-garland.svg") repeat-x left top / 360px 46px;
     --sc-cap: url("season/allamalapitas-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/allamalapitas-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/allamalapitas-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="ujev"] {
     --sc-sprites: url("season/ujev-sprites.svg");
-    --sc-garland: url("season/ujev-garland.svg") repeat-x left top / 360px 38px;
+    --sc-garland: url("season/ujev-garland.svg") repeat-x left top / 360px 46px;
     --sc-cap: url("season/ujev-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/ujev-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/ujev-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="vizkereszt"] {
     --sc-sprites: url("season/vizkereszt-sprites.svg");
-    --sc-garland: url("season/vizkereszt-garland.svg") repeat-x left top / 360px 38px;
+    --sc-garland: url("season/vizkereszt-garland.svg") repeat-x left top / 360px 46px;
     --sc-cap: url("season/vizkereszt-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/vizkereszt-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/vizkereszt-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="punkosd"] {
     --sc-sprites: url("season/punkosd-sprites.svg");
-    --sc-garland: url("season/punkosd-garland.svg") repeat-x left top / 360px 38px;
+    --sc-garland: url("season/punkosd-garland.svg") repeat-x left top / 360px 46px;
     --sc-cap: url("season/punkosd-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/punkosd-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/punkosd-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="felmenny"] {
     --sc-sprites: url("season/felmenny-sprites.svg");
-    --sc-garland: url("season/felmenny-garland.svg") repeat-x left top / 360px 38px;
+    --sc-garland: url("season/felmenny-garland.svg") repeat-x left top / 360px 46px;
     --sc-cap: url("season/felmenny-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/felmenny-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/felmenny-ground.svg") repeat-x left bottom / 480px 50px;
 }
 html[data-season="marton"] {
     --sc-sprites: url("season/marton-sprites.svg");
-    --sc-garland: url("season/marton-garland.svg") repeat-x left top / 360px 38px;
+    --sc-garland: url("season/marton-garland.svg") repeat-x left top / 360px 46px;
     --sc-cap: url("season/marton-cap.svg") round no-repeat left top / 96px 36px;
     --sc-hang: url("season/marton-hang.svg") round no-repeat left top / 150px 34px;
     --sc-ground: url("season/marton-ground.svg") repeat-x left bottom / 480px 50px;

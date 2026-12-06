@@ -9,7 +9,7 @@
 // - Ha offline vagy és olyan oldalt kérsz, ami nincs eltárolva: az /offline oldal jelenik meg.
 // Új kiadásnál elég a VERSION-t növelni: a régi gyorsítótár törlődik.
 // =========================================================
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CACHE = 'mfsz-' + VERSION;
 const NETWORK_TIMEOUT_MS = 4000;
 
