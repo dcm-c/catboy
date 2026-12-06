@@ -248,8 +248,7 @@
         text.textContent = info.greeting;
         var small = document.createElement('span');
         small.className = 'season-chip-kind';
-        var kindLabel = S.KIND_LABELS[info.kind];
-        small.textContent = info.name + (kindLabel && kindLabel !== info.name ? ' · ' + kindLabel : '');
+        small.textContent = info.name;
         var wrap = document.createElement('span');
         wrap.className = 'season-chip-body';
         wrap.appendChild(text); wrap.appendChild(small);
