@@ -138,7 +138,7 @@ test('POST: azonos eredet kell; jóváhagyáskor bekerül a listába, a Discord-
     } finally { d.restore(); }
 });
 
-test('elutasítás: a Discord-üzenet és a függő adat is törlődik; levétel: kikerül a listából, a kép törlődik a Discordról', async () => {
+test('elutasítás: a Discord-üzenet és a függő adat is törlődik; a levétel megtartja a képet (levett állapot), a törlés végleges', async () => {
     const e = env(); seed(e);
     const d = discord(() => ok());
     try {
@@ -154,11 +154,128 @@ test('elutasítás: a Discord-üzenet és a függő adat is törlődik; levétel
         const rm = (await link(e, 'remove')).searchParams.get('sig');
         assert.equal((await post(e, 'remove', REF, rm)).status, 200);
         assert.deepEqual(JSON.parse(e.REDDIT_CACHE.m.get('gallery:index')), []);
-        assert.ok(d.calls.some((c) => c.method === 'DELETE'));
-        // jóváhagyatlan képre a "levétel" nem alkalmazható
+        assert.ok(!d.calls.some((c) => c.method === 'DELETE'), 'a levett kép a Discordon marad');
+        const held = JSON.parse(e.REDDIT_CACHE.m.get('gallery:pend:' + REF));
+        assert.deepEqual([held.st, held.mid, held.cat, held.caption], ['held', MID, 'art', 'Szép <b>kép</b>']);
+        const patched = JSON.parse(d.calls.find((c) => c.method === 'PATCH').body).content;
+        assert.match(patched, /\/api\/mod\/republish\?ref=KP-7K3M9QXD/);
+        assert.match(patched, /\/api\/mod\/delete\?ref=KP-7K3M9QXD/);
+        assert.match(patched, /\/api\/mod\/ban\?ref=KP-7K3M9QXD/);
+        assert.ok(!patched.includes('/api/mod/lift'), 'tiltás nélkül nincs feloldó link');
+        // levett képre sem a „levétel”, sem a „jóváhagyás”, sem az „elutasítás” nem alkalmazható
+        assert.equal((await post(e, 'remove', REF, rm)).status, 409);
+        assert.equal((await post(e, 'approve', REF, (await link(e, 'approve')).searchParams.get('sig'))).status, 409);
+        assert.equal((await post(e, 'reject', REF, rj)).status, 409);
+
+        // újrakihelyezés: ismét kint van, a levett rekord megszűnik
+        const rp = (await link(e, 'republish')).searchParams.get('sig');
+        assert.equal((await post(e, 'republish', REF, rp)).status, 200);
+        const idx = JSON.parse(e.REDDIT_CACHE.m.get('gallery:index'));
+        assert.deepEqual([idx.length, idx[0].ref, idx[0].mid], [1, REF, MID]);
+        assert.equal(e.REDDIT_CACHE.m.has('gallery:pend:' + REF), false);
+        assert.equal((await post(e, 'republish', REF, rp)).status, 409, 'már kint van');
+
+        // végleges törlés kintlévő képre is: a Discord-üzenet és minden rekord eltűnik
+        d.calls.length = 0;
+        const del = (await link(e, 'delete')).searchParams.get('sig');
+        assert.equal((await post(e, 'delete', REF, del)).status, 200);
+        assert.ok(d.calls.some((c) => c.method === 'DELETE' && c.url.endsWith('/messages/' + MID)));
+        assert.deepEqual(JSON.parse(e.REDDIT_CACHE.m.get('gallery:index')), []);
+        assert.equal((await post(e, 'delete', REF, del)).status, 404);
+        // jóváhagyatlan képre a „levétel” nem alkalmazható
         seed(e);
         assert.equal((await post(e, 'remove', REF, rm)).status, 409);
     } finally { d.restore(); }
+});
+
+test('IP-tiltás: időtartam választható, a kép lekerül (de újrakihelyezhető), a feloldás működik; lenyomat nélkül nincs tiltás', async () => {
+    const e = env();
+    const d = discord(() => ok());
+    const H = 'a'.repeat(32);
+    try {
+        seed(e);
+        const bs = (await link(e, 'ban')).searchParams.get('sig');
+        // lenyomat nélkül (lejárt vagy nem mentődött) nem tiltható
+        assert.equal((await post(e, 'ban', REF, bs)).status, 409);
+        e.REDDIT_CACHE.m.set('gallery:ip:' + REF, JSON.stringify({ h: H }));
+        // a GET csak megerősítő oldal, a választható időtartammal
+        const g = await (await get(e, (await link(e, 'ban')).href)).text();
+        assert.ok(g.includes('<option value="7">') && g.includes('<option value="90">'));
+        assert.equal(e.REDDIT_CACHE.m.has('ban:img:' + H), false);
+
+        const body = new URLSearchParams({ ref: REF, sig: bs, days: '7' }).toString();
+        const r = await worker.fetch(new Request('https://femboy.hu/api/mod/ban', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: 'https://femboy.hu', 'Content-Length': String(body.length) }, body }), e);
+        assert.equal(r.status, 200);
+        const ban = JSON.parse(e.REDDIT_CACHE.m.get('ban:img:' + H));
+        assert.equal(ban.ref, REF);
+        assert.ok(Math.abs(ban.until - (Math.floor(Date.now() / 1000) + 7 * 86400)) < 5);
+        assert.equal(JSON.parse(e.REDDIT_CACHE.m.get('gallery:pend:' + REF)).st, 'held', 'a kép levéve, nem törölve');
+        const patched = JSON.parse(d.calls.filter((c) => c.method === 'PATCH').pop().body).content;
+        assert.match(patched, /\/api\/mod\/lift\?ref=KP-7K3M9QXD/);
+        assert.match(patched, /tiltva/);
+        assert.ok(!(await r.text()).includes(H), 'a lenyomat sehol nem jelenik meg');
+
+        // törlés megtartja a lenyomatot (aktív tiltás), hogy a feloldás menjen
+        // feloldás
+        const ls = (await link(e, 'lift')).searchParams.get('sig');
+        assert.equal((await post(e, 'lift', REF, ls)).status, 200);
+        assert.equal(e.REDDIT_CACHE.m.has('ban:img:' + H), false);
+        assert.equal(e.REDDIT_CACHE.m.has('gallery:ip:' + REF), false);
+        assert.equal((await post(e, 'lift', REF, ls)).status, 404, 'nincs több feloldandó tiltás');
+        assert.ok(!JSON.parse(d.calls.filter((c) => c.method === 'PATCH').pop().body).content.includes('/api/mod/lift'));
+
+        // érvénytelen időtartam esetén az alapértelmezett (30 nap) érvényes
+        e.REDDIT_CACHE.m.set('gallery:ip:' + REF, JSON.stringify({ h: H }));
+        const bad = new URLSearchParams({ ref: REF, sig: bs, days: '99999' }).toString();
+        await worker.fetch(new Request('https://femboy.hu/api/mod/ban', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: 'https://femboy.hu', 'Content-Length': String(bad.length) }, body: bad }), e);
+        assert.ok(Math.abs(JSON.parse(e.REDDIT_CACHE.m.get('ban:img:' + H)).until - (Math.floor(Date.now() / 1000) + 30 * 86400)) < 5);
+        // a törlés aktív tiltásnál megtartja a lenyomatot
+        await post(e, 'delete', REF, (await link(e, 'delete')).searchParams.get('sig'));
+        assert.ok(e.REDDIT_CACHE.m.has('gallery:ip:' + REF));
+    } finally { d.restore(); }
+});
+
+test('törlés tiltás nélkül a hálózati lenyomatot is törli; az új linkek is csak az aláírt akcióra érvényesek', async () => {
+    const e = env(); seed(e);
+    e.REDDIT_CACHE.m.set('gallery:ip:' + REF, JSON.stringify({ h: 'b'.repeat(32) }));
+    const d = discord(() => ok());
+    try {
+        const sig = (await link(e, 'delete')).searchParams.get('sig');
+        assert.equal((await post(e, 'ban', REF, sig)).status, 403, 'a „delete” aláírás nem jó „ban”-ra');
+        assert.equal((await post(e, 'delete', REF, sig)).status, 200);
+        assert.equal(e.REDDIT_CACHE.m.has('gallery:ip:' + REF), false);
+    } finally { d.restore(); }
+});
+
+test('unban-döntés: aláírt link, GET csak megerősítő űrlap, POST rögzíti az állapotot és a megjegyzést; érvénytelen érték elutasítva', async () => {
+    const e = env();
+    const UB = 'UB-7K3M9QXD';
+    e.REDDIT_CACHE.m.set('unban:' + UB, JSON.stringify({ s: 'pending', ts: 1 }));
+    const sig = (await link(e, 'verdict', UB)).searchParams.get('sig');
+    const g = await get(e, (await link(e, 'verdict', UB)).href);
+    assert.equal(g.status, 200);
+    const html = await g.text();
+    assert.ok(html.includes('<textarea') && html.includes('Elfogadva'));
+    assert.equal(e.REDDIT_CACHE.writes.length, 0, 'a GET nem ír');
+    const send = (fields, headers) => {
+        const body = new URLSearchParams(Object.assign({ ref: UB, sig }, fields)).toString();
+        return worker.fetch(new Request('https://femboy.hu/api/mod/verdict', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/x-www-form-urlencoded', Origin: 'https://femboy.hu', 'Content-Length': String(body.length) }, headers || {}), body }), e);
+    };
+    assert.equal((await send({ s: 'accepted' }, { Origin: 'https://evil.example' })).status, 403);
+    assert.equal((await send({ s: 'torolj-mindent' })).status, 400);
+    assert.equal(JSON.parse(e.REDDIT_CACHE.m.get('unban:' + UB)).s, 'pending');
+    assert.equal((await send({ s: 'rejected', note: '  Kérünk, várj 3 hónapot.\u0000 ' + 'x'.repeat(900) })).status, 200);
+    const rec = JSON.parse(e.REDDIT_CACHE.m.get('unban:' + UB));
+    assert.equal(rec.s, 'rejected');
+    assert.ok(rec.note.startsWith('Kérünk, várj 3 hónapot.') && rec.note.length <= 500 && !rec.note.includes('\u0000'));
+    assert.equal(rec.ts, 1, 'az eredeti időbélyeg megmarad');
+    assert.deepEqual(await gal.unbanStatus(e, UB), { status: 'rejected', label: 'Elutasítva', note: rec.note, updated: rec.up });
+    // KP-azonosítóra nem jó a „verdict” és fordítva
+    assert.equal((await get(e, (await link(e, 'verdict', REF)).href)).status, 403);
+    assert.equal((await get(e, (await link(e, 'approve', UB)).href)).status, 403);
+    // ismeretlen rekord
+    const other = 'UB-ZZZZZZZZ';
+    assert.equal((await get(e, (await link(e, 'verdict', other)).href)).status, 404);
 });
 
 // ---------- Nyilvános lista ----------

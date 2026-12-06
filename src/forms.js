@@ -5,7 +5,8 @@
 //
 //   GET  /api/form/config   -> { turnstileSiteKey, ready: { contact, unban } }   (a kliens ebből tudja, mit jelenítsen meg)
 //   POST /api/form/contact  -> kapcsolatfelvétel
-//   POST /api/form/unban    -> unban-kérelem
+//   POST /api/form/unban    -> unban-kérelem (követési azonosítót kap)
+//   POST /api/form/unban-status -> a kérelem állapota és a moderátor megjegyzése az azonosító alapján (captcha védi)
 //
 // Védelem: Cloudflare Turnstile captcha (szerveroldali ellenőrzés), honeypot mező, minimális kitöltési idő, IP-nkénti
 // sebességkorlát (KV), azonos eredetű kérés, méretkorlát, szigorú mezőellenőrzés. A Discord-üzenetben a @említések
@@ -22,7 +23,7 @@
 
 import { inspectImage } from './image.js';
 import { screenText, normalizeLink, aiScreen } from './moderation.js';
-import { modReady, modLink, savePending, CATEGORY_LABELS } from './gallery.js';
+import { modReady, modLink, modContent, savePending, saveUnban, unbanStatus, imageBanned, ipHash, CATEGORY_LABELS } from './gallery.js';
 
 const MAX_BODY_BYTES = 24 * 1024;
 const IMAGE_MAX_FILE = 4 * 1024 * 1024;          // egy kép legfeljebb 4 MB
@@ -358,15 +359,15 @@ async function sendToDiscord(env, webhook, kind, f, readAt, ref, image, content)
 // ---------------------------------------------------------
 
 export async function handleForms(request, env, url) {
-    const m = /^\/api\/form\/([a-z]+)\/?$/.exec(url.pathname);
+    const m = /^\/api\/form\/([a-z-]+)\/?$/.exec(url.pathname);
     if (!m) return null;
     const kind = m[1];
 
     if (kind === 'config') {
         if (request.method !== 'GET' && request.method !== 'HEAD') return fail('method', 'Csak GET engedélyezett.', 405, {}, { Allow: 'GET, HEAD' });
-        return reply({ turnstileSiteKey: captchaReady(env) ? String(env.TURNSTILE_SITEKEY) : null, ready: { contact: isReady(env, 'contact'), unban: isReady(env, 'unban'), image: isReady(env, 'image') }, imageMaxBytes: IMAGE_MAX_FILE, imageMaxFiles: IMAGE_MAX_FILES, imageMaxTotal: IMAGE_MAX_TOTAL });
+        return reply({ turnstileSiteKey: captchaReady(env) ? String(env.TURNSTILE_SITEKEY) : null, ready: { contact: isReady(env, 'contact'), unban: isReady(env, 'unban'), unbanStatus: statusReady(env), image: isReady(env, 'image') }, imageMaxBytes: IMAGE_MAX_FILE, imageMaxFiles: IMAGE_MAX_FILES, imageMaxTotal: IMAGE_MAX_TOTAL });
     }
-    if (!Object.prototype.hasOwnProperty.call(KINDS, kind)) return fail('unknown', 'Ismeretlen űrlap.', 404);
+    if (kind !== 'unban-status' && !Object.prototype.hasOwnProperty.call(KINDS, kind)) return fail('unknown', 'Ismeretlen űrlap.', 404);
     if (request.method !== 'POST') return fail('method', 'Csak POST engedélyezett.', 405, {}, { Allow: 'POST' });
 
     // Azonos eredet (a hamisított, más oldalról indított kéréseket eldobjuk)
@@ -377,10 +378,12 @@ export async function handleForms(request, env, url) {
         if (!same) return fail('origin', 'A kérés nem erről az oldalról érkezett.', 403);
     }
 
+    if (kind === 'unban-status') return handleUnbanStatus(request, env, url);
+
     if (!kindEnabled(env, kind)) return fail('disabled', 'Ez a funkció jelenleg ki van kapcsolva.', 404);
     if (!isReady(env, kind)) return fail('not_configured', 'Az űrlap még nincs beállítva, kérjük, próbáld később, vagy írj a Discordon.', 503);
 
-    if (kind === 'image' && await strikeBlocked(env, request)) {
+    if (kind === 'image' && (await strikeBlocked(env, request) || await imageBanned(env, request))) {
         return fail('blocked', 'Ebből a hálózatból most nem fogadunk képbeküldést. Próbáld újra később, vagy keress minket a Discordon.', 429);
     }
 
@@ -455,8 +458,10 @@ export async function handleForms(request, env, url) {
     // A moderátori gombok (aláírt linkek) az üzenet szövegében vannak; a végrehajtás megerősítő oldalon, POST-tal történik (src/gallery.js)
     let content = '';
     if (kind === 'image') {
-        const [ok, no] = await Promise.all([modLink(env, url.origin, 'approve', ref), modLink(env, url.origin, 'reject', ref)]);
-        content = `**Moderáció:** [✅ Jóváhagyás](${ok}) · [🗑️ Elutasítás](${no})\nNézd meg a képet (spoiler), és csak akkor hagyd jóvá, ha SFW, nincs rajta meztelenség, szexuális tartalom vagy sérthető helyzetben lévő kiskorú.`;
+        content = await modContent(env, url.origin, 'pending', ref);
+    } else if (kind === 'unban' && modReady(env)) {
+        // A döntés rögzítése (állapot + megjegyzés) aláírt linken át; a kérelmező az azonosítóval nézheti meg
+        content = `**Döntés rögzítése:** [📝 Állapot és megjegyzés a kérelmezőnek](${await modLink(env, url.origin, 'verdict', ref)})\nA kérelmező az azonosítóval (\`${ref}\`) a weboldalon ellenőrizheti.`;
     }
     let res;
     try {
@@ -475,13 +480,41 @@ export async function handleForms(request, env, url) {
         try {
             const msg = await res.json();
             if (msg && /^\d{5,25}$/.test(String(msg.id))) {
-                await savePending(env, ref, { mid: String(msg.id), cat: values.category, nick: values.nick, caption: values.caption, link: values.link, n: image.items.length, ts: Math.floor(Date.now() / 1000) });
+                await savePending(env, ref, { mid: String(msg.id), cat: values.category, nick: values.nick, caption: values.caption, link: values.link, n: image.items.length, ts: Math.floor(Date.now() / 1000) }, await ipHash(env, request));
             } else console.error('forms: a Discord nem adott üzenetazonosítót');
         } catch { console.error('forms: a függő beküldés mentése nem sikerült'); }
     }
 
+    if (kind === 'unban' && modReady(env)) {
+        try { await saveUnban(env, ref); } catch { console.error('forms: az unban-követési rekord mentése nem sikerült'); }
+    }
+
     await rateCount(env, rc);
     return reply(ref ? { ok: true, message: KINDS[kind].success, ref } : { ok: true, message: KINDS[kind].success });
+}
+
+// Az unban-kérelem állapotának lekérdezése az azonosítóval. Nyilvános végpont, ezért captcha védi (a KV-t nem terheli sebességkorláttal), az
+// azonosító 30^8 lehetőségből véletlen, és a válasz csak az állapotot és a moderátor megjegyzését adja (személyes adat nincs benne).
+const statusReady = (env) => captchaReady(env) && modReady(env);
+const UB_REF_BODY = /^[2-9A-HJKMNP-TV-Z]{8}$/;
+async function handleUnbanStatus(request, env, url) {
+    if (!statusReady(env)) return fail('not_configured', 'A követés most nem érhető el.', 503);
+    const body = await readBody(request, 2048);
+    if (body.tooLarge) return fail('too_large', 'Túl hosszú kérés.', 413);
+    if (body.bad) return fail('bad_body', 'Érvénytelen kérés.', 400);
+    let ref = clean(body.fields.ref).toUpperCase().replace(/[\s-]/g, '');
+    if (ref.startsWith('UB')) ref = ref.slice(2);
+    const msg = 'Az azonosító 8 karakter, például UB-7K3M9QXD.';
+    if (!UB_REF_BODY.test(ref)) return fail('validation', msg, 422, { fields: { ref: msg } });
+    const cap = await verifyCaptcha(env, request, body.fields.captcha, 'unban-status', url.hostname);
+    if (!cap.ok) {
+        if (cap.reason === 'unreachable') return fail('captcha_unavailable', 'A captcha-ellenőrzés most nem érhető el, próbáld újra egy perc múlva.', 503);
+        return fail('captcha', 'A captcha ellenőrzése nem sikerült, oldd meg újra.', 403);
+    }
+    let st = null;
+    try { st = await unbanStatus(env, 'UB-' + ref); } catch { return fail('upstream', 'Most nem sikerült lekérdezni, próbáld újra később.', 502); }
+    if (!st) return fail('not_found', 'Ehhez az azonosítóhoz nem találunk kérelmet. Ellenőrizd az azonosítót; a követés csak a követés bevezetése utáni kérelmekhez van, és a rekordok idővel törlődnek.', 404);
+    return reply({ ok: true, ref: 'UB-' + ref, status: st.status, label: st.label, note: st.note, updated: st.updated });
 }
 
 // A statisztika-végpontok (src/stats.js) ugyanezt az ellenőrzést használják a teszt-beküldésnél és a közösségi összesítő megtekintésénél

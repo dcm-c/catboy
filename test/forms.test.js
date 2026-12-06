@@ -32,7 +32,7 @@ function net(opt) {
 
 function kvMock() {
     const m = new Map();
-    return { m, get: async (k) => (m.has(k) ? JSON.parse(m.get(k)) : null), put: async (k, v) => { m.set(k, v); } };
+    return { m, get: async (k) => (m.has(k) ? JSON.parse(m.get(k)) : null), put: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } };
 }
 const env = (over) => Object.assign({
     ASSETS: { fetch: async () => new Response('nf', { status: 404 }) },
@@ -52,16 +52,16 @@ async function post(kind, body, e, headers) {
 test('a config csak akkor "kész", ha a captcha és a webhook is be van állítva; titkot nem ad ki', async () => {
     const get = async (e) => (await worker.fetch(new Request('https://femboy.hu/api/form/config'), e)).json();
     const ok = await get(env());
-    assert.deepEqual(ok, { turnstileSiteKey: 'kulcs', ready: { contact: true, unban: true, image: false }, imageMaxBytes: 4194304, imageMaxFiles: 3, imageMaxTotal: 8388608 });
+    assert.deepEqual(ok, { turnstileSiteKey: 'kulcs', ready: { contact: true, unban: true, unbanStatus: false, image: false }, imageMaxBytes: 4194304, imageMaxFiles: 3, imageMaxTotal: 8388608 });
     const noHook = await get(env({ DISCORD_WEBHOOK_UNBAN: undefined }));
-    assert.deepEqual(noHook.ready, { contact: true, unban: false, image: false });
+    assert.deepEqual(noHook.ready, { contact: true, unban: false, unbanStatus: false, image: false });
     const noCaptcha = await get(env({ TURNSTILE_SECRET: undefined }));
     assert.equal(noCaptcha.turnstileSiteKey, null);
-    assert.deepEqual(noCaptcha.ready, { contact: false, unban: false, image: false });
+    assert.deepEqual(noCaptcha.ready, { contact: false, unban: false, unbanStatus: false, image: false });
     assert.ok(!JSON.stringify(ok).includes('titok') && !JSON.stringify(ok).includes('discord.com'));
     // a közös webhook mindkettőre elég
     const shared = await get(env({ DISCORD_WEBHOOK_CONTACT: undefined, DISCORD_WEBHOOK_UNBAN: undefined, DISCORD_WEBHOOK_URL: HOOK }));
-    assert.deepEqual(shared.ready, { contact: true, unban: true, image: false });
+    assert.deepEqual(shared.ready, { contact: true, unban: true, unbanStatus: false, image: false });
     // elgépelt (nem Discord) webhook nem számít érvényesnek
     const bad = await get(env({ DISCORD_WEBHOOK_CONTACT: 'https://evil.example/api/webhooks/1/x' }));
     assert.equal(bad.ready.contact, false);
@@ -300,4 +300,58 @@ test('UNBAN_THREADS=on, de a webhook nem fórumra mutat (400): szál nélkül ú
         assert.ok(calls[0].thread_name);
         assert.equal(calls[1].thread_name, undefined);
     } finally { globalThis.fetch = orig; }
+});
+
+// ---------- Unban-döntés követése azonosítóval ----------
+const MODENV = (over) => env(Object.assign({ MOD_SECRET: 'egy-eleg-hosszu-moderatori-titok-1234', REDDIT_CACHE: kvMock() }, over || {}));
+const statusPost = (body, e, headers) => post('unban-status', body, e, headers);
+
+test('moderációs titokkal az unban-kérelemhez követési rekord és „döntés rögzítése” link készül; a config jelzi a követést', async () => {
+    const n = net();
+    try {
+        const e = MODENV();
+        assert.equal((await (await worker.fetch(new Request('https://femboy.hu/api/form/config'), e)).json()).ready.unbanStatus, true);
+        const r = await post('unban', unban(), e);
+        assert.equal(r.status, 200);
+        const rec = JSON.parse(e.REDDIT_CACHE.m.get('unban:' + r.body.ref));
+        assert.equal(rec.s, 'pending');
+        assert.deepEqual(Object.keys(rec).sort(), ['s', 'ts'], 'a rekord nem tartalmaz személyes adatot');
+        const sent = JSON.parse(n.calls.find((c) => c.url.startsWith('https://discord.com/')).init.body);
+        assert.match(sent.content, new RegExp('/api/mod/verdict\\?ref=' + r.body.ref + '&sig=[0-9a-f]{32}'));
+    } finally { n.restore(); }
+});
+
+test('moderációs titok nélkül az unban továbbra is működik (nincs rekord, nincs követés)', async () => {
+    const n = net();
+    try {
+        const e = env({ REDDIT_CACHE: kvMock() });
+        const r = await post('unban', unban(), e);
+        assert.equal(r.status, 200);
+        assert.equal([...e.REDDIT_CACHE.m.keys()].some((k) => k.startsWith('unban:')), false);
+        const sent = JSON.parse(n.calls.find((c) => c.url.startsWith('https://discord.com/')).init.body);
+        assert.equal(sent.content, undefined);
+        assert.equal((await statusPost({ ref: 'UB-7K3M9QXD', captcha: 'jo-token-1234567890' }, e)).status, 503);
+    } finally { n.restore(); }
+});
+
+test('unban-status: captcha kell, az azonosító formátuma ellenőrzött, a válasz csak állapot + megjegyzés', async () => {
+    const n = net({ hostname: 'femboy.hu', action: 'unban-status' });
+    try {
+        const e = MODENV();
+        e.REDDIT_CACHE.m.set('unban:UB-7K3M9QXD', JSON.stringify({ s: 'rejected', note: 'Kérjük, várj 3 hónapot.', ts: 5, up: 9 }));
+        const ok = await statusPost({ ref: 'ub-7k3m 9qxd', captcha: 'jo-token-1234567890' }, e);
+        assert.equal(ok.status, 200, 'kis/nagybetű és szóköz toleráns');
+        assert.deepEqual(ok.body, { ok: true, ref: 'UB-7K3M9QXD', status: 'rejected', label: 'Elutasítva', note: 'Kérjük, várj 3 hónapot.', updated: 9 });
+        assert.equal((await statusPost({ ref: '7K3M9QXD', captcha: 'jo-token-1234567890' }, e)).status, 200, 'előtag nélkül is');
+        assert.equal((await statusPost({ ref: 'UB-7K3M9QXD', captcha: 'rossz' }, e)).status, 403);
+        assert.equal((await statusPost({ ref: 'UB-7K3M9QXD' }, e)).status, 403);
+        assert.equal((await statusPost({ ref: 'xx', captcha: 'jo-token-1234567890' }, e)).status, 422);
+        assert.equal((await statusPost({ ref: 'UB-0000OOOO', captcha: 'jo-token-1234567890' }, e)).status, 422, 'a tiltott karakterek nem azonosítók');
+        const miss = await statusPost({ ref: 'UB-ZZZZZZZZ', captcha: 'jo-token-1234567890' }, e);
+        assert.equal(miss.status, 404);
+        assert.equal(miss.body.code, 'not_found');
+        assert.equal((await statusPost({ ref: 'UB-7K3M9QXD', captcha: 'jo-token-1234567890' }, e, { Origin: 'https://evil.example' })).status, 403);
+        const other = net({ hostname: 'femboy.hu', action: 'unban' });
+        try { assert.equal((await statusPost({ ref: 'UB-7K3M9QXD', captcha: 'jo-token-1234567890' }, e)).status, 403, 'más űrlap tokenje nem jó'); } finally { other.restore(); }
+    } finally { n.restore(); }
 });
