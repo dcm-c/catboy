@@ -248,3 +248,23 @@ test('az ünnepi oldal-kód: rajzolt sprite és sarokdísz, emoji csak tartalék
     assert.match(css, /#season-emblem/); // nyomtatáskor elrejtve
     assert.match(css, /\[data-season-scene\]/);
 });
+
+test('az ünnepi kiemelő szín (--s-a) világos és sötét háttéren is olvasható', () => {
+    const css = fs.readFileSync(pub('season.css'), 'utf8');
+    const lum = h => {
+        const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+    let n = 0;
+    for (const m of css.matchAll(/html\[data-season="([a-z0-9-]+)"\]\s*\{([^}]*)\}/g)) {
+        const a = /--s-a:\s*(#[0-9a-f]{6})/i.exec(m[2]);
+        if (!a) continue;
+        n++;
+        const dark = /--s-a-dark:\s*(#[0-9a-f]{6})/i.exec(m[2]);
+        assert.ok(ratio(a[1], '#ffffff') >= 3.8, m[1] + ': a világos témán halvány (' + ratio(a[1], '#ffffff').toFixed(2) + ')');
+        assert.ok(ratio(dark ? dark[1] : a[1], '#15111f') >= 3, m[1] + ': a sötét témán halvány');
+    }
+    assert.ok(n >= 20, 'minden előbeállítás ellenőrizve');
+});
+

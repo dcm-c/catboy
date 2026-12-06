@@ -10,7 +10,7 @@ Rögzített véletlenmaggal dolgozik (a kimenet reprodukálható). A téli rajzo
 Minden ünnephez ugyanaz a hat fájl készül, a name = a season.js előbeállításának azonosítója:
 
     <név>-sprites.svg  128x32: négy hulló/emelkedő elem egymás mellett (egy-egy 32x32-es mezőben)
-    <név>-garland.svg  360x38: díszsor a navigáció alatt (a széleken folytonosan ismétlődik)
+    <név>-garland.svg  360x46: díszsor a navigáció alatt (a széleken folytonosan ismétlődik)
     <név>-cap.svg      96x28: díszsor a kártyák felső élén (a sáv teteje, vagyis a kártya külső széle a 9. sornál, y=8-nál van)
     <név>-hang.svg     150x34: a kártyák alsó élén lógó dísz
     <név>-ground.svg   480x50: sáv a képernyő alján
@@ -599,6 +599,7 @@ def skyline_ground(spec, rnd):
     W, H = 480, 50
     b = ''
     for (x, y, r, c) in spec['bursts']:
+        y = max(y, r * 1.12 + 3)   # a tűzijáték sugarai ne érjék el a csempe tetejét (ott levágódnának)
         for k in range(14):
             a = 2 * math.pi * k / 14
             b += '<path d="M%sL%s" stroke="%s" stroke-width="1.2" stroke-linecap="round" opacity=".9"/>' % (pt(x + math.cos(a) * r * .35, y + math.sin(a) * r * .35), pt(x + math.cos(a) * r, y + math.sin(a) * r), c)
@@ -903,7 +904,7 @@ def p_grape(col):
 
 
 def p_catkin():
-    return lambda cx, cy: willow(cx - 6, cy + 14, 24, -math.pi / 2 + .3, 3)
+    return lambda cx, cy: willow(cx - 5, cy + 13, 20, -math.pi / 2 + .3, 3)
 
 
 def p_wheat():
@@ -1500,7 +1501,7 @@ def build(name):
     elif fam == 'autumn':
         g, c, h = autumn_garland(k, rnd), autumn_cap(k, rnd), autumn_hang(k, rnd)
         gr = leafpile_ground(k, rnd)
-    save(name + '-garland.svg', g, 360, 38)
+    save(name + '-garland.svg', g, 360, 46)   # 8 egység tartalék alul: a zászlók és csüngők csúcsa ne vágódjon le
     save(name + '-cap.svg', c, 96, 28)
     save(name + '-hang.svg', h, 150, 34)
     save(name + '-ground.svg', gr[0], gr[1], gr[2])
@@ -1508,7 +1509,7 @@ def build(name):
     if name in EMBLEMS:
         res = EMBLEMS[name](random.Random(len(name) * 31))
         body, anim = res if isinstance(res, tuple) else (res, '')
-        save(name + '-emblem.svg', body, 140, 140, anim)
+        save(name + '-emblem.svg', fit(name, body), 140, 140, anim)
 
 
 def rainbow_ground(spec, rnd):
@@ -1526,17 +1527,28 @@ def rainbow_ground(spec, rnd):
 SOLEMN = ['emlekezes', 'nagypentek', 'reformacio', 'forradalom']      # csendes napok: csak egy állókép-sarokdísz, mozgás és hulló dísz nélkül
 
 
+# Néhány sarokdísz tartalma a 140x140-es keret szélét érné (levágódna): ezeket kicsinyítve és eltolva tesszük be
+FIT = {'farsang': (8, 8, .88), 'felmenny': (8, 0, .88)}
+
+
+def fit(name, body):
+    if name not in FIT:
+        return body
+    dx, dy, k = FIT[name]
+    return '<g transform="translate(%s %s) scale(%s)">%s</g>' % (dx, dy, k, body)
+
+
 def build_emblem_only(name):
     res = EMBLEMS[name](random.Random(len(name) * 31))
     body, anim = res if isinstance(res, tuple) else (res, '')
-    save(name + '-emblem.svg', body, 140, 140, anim)
+    save(name + '-emblem.svg', fit(name, body), 140, 140, anim)
 
 
 def css_blocks():
     """A public/season.css ünnepenkénti blokkjai (a --css kapcsolóval a standard kimenetre írja)"""
     out = ''
     for n in KITS:
-        out += ('html[data-season="%s"] {\n    --sc-sprites: url("season/%s-sprites.svg");\n    --sc-garland: url("season/%s-garland.svg") repeat-x left top / 360px 38px;\n'
+        out += ('html[data-season="%s"] {\n    --sc-sprites: url("season/%s-sprites.svg");\n    --sc-garland: url("season/%s-garland.svg") repeat-x left top / 360px 46px;\n'
                 '    --sc-cap: url("season/%s-cap.svg") round no-repeat left top / 96px 36px;\n    --sc-hang: url("season/%s-hang.svg") round no-repeat left top / 150px 34px;\n'
                 '    --sc-ground: url("season/%s-ground.svg") repeat-x left bottom / 480px 50px;\n}\n') % ((n,) * 6)
     return out
