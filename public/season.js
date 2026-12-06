@@ -221,12 +221,11 @@
         return null;
     }
 
-    var KIND_LABELS = { state: 'állami ünnep', christian: 'keresztény ünnep', both: 'állami és keresztény ünnep', pride: 'Pride hónap' };
 
     return {
         adventStart: adventStart, adventWeek: adventWeek, isChristmasSeason: isChristmasSeason, versesFile: versesFile, FILES: FILES,
         verseSet: verseSet, SEASONAL_FILE: SEASONAL_FILE, VERSE_KEYS: Object.keys(VERSE_ICONS),
         easter: easter, orthodoxEaster: orthodoxEaster, entries: entries, seasonFor: seasonFor, byId: byId,
-        PRESETS: PRESETS, KIND_LABELS: KIND_LABELS
+        PRESETS: PRESETS
     };
 });

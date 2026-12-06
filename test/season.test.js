@@ -248,3 +248,9 @@ test('az ünnepi oldal-kód: rajzolt sprite és sarokdísz, emoji csak tartalék
     assert.match(css, /#season-emblem/); // nyomtatáskor elrejtve
     assert.match(css, /\[data-season-scene\]/);
 });
+
+test('a köszöntő nem írja ki, hogy az ünnep állami vagy keresztény', () => {
+    const code = fs.readFileSync(pub('season-theme.js'), 'utf8');
+    assert.ok(!/KIND_LABELS|állami|keresztény/.test(code));
+    assert.ok(!('KIND_LABELS' in S));
+});
