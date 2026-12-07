@@ -226,6 +226,29 @@ export async function unbanContent(env, origin, ref, rec = { s: 'pending' }) {
     return `${icon} **Állapot: ${label}**${when}${note}\n**Döntés rögzítése:** [📝 Állapot és megjegyzés a kérelmezőnek](${link})\nA kérelmező az azonosítóval (\`${ref}\`) a weboldalon ellenőrizheti.`;
 }
 
+const UB_COLOR = { pending: 0xa98be8, info: 0xf5c542, accepted: 0x4cc38a, rejected: 0xe0566e };
+const UB_ICON = { pending: '🕓', info: '❓', accepted: '✅', rejected: '⛔' };
+
+// Az unban-kártya (embed) átírása az állapothoz: szín, a címben az állapot, és „Állapot” / „Moderátor megjegyzése” mező. Csak ismert mezőket
+// másolunk át (a Discord által hozzáadott csak olvasható mezők nélkül), így a PATCH nem ütközik; a kérelem szövege és a többi mező változatlan.
+export function statusEmbed(old, rec) {
+    const label = UB_STATUS[rec.s] || UB_STATUS.pending;
+    const e = {};
+    for (const k of ['description', 'timestamp']) if (typeof old[k] === 'string') e[k] = old[k];
+    const base = String(old.title || '📜 Unban-kérelem').replace(/^(?:🕓|❓|✅|⛔) [^·]+ · /, '');
+    e.title = `${UB_ICON[rec.s] || UB_ICON.pending} ${label} · ${base}`.slice(0, 256);
+    e.color = UB_COLOR[rec.s] ?? UB_COLOR.pending;
+    if (old.footer && typeof old.footer.text === 'string') e.footer = { text: old.footer.text };
+    const when = rec.up ? ` (${new Date(rec.up * 1000).toISOString().slice(0, 16).replace('T', ' ')} UTC)` : '';
+    const fields = (Array.isArray(old.fields) ? old.fields : [])
+        .filter((f) => f && f.name !== 'Állapot' && f.name !== 'Moderátor megjegyzése')
+        .map((f) => ({ name: String(f.name), value: String(f.value), ...(f.inline ? { inline: true } : {}) }));
+    fields.unshift({ name: 'Állapot', value: label + when, inline: true });
+    if (rec.note) fields.push({ name: 'Moderátor megjegyzése', value: rec.note.slice(0, 1000) });
+    e.fields = fields.slice(0, 25);
+    return e;
+}
+
 // A döntés megjelenítése a webhookon: az eredeti üzenet átírása (állapot egy pillantásra) + rövid naplóüzenet a szálba / csatornába (előzmény).
 // Mindkettő „best effort”: ha a Discord nem elérhető, a döntés a KV-ban így is rögzítve van.
 async function unbanAnnounce(env, origin, ref, rec) {
@@ -235,7 +258,15 @@ async function unbanAnnounce(env, origin, ref, rec) {
     let ok = false;
     if (rec.mid) {
         try {
-            const res = await fetch(`${hook}/messages/${rec.mid}${q}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: await unbanContent(env, origin, ref, rec), allowed_mentions: { parse: [] } }) });
+            const msgUrl = `${hook}/messages/${rec.mid}${q}`;
+            const body = { content: await unbanContent(env, origin, ref, rec), allowed_mentions: { parse: [] } };
+            // A kártya (embed) is frissül: szín, cím és „Állapot” mező. Ehhez előbb lekérjük a jelenlegit; ha ez nem megy, csak a szöveg íródik át.
+            try {
+                const cur = await fetch(msgUrl, { headers: { Accept: 'application/json' } });
+                const old = cur.ok ? (await cur.json()).embeds : null;
+                if (Array.isArray(old) && old[0]) body.embeds = [statusEmbed(old[0], rec)];
+            } catch { /* marad a szöveges frissítés */ }
+            const res = await fetch(msgUrl, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
             ok = res.ok;
         } catch { /* nem baj */ }
     }

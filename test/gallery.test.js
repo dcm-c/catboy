@@ -409,7 +409,8 @@ test('unban-döntés a webhookon is látszik: az eredeti üzenet átíródik (sz
         const body = new URLSearchParams(Object.assign({ ref: UB, sig }, fields)).toString();
         return worker.fetch(new Request('https://femboy.hu/api/mod/verdict', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: 'https://femboy.hu', 'Content-Length': String(body.length) }, body }), e);
     };
-    const d = discord(() => ok());
+    const card = { title: '📜 Új unban-kérelem', color: 0xe0566e, description: 'Esszé', type: 'rich', timestamp: '2026-12-07T00:00:00.000Z', footer: { text: 'Azonosító: UB-7K3M9QXD', icon_url: 'x' }, fields: [{ name: 'Platform', value: 'Discord', inline: true }, { name: 'Azonosító', value: '`UB-7K3M9QXD`', inline: true }] };
+    const d = discord((u, init) => ((init.method || 'GET') === 'GET' ? new Response(JSON.stringify({ id: MID, embeds: [card] }), { status: 200 }) : ok()));
     try {
         const r = await send({ s: 'rejected', note: 'Sorry\n@everyone várj 3 hónapot' });
         assert.equal(r.status, 200);
@@ -420,6 +421,16 @@ test('unban-döntés a webhookon is látszik: az eredeti üzenet átíródik (sz
         assert.match(pb.content, /Állapot: Elutasítva/);
         assert.match(pb.content, /> @everyone várj 3 hónapot/, 'a megjegyzés idézetblokkban, az @-ok pedig nem pingelnek');
         assert.deepEqual(pb.allowed_mentions, { parse: [] });
+        // a kártya (widget) is átíródik: szín, cím, Állapot + megjegyzés mező; a többi mező és a szöveg megmarad, csak olvasható mezők nélkül
+        const em = pb.embeds[0];
+        assert.equal(em.color, 0xe0566e);
+        assert.equal(em.title, '⛔ Elutasítva · 📜 Új unban-kérelem');
+        assert.equal(em.description, 'Esszé');
+        assert.equal(em.type, undefined);
+        assert.deepEqual(em.fields.map((f) => f.name), ['Állapot', 'Platform', 'Azonosító', 'Moderátor megjegyzése']);
+        assert.match(em.fields[0].value, /^Elutasítva \(/);
+        assert.equal(em.fields[3].value, 'Sorry\n@everyone várj 3 hónapot');
+        assert.deepEqual(em.footer, { text: 'Azonosító: UB-7K3M9QXD' });
         assert.match(pb.content, /\/api\/mod\/verdict\?ref=UB-7K3M9QXD/, 'a link megmarad, a döntés módosítható');
         const log = d.calls.find((c) => c.method === 'POST');
         assert.equal(log.url, `${HOOK2}?thread_id=777888999000111`);
@@ -428,6 +439,12 @@ test('unban-döntés a webhookon is látszik: az eredeti üzenet átíródik (sz
         const rec = JSON.parse(e.REDDIT_CACHE.m.get('unban:' + UB));
         assert.deepEqual([rec.s, rec.mid, rec.tid], ['rejected', MID, '777888999000111']);
     } finally { d.restore(); }
+
+    // újabb döntés ugyanarra a kártyára: a cím és a mezők nem halmozódnak
+    const again = gal.statusEmbed(gal.statusEmbed(card, { s: 'info', note: 'x', up: 1 }), { s: 'accepted', up: 2 });
+    assert.equal(again.title, '✅ Elfogadva · 📜 Új unban-kérelem');
+    assert.equal(again.color, 0x4cc38a);
+    assert.deepEqual(again.fields.map((f) => f.name), ['Állapot', 'Platform', 'Azonosító']);
 
     // Discord-hiba: a döntés így is rögzül, az oldal jelzi, hogy az üzenet nem frissült
     const d2 = discord(() => new Response('hiba', { status: 500 }));
