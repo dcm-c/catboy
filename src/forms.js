@@ -23,7 +23,7 @@
 
 import { inspectImage } from './image.js';
 import { screenText, normalizeLink, aiScreen } from './moderation.js';
-import { modReady, modLink, modContent, savePending, saveUnban, unbanStatus, imageBanned, ipHash, CATEGORY_LABELS } from './gallery.js';
+import { modReady, modContent, unbanContent, savePending, saveUnban, unbanStatus, imageBanned, ipHash, CATEGORY_LABELS } from './gallery.js';
 
 const MAX_BODY_BYTES = 24 * 1024;
 const IMAGE_MAX_FILE = 4 * 1024 * 1024;          // egy kép legfeljebb 4 MB
@@ -320,7 +320,7 @@ function makeRef(prefix) {
 // Discord
 // ---------------------------------------------------------
 
-async function sendToDiscord(env, webhook, kind, f, readAt, ref, image, content) {
+async function sendToDiscord(env, webhook, kind, f, readAt, ref, image, content, wait) {
     const def = KINDS[kind];
     const embed = def.embed(f, image);
     const foot = 'femboy.hu űrlap · adatkezelési tájékoztató elolvasva: ' + readAt.slice(0, 16).replace('T', ' ') + ' UTC';
@@ -337,7 +337,7 @@ async function sendToDiscord(env, webhook, kind, f, readAt, ref, image, content)
             image.items.forEach((x, i) => fd.append(`files[${i}]`, new Blob([x.bytes], { type: x.mime }), x.filename));
             return fetch(webhook + '?wait=true', { method: 'POST', body: fd });   // wait=true: visszakapjuk az üzenet azonosítóját (a galériához kell)
         }
-        return fetch(webhook, {
+        return fetch(wait ? webhook + '?wait=true' : webhook, {   // wait=true: az unban-üzenet azonosítója kell a döntés kiírásához
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ ...payload, ...extra }),
@@ -348,10 +348,10 @@ async function sendToDiscord(env, webhook, kind, f, readAt, ref, image, content)
     if (ref && def.threadName && env.UNBAN_THREADS === 'on' && kind === 'unban') {
         const name = defang(clip(def.threadName(f, ref), 100));
         const res = await post({ thread_name: name });
-        if (res.status !== 400) return res;
+        if (res.status !== 400) return { res, threaded: true };
         console.error('forms: a webhook nem fórumcsatornára mutat, szál nélkül küldjük');
     }
-    return post({});
+    return { res: await post({}), threaded: false };
 }
 
 // ---------------------------------------------------------
@@ -461,11 +461,11 @@ export async function handleForms(request, env, url) {
         content = await modContent(env, url.origin, 'pending', ref);
     } else if (kind === 'unban' && modReady(env)) {
         // A döntés rögzítése (állapot + megjegyzés) aláírt linken át; a kérelmező az azonosítóval nézheti meg
-        content = `**Döntés rögzítése:** [📝 Állapot és megjegyzés a kérelmezőnek](${await modLink(env, url.origin, 'verdict', ref)})\nA kérelmező az azonosítóval (\`${ref}\`) a weboldalon ellenőrizheti.`;
+        content = await unbanContent(env, url.origin, ref);
     }
-    let res;
+    let res, threaded = false;
     try {
-        res = await sendToDiscord(env, webhookFor(env, kind), kind, values, new Date(readAtMs).toISOString(), ref, image, content);
+        ({ res, threaded } = await sendToDiscord(env, webhookFor(env, kind), kind, values, new Date(readAtMs).toISOString(), ref, image, content, kind === 'unban' && modReady(env)));
     } catch {
         console.error('forms: a Discord nem érhető el');
         return fail('upstream', 'Most nem sikerült továbbítani, próbáld újra később.', 502);
@@ -486,7 +486,12 @@ export async function handleForms(request, env, url) {
     }
 
     if (kind === 'unban' && modReady(env)) {
-        try { await saveUnban(env, ref); } catch { console.error('forms: az unban-követési rekord mentése nem sikerült'); }
+        try {
+            let msg = null;
+            try { msg = await res.json(); } catch { /* nincs üzenetazonosító: a döntés a webhookon nem frissül, de a követés működik */ }
+            // Szál esetén a Discord az üzenet channel_id-jaként a szál azonosítóját adja: ez kell a későbbi szerkesztéshez
+            await saveUnban(env, ref, { mid: msg && msg.id, tid: threaded && msg ? msg.channel_id : '' });
+        } catch { console.error('forms: az unban-követési rekord mentése nem sikerült'); }
     }
 
     await rateCount(env, rc);

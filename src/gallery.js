@@ -80,6 +80,14 @@ export async function modLink(env, origin, action, ref) {
     return `${origin}/api/mod/${action}?ref=${encodeURIComponent(ref)}&sig=${await modSig(env, action, ref)}`;
 }
 
+// Az unban-kérelmek webhookja (ugyanaz a feloldás, mint a src/forms.js-ben: DISCORD_WEBHOOK_UNBAN, tartalékként DISCORD_WEBHOOK_URL)
+const unbanWebhook = (env) => {
+    for (const name of ['DISCORD_WEBHOOK_UNBAN', 'DISCORD_WEBHOOK_URL']) {
+        const v = env[name];
+        if (typeof v === 'string' && WEBHOOK_RE.test(v.trim())) return v.trim();
+    }
+    return '';
+};
 const imageWebhook = (env) => (typeof env.DISCORD_WEBHOOK_IMAGE === 'string' && WEBHOOK_RE.test(env.DISCORD_WEBHOOK_IMAGE.trim()) ? env.DISCORD_WEBHOOK_IMAGE.trim() : '');
 
 const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -199,8 +207,44 @@ export async function imageBanned(env, request) {
 }
 
 // Unban-kérelem követési rekordja: csak az állapot és a moderátor megjegyzése, semmilyen személyes adat
-export async function saveUnban(env, ref) {
-    await env.REDDIT_CACHE.put(`unban:${ref}`, JSON.stringify({ s: 'pending', ts: nowSec() }), { expirationTtl: UB_TTL });
+export async function saveUnban(env, ref, msg = {}) {
+    const rec = { s: 'pending', ts: nowSec() };
+    // A Discord-üzenet azonosítója (és fórumszál esetén a szálé), hogy a döntés a webhookon is látsszon (az üzenet átírható, a szálba naplózható)
+    if (MID_RE.test(String(msg.mid))) rec.mid = String(msg.mid);
+    if (rec.mid && MID_RE.test(String(msg.tid))) rec.tid = String(msg.tid);
+    await env.REDDIT_CACHE.put(`unban:${ref}`, JSON.stringify(rec), { expirationTtl: UB_TTL });
+}
+
+// Az unban-kérelem Discord-üzenetének szövege: a jelenlegi állapot + a döntés rögzítésének aláírt linkje. Ugyanezt látja a kérelmező
+// az oldalon, ezért a moderátori megjegyzés itt is csak szövegként (idézetblokkban) jelenik meg.
+export async function unbanContent(env, origin, ref, rec = { s: 'pending' }) {
+    const label = UB_STATUS[rec.s] || UB_STATUS.pending;
+    const icon = { pending: '🕓', info: '❓', accepted: '✅', rejected: '⛔' }[rec.s] || '🕓';
+    const when = rec.up ? ` · ${new Date(rec.up * 1000).toISOString().slice(0, 16).replace('T', ' ')} UTC` : '';
+    const note = rec.note ? '\n' + rec.note.split('\n').map((l) => '> ' + l).join('\n') : '';
+    const link = await modLink(env, origin, 'verdict', ref);
+    return `${icon} **Állapot: ${label}**${when}${note}\n**Döntés rögzítése:** [📝 Állapot és megjegyzés a kérelmezőnek](${link})\nA kérelmező az azonosítóval (\`${ref}\`) a weboldalon ellenőrizheti.`;
+}
+
+// A döntés megjelenítése a webhookon: az eredeti üzenet átírása (állapot egy pillantásra) + rövid naplóüzenet a szálba / csatornába (előzmény).
+// Mindkettő „best effort”: ha a Discord nem elérhető, a döntés a KV-ban így is rögzítve van.
+async function unbanAnnounce(env, origin, ref, rec) {
+    const hook = unbanWebhook(env);
+    if (!hook) return false;
+    const q = rec.tid ? `?thread_id=${rec.tid}` : '';
+    let ok = false;
+    if (rec.mid) {
+        try {
+            const res = await fetch(`${hook}/messages/${rec.mid}${q}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: await unbanContent(env, origin, ref, rec), allowed_mentions: { parse: [] } }) });
+            ok = res.ok;
+        } catch { /* nem baj */ }
+    }
+    try {
+        const line = `📝 **${ref}**: ${UB_STATUS[rec.s]}${rec.note ? ' – ' + rec.note.replace(/\s+/g, ' ').slice(0, 300) : ''}`;
+        const res = await fetch(hook + q, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'MFSZ döntésnapló', content: line, allowed_mentions: { parse: [] } }) });
+        ok = ok || res.ok;
+    } catch { /* nem baj */ }
+    return ok;
 }
 export async function unbanStatus(env, ref) {
     if (!UB_RE.test(ref) || !env.REDDIT_CACHE) return null;
@@ -250,7 +294,7 @@ async function handleMod(request, env, url, action) {
     if (!refRe.test(ref) || !/^[0-9a-f]{32}$/.test(sig) || !(await safeEqual(sig, await modSig(env, action, ref)))) {
         return page('Érvénytelen link', '<h1>Érvénytelen vagy módosított link</h1>', 403);
     }
-    if (action === 'verdict') return handleVerdict(env, isPost, form, ref, sig);
+    if (action === 'verdict') return handleVerdict(env, isPost, form, ref, sig, url.origin);
     if (action === 'lift') return handleLift(env, url, isPost, ref, sig);
 
     const index = await getIndex(env);
@@ -350,7 +394,7 @@ async function handleLift(env, url, isPost, ref, sig) {
     return page('Kész', '<h1 class="ok">Tiltás feloldva ✔</h1><p>A beküldő újra küldhet képet.</p>');
 }
 
-async function handleVerdict(env, isPost, form, ref, sig) {
+async function handleVerdict(env, isPost, form, ref, sig, origin) {
     const rec = await env.REDDIT_CACHE.get(`unban:${ref}`, 'json');
     if (!rec || !UB_STATUS[rec.s]) return page('Nincs rekord', '<h1>Ehhez a kérelemhez nincs követési rekord</h1><p>Lejárt (6 hónap), vagy a mentése nem sikerült.</p>', 404);
     if (!isPost) {
@@ -365,8 +409,12 @@ async function handleVerdict(env, isPost, form, ref, sig) {
     const s = String(form.get('s') || '');
     if (!UB_STATUS[s]) return page('Hiba', '<h1>Ismeretlen döntés.</h1>', 400);
     const done = s === 'accepted' || s === 'rejected';
-    await env.REDDIT_CACHE.put(`unban:${ref}`, JSON.stringify({ s, note: cleanNote(form.get('note')), ts: rec.ts || nowSec(), up: nowSec() }), { expirationTtl: done ? UB_DONE_TTL : UB_TTL });
-    return page('Kész', `<h1 class="ok">Rögzítve ✔</h1><p>Állapot: <strong>${escapeHtml(UB_STATUS[s])}</strong>. A kérelmező az azonosítóval megnézheti.${done ? ' A rekord 90 nap után magától törlődik.' : ''}</p>`);
+    const next = { s, note: cleanNote(form.get('note')), ts: rec.ts || nowSec(), up: nowSec() };
+    if (rec.mid) next.mid = rec.mid;
+    if (rec.tid) next.tid = rec.tid;
+    await env.REDDIT_CACHE.put(`unban:${ref}`, JSON.stringify(next), { expirationTtl: done ? UB_DONE_TTL : UB_TTL });
+    const posted = await unbanAnnounce(env, origin, ref, next);
+    return page('Kész', `<h1 class="ok">Rögzítve ✔</h1><p>Állapot: <strong>${escapeHtml(UB_STATUS[s])}</strong>. A kérelmező az azonosítóval megnézheti.${posted ? ' A Discord-üzenet is frissült.' : ' (A Discord-üzenetet nem sikerült frissíteni.)'}${done ? ' A rekord 90 nap után magától törlődik.' : ''}</p>`);
 }
 
 // ---------------------------------------------------------

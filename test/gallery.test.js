@@ -398,3 +398,55 @@ test('többképes poszt (legfeljebb 3): minden kép friss URL-lel jön, egy hib�
         } finally { d.restore(); }
     }
 });
+
+test('unban-döntés a webhookon is látszik: az eredeti üzenet átíródik (szálban a thread_id-vel), a szálba naplóüzenet kerül; hiba esetén a döntés mégis rögzül', async () => {
+    const HOOK2 = 'https://discord.com/api/webhooks/222/utolso-token';
+    const e = env({ DISCORD_WEBHOOK_UNBAN: HOOK2 });
+    const UB = 'UB-7K3M9QXD';
+    e.REDDIT_CACHE.m.set('unban:' + UB, JSON.stringify({ s: 'pending', ts: 1, mid: MID, tid: '777888999000111' }));
+    const sig = (await link(e, 'verdict', UB)).searchParams.get('sig');
+    const send = (fields) => {
+        const body = new URLSearchParams(Object.assign({ ref: UB, sig }, fields)).toString();
+        return worker.fetch(new Request('https://femboy.hu/api/mod/verdict', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: 'https://femboy.hu', 'Content-Length': String(body.length) }, body }), e);
+    };
+    const d = discord(() => ok());
+    try {
+        const r = await send({ s: 'rejected', note: 'Sorry\n@everyone várj 3 hónapot' });
+        assert.equal(r.status, 200);
+        assert.ok((await r.text()).includes('A Discord-üzenet is frissült'));
+        const patch = d.calls.find((c) => c.method === 'PATCH');
+        assert.equal(patch.url, `${HOOK2}/messages/${MID}?thread_id=777888999000111`);
+        const pb = JSON.parse(patch.body);
+        assert.match(pb.content, /Állapot: Elutasítva/);
+        assert.match(pb.content, /> @everyone várj 3 hónapot/, 'a megjegyzés idézetblokkban, az @-ok pedig nem pingelnek');
+        assert.deepEqual(pb.allowed_mentions, { parse: [] });
+        assert.match(pb.content, /\/api\/mod\/verdict\?ref=UB-7K3M9QXD/, 'a link megmarad, a döntés módosítható');
+        const log = d.calls.find((c) => c.method === 'POST');
+        assert.equal(log.url, `${HOOK2}?thread_id=777888999000111`);
+        assert.match(JSON.parse(log.body).content, /UB-7K3M9QXD.*Elutasítva.*Sorry @everyone/);
+        // a rekord megőrzi az üzenet azonosítóit (újabb módosításhoz)
+        const rec = JSON.parse(e.REDDIT_CACHE.m.get('unban:' + UB));
+        assert.deepEqual([rec.s, rec.mid, rec.tid], ['rejected', MID, '777888999000111']);
+    } finally { d.restore(); }
+
+    // Discord-hiba: a döntés így is rögzül, az oldal jelzi, hogy az üzenet nem frissült
+    const d2 = discord(() => new Response('hiba', { status: 500 }));
+    try {
+        const r = await send({ s: 'accepted' });
+        assert.equal(r.status, 200);
+        assert.ok((await r.text()).includes('nem sikerült frissíteni'));
+        assert.equal(JSON.parse(e.REDDIT_CACHE.m.get('unban:' + UB)).s, 'accepted');
+    } finally { d2.restore(); }
+
+    // régi rekord (üzenetazonosító nélkül): csak a naplóüzenet megy, szerkesztés nincs; webhook nélkül semmi sem hívódik
+    const old = env({ DISCORD_WEBHOOK_UNBAN: HOOK2 });
+    old.REDDIT_CACHE.m.set('unban:' + UB, JSON.stringify({ s: 'pending', ts: 1 }));
+    const d3 = discord(() => ok());
+    try {
+        const body = new URLSearchParams({ ref: UB, sig, s: 'info' }).toString();
+        const r = await worker.fetch(new Request('https://femboy.hu/api/mod/verdict', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: 'https://femboy.hu', 'Content-Length': String(body.length) }, body }), old);
+        assert.equal(r.status, 200);
+        assert.deepEqual(d3.calls.map((c) => c.method), ['POST']);
+        assert.equal(d3.calls[0].url, HOOK2);
+    } finally { d3.restore(); }
+});
