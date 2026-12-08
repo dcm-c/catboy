@@ -24,7 +24,7 @@ function net(opt) {
             const ok = new URLSearchParams(init.body).get('response') === 'jo-token-1234567890';
             return new Response(JSON.stringify({ success: ok, 'error-codes': ok ? [] : ['invalid-input-response'], hostname: opt.hostname, action: opt.action }), { status: 200 });
         }
-        if (u.startsWith('https://discord.com/')) return new Response(null, { status: opt.discordStatus || 204 });
+        if (u.startsWith('https://discord.com/')) return opt.discordJson ? new Response(JSON.stringify(opt.discordJson), { status: 200, headers: { 'Content-Type': 'application/json' } }) : new Response(null, { status: opt.discordStatus || 204 });
         throw new Error('váratlan hívás: ' + u);
     };
     return { calls, restore: () => { globalThis.fetch = orig; } };
@@ -353,5 +353,24 @@ test('unban-status: captcha kell, az azonosító formátuma ellenőrzött, a vá
         assert.equal((await statusPost({ ref: 'UB-7K3M9QXD', captcha: 'jo-token-1234567890' }, e, { Origin: 'https://evil.example' })).status, 403);
         const other = net({ hostname: 'femboy.hu', action: 'unban' });
         try { assert.equal((await statusPost({ ref: 'UB-7K3M9QXD', captcha: 'jo-token-1234567890' }, e)).status, 403, 'más űrlap tokenje nem jó'); } finally { other.restore(); }
+    } finally { n.restore(); }
+});
+
+test('az unban-üzenet azonosítója (és fórumszál esetén a szálé) a követési rekordba kerül, az üzenet az aktuális állapotot mutatja', async () => {
+    const n = net({ discordJson: { id: '1234567890123456', channel_id: '55555555555555' } });
+    try {
+        const e = MODENV();
+        const r = await post('unban', unban(), e);
+        assert.equal(r.status, 200);
+        const call = n.calls.find((c) => c.url.startsWith('https://discord.com/'));
+        assert.match(call.url, /\?wait=true$/, 'az üzenetazonosítóhoz wait=true kell');
+        assert.match(JSON.parse(call.init.body).content, /Állapot: Folyamatban/);
+        const rec = JSON.parse(e.REDDIT_CACHE.m.get('unban:' + r.body.ref));
+        assert.deepEqual([rec.mid, rec.tid], ['1234567890123456', undefined], 'szál nélkül nincs thread_id');
+
+        const t = MODENV({ UNBAN_THREADS: 'on' });
+        const r2 = await post('unban', unban(), t);
+        const rec2 = JSON.parse(t.REDDIT_CACHE.m.get('unban:' + r2.body.ref));
+        assert.deepEqual([rec2.mid, rec2.tid], ['1234567890123456', '55555555555555'], 'fórumszálnál a szál azonosítója is kell a szerkesztéshez');
     } finally { n.restore(); }
 });

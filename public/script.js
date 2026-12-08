@@ -29,7 +29,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const galleryGrid = document.getElementById('gallery-grid');
-    if (galleryGrid) initGalleryPage(galleryGrid);
+    if (galleryGrid) {
+        // A kézzel feltöltött (statikus) kártyák forrása: a szerző Instagram-profilja, ennek hiányában saját kép
+        galleryGrid.querySelectorAll('.photo-wrapper').forEach((w) => {
+            const author = w.getAttribute('data-author') || '';
+            if (w.getAttribute('data-insta-url')) addSourceBadge(w, 'instagram', author);
+            else addSourceBadge(w, 'own', author);
+        });
+        initGalleryPage(galleryGrid);
+    }
 
     const homeRedditBox = document.getElementById('reddit-content');
     if (homeRedditBox) {
@@ -401,6 +409,30 @@ function updateEmptyState(gridElement) {
     if (empty !== gridElement.lastElementChild) gridElement.appendChild(empty);
 }
 
+// Forráscímke a kártya bal felső sarkában: honnan származik a kép (Reddit / közösségi beküldés / Instagram / saját).
+// A szöveg textContent-tel kerül be; a hosszú nevet a CSS levágja, a teljes szöveg a title-ben marad.
+const SOURCE_KINDS = {
+    reddit: { icon: 'fab fa-reddit', label: 'Reddit' },
+    community: { icon: 'fas fa-users', label: 'Közösségi beküldés' },
+    instagram: { icon: 'fab fa-instagram', label: 'Instagram' },
+    own: { icon: 'fas fa-flag', label: 'Saját kép' },
+};
+function addSourceBadge(wrapper, kind, who) {
+    const def = SOURCE_KINDS[kind];
+    if (!def || wrapper.querySelector(':scope > .source-badge')) return;
+    const full = who ? `${def.label} · ${who}` : def.label;
+    const badge = document.createElement('div');
+    badge.className = `source-badge source-${kind}`;
+    badge.title = `Forrás: ${full}`;
+    const icon = makeIcon(def.icon);
+    icon.setAttribute('aria-hidden', 'true');
+    const text = document.createElement('span');
+    text.textContent = full;
+    badge.append(icon, text);
+    wrapper.appendChild(badge);
+    wrapper.dataset.source = full;
+}
+
 // Egy Reddit-poszt kártyája. Minden szöveg textContent-tel kerül be, így a poszt címe sem
 // törheti meg az oldalt (és nem lehet belőle HTML-injektálás).
 function createRedditCard(post) {
@@ -483,6 +515,7 @@ function createRedditCard(post) {
     title.textContent = post.title;
     overlay.append(makeIcon('fab fa-reddit fa-2x mb-2'), title);
     wrapper.appendChild(overlay);
+    addSourceBadge(wrapper, 'reddit', `u/${post.author}`);
 
     col.appendChild(wrapper);
     return col;
@@ -570,6 +603,7 @@ function createCommunityCard(item) {
     h.textContent = title;
     overlay.append(makeIcon('far fa-images fa-2x mb-2'), h);
     wrapper.appendChild(overlay);
+    addSourceBadge(wrapper, 'community', item.nick || '');
 
     col.appendChild(wrapper);
     return col;
