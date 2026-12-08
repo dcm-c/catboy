@@ -63,6 +63,8 @@
     },
     "vars": {
         "TURNSTILE_SITEKEY": "0x4AAAAAAGbkfE9VKbT72JIu",
+        // A moderátori linkek alapja (Discord-üzenetek): rögzítve, hogy a kérés Host fejlécétől / a workers.dev címtől ne függjön
+        "SITE_ORIGIN": "https://femboy.hu",
         "IMAGE_SUBMISSIONS": "on",
         "IMAGE_AI_SCREEN": "on"
     },

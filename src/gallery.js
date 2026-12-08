@@ -26,6 +26,7 @@
 // =========================================================
 
 import { normalizeLink } from './moderation.js';
+import { ipBucket, keyedHash, readCapped } from './netutil.js';
 
 const WEBHOOK_RE = /^https:\/\/(?:(?:ptb|canary)\.)?(?:discord|discordapp)\.com\/api(?:\/v\d+)?\/webhooks\/\d+\/[\w-]+$/;
 const CDN_HOST_RE = /^(?:cdn|media)\.discordapp\.(?:com|net)$/;
@@ -191,11 +192,19 @@ export async function modContent(env, origin, state, ref, banned = false) {
     return `⏸️ **Levéve a galériáról**${banned ? ' (a beküldő IP-je tiltva)' : ''}, nem látható. [♻️ Újrakihelyezés](${re}) · [🗑️ Törlés](${del}) · ${banned ? `[✅ Tiltás feloldása](${lift})` : `[🚫 IP-tiltás](${ban})`}`;
 }
 
+// A beküldő hálózatának kulcsolt lenyomata. IPv6-nál a /64-es előtagra képezzük (egy előfizető egy teljes /64-et kap, a cím szerinti tiltás kijátszható lenne).
 export async function ipHash(env, request) {
-    const ip = request.headers.get('CF-Connecting-IP') || 'ismeretlen';
-    const key = await crypto.subtle.importKey('raw', enc.encode(env.MOD_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-    return hex(await crypto.subtle.sign('HMAC', key, enc.encode('mfsz-ban|' + ip))).slice(0, 32);
+    return keyedHash(env, 'mfsz-ban', ipBucket(request.headers.get('CF-Connecting-IP')));
 }
+
+// A moderátori linkek alapja: ha be van állítva a SITE_ORIGIN, mindig az; különben a kérés származási helye (a Cloudflare a zóna gazdagépét adja)
+export function siteOrigin(env, url) {
+    const v = typeof env.SITE_ORIGIN === 'string' ? env.SITE_ORIGIN.trim() : '';
+    return /^https:\/\/[a-z0-9.-]+$/i.test(v) ? v : url.origin;
+}
+
+// A galéria nyilvános azonosítója: kulcsolt (nem a ref puszta lenyomata), így a titkos ref-et nem lehet belőle offline visszafejteni
+const publicId = async (env, ref) => (modReady(env) ? (await keyedHash(env, 'mfsz-gal-id', ref)).slice(0, 12) : (await sha256Hex('mfsz-gal|' + ref)).slice(0, 12));
 
 // Tiltott-e a beküldő (a képbeküldés előtt hívja a src/forms.js). Hiba esetén nem tiltunk (a KV hibája ne zárja ki a jó szándékú beküldőket).
 export async function imageBanned(env, request) {
@@ -295,9 +304,10 @@ async function readModForm(request, url) {
         same = request.headers.get('Sec-Fetch-Site') === 'same-origin';
     }
     if (!same) return { res: page('Tiltva', '<h1>A kérés nem erről az oldalról érkezett.</h1>', 403) };
-    const len = Number(request.headers.get('Content-Length'));
-    if (len > 4096) return { res: page('Hiba', '<h1>Túl hosszú kérés.</h1>', 413) };
-    try { return { form: await request.formData() }; } catch { return { res: page('Hiba', '<h1>Érvénytelen kérés.</h1>', 400) }; }
+    // Számlált olvasás: a chunked kérés sem tölthet be tetszőleges mennyiséget (az aláírás-ellenőrzés csak a törzs feldolgozása után jön)
+    const bytes = await readCapped(request, 4096);
+    if (!bytes) return { res: page('Hiba', '<h1>Túl hosszú kérés.</h1>', 413) };
+    try { return { form: await new Response(bytes, { headers: { 'Content-Type': request.headers.get('Content-Type') || '' } }).formData() }; } catch { return { res: page('Hiba', '<h1>Érvénytelen kérés.</h1>', 400) }; }
 }
 
 const cleanNote = (v) => String(v == null ? '' : v).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, NOTE_MAX);
@@ -325,7 +335,7 @@ async function handleMod(request, env, url, action) {
     if (!refRe.test(ref) || !/^[0-9a-f]{32}$/.test(sig) || !(await safeEqual(sig, await modSig(env, action, ref)))) {
         return page('Érvénytelen link', '<h1>Érvénytelen vagy módosított link</h1>', 403);
     }
-    if (action === 'verdict') return handleVerdict(env, isPost, form, ref, sig, url.origin);
+    if (action === 'verdict') return handleVerdict(env, isPost, form, ref, sig, siteOrigin(env, url));
     if (action === 'lift') return handleLift(env, url, isPost, ref, sig);
 
     const index = await getIndex(env);
@@ -354,13 +364,21 @@ async function handleMod(request, env, url, action) {
 <p>Ellenőrizd a képet a Discord-üzenetben (a mellékletet spoiler takarja). Csak SFW kép kerülhet ki.</p>`);
     }
 
-    const origin = url.origin;
+    const origin = siteOrigin(env, url);
     const patch = async (st, banned) => { await discordPatch(env, rec.mid, await modContent(env, origin, st, ref, banned)).catch(() => false); };
 
     if (action === 'approve' || action === 'republish') {
         if (!MID_RE.test(String(rec.mid))) return page('Hiba', '<h1>A beküldéshez nem tartozik Discord-üzenet</h1>', 409);
-        const entry = { id: (await sha256Hex('mfsz-gal|' + ref)).slice(0, 12), ref, mid: rec.mid, cat: rec.cat, nick: rec.nick || '', caption: rec.caption || '', link: rec.link || '', n: Math.min(3, Math.max(1, Number(rec.n) || 1)), ts: nowSec() };
-        await putIndex(env, [entry, ...index.filter((x) => x.ref !== ref)]);
+        const entry = { id: await publicId(env, ref), ref, mid: rec.mid, cat: rec.cat, nick: rec.nick || '', caption: rec.caption || '', link: rec.link || '', n: Math.min(3, Math.max(1, Number(rec.n) || 1)), ts: nowSec() };
+        // Párhuzamos jóváhagyások felülírhatják egymás indexét (olvasás–módosítás–írás): ellenőrizzük, hogy a bejegyzés tényleg bent van-e, és ha nem, újraírjuk.
+        // Csak ezután töröljük a függő rekordot, hogy egy elvesztett írás ne ejtsen el képet.
+        let cur = [entry, ...index.filter((x) => x.ref !== ref)];
+        for (let tries = 0; tries < 3; tries++) {
+            await putIndex(env, cur);
+            const check = await getIndex(env);
+            if (check.some((x) => x.ref === ref)) break;
+            cur = [entry, ...check.filter((x) => x.ref !== ref)];
+        }
         await env.REDDIT_CACHE.delete(`gallery:pend:${ref}`);
         await patch('published');
         return page('Kész', `<h1 class="ok">${action === 'approve' ? 'Jóváhagyva' : 'Újra kihelyezve'} ✔</h1><p>A kép megjelenik a galérián (a gyorsítótár miatt legfeljebb 10 perc).</p>`);
@@ -420,7 +438,7 @@ async function handleLift(env, url, isPost, ref, sig) {
     // Ha a kép levéve van, az üzenetről eltűnik a „feloldás” link
     try {
         const held = await getPending(env, ref);
-        if (held && held.st === 'held') await discordPatch(env, held.mid, await modContent(env, url.origin, 'held', ref, false));
+        if (held && held.st === 'held') await discordPatch(env, held.mid, await modContent(env, siteOrigin(env, url), 'held', ref, false));
     } catch { /* nem baj */ }
     return page('Kész', '<h1 class="ok">Tiltás feloldva ✔</h1><p>A beküldő újra küldhet képet.</p>');
 }
@@ -525,7 +543,7 @@ async function handleList(request, env) {
         const urls = r && (Array.isArray(r.urls) ? r.urls : r.url ? [r.url] : []);
         if (!r || r.exp <= now || !urls.length || !CATEGORIES.includes(e.cat)) continue;
         const link = e.link ? normalizeLink(e.link) : { value: '' };
-        items.push({ id: e.id, urls, cat: e.cat, nick: e.nick || '', caption: e.caption || '', link: link.value ? { url: link.value, platform: link.platform } : null, ts: e.ts });
+        items.push({ id: await publicId(env, e.ref), urls, cat: e.cat, nick: e.nick || '', caption: e.caption || '', link: link.value ? { url: link.value, platform: link.platform } : null, ts: e.ts });
     }
     const res = jsonReply({ items }, 200, { 'Cache-Control': 'public, max-age=300, s-maxage=600' });
     if (cache) { try { await cache.put(cacheKey, res.clone()); } catch { /* nem baj */ } }

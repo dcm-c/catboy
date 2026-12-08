@@ -32,7 +32,12 @@ Amíg valami hiányzik, az űrlap magától letiltja a küldést, és „most ne
 ## Védelmek
 
 - **Captcha:** a Turnstile-token szerveroldali ellenőrzése a Cloudflare `siteverify` végpontján. Ha az ellenőrzés nem elérhető, a küldés elbukik (nem enged át).
-- **Token-kötés:** a Turnstile-token az oldal hosztnevéhez és az űrlaphoz (`action`) van kötve: más oldalról vagy másik űrlapról nem használható fel.
+- **Token-kötés:** a Turnstile-token az oldal hosztnevéhez és az űrlaphoz (`action`) van kötve: más oldalról vagy másik űrlapról nem használható fel.  A hiányzó vagy eltérő `hostname`/`action` is elutasítás. A Cloudflare nyilvános próbakulcsai (`1x000…`) próbatokent adnak, ami ezt az ellenőrzést nem feltétlenül teljesíti, ezért helyi próbához ellenőrizd (a `wrangler dev` naplójában látszik az elutasítás), élesben/stagingben pedig valódi widgetet használj.
+- **Sorrend (költségvédelem):** tiltás-ellenőrzés → méret- és mezőellenőrzés → sebességkorlát → **captcha** → szövegszűrés → képfeldolgozás és AI-előszűrés → Discord. Captcha nélkül nem fut AI, nem olvasunk KV-t képadatra.
+- **Méretkorlát folyamatosan:** a kérés törzse olvasás közben is korlátozott (nem csak a `Content-Length`), darabolt kéréssel sem csúszik át.
+- **IP-kezelés:** csak kulcsolt lenyomat (`MOD_SECRET`) tárolódik; IPv6-nál a /64 előtag számít egy kliensnek, hogy a címváltás ne kerülje meg a korlátot/tiltást.
+- **Képek:** legfeljebb 16 megapixel, PNG/JPEG-szerkezeti korlátok (chunkok száma, egyetlen képkeret, csak ismert fejléc-szegmensek).
+- **Discord-szöveg:** a Markdown és a hivatkozások semlegesítve (`mdSafe`), kétirányú vezérlőkarakterek törölve, az e-mail kódrészletként jelenik meg; a hivatkozások a rögzített `SITE_ORIGIN`-ből épülnek (nem a `Host` fejlécből).
 - **Csalimező és idő:** a láthatatlan `website` mező kitöltése vagy 1,5 mp-nél gyorsabb kitöltés elutasítva. A válasz nem árulja el pontosan az okot.
 - **Sebességkorlát:** IP-nként és űrlaptípusonként 3 sikeres küldés / 15 perc (KV, `REDDIT_CACHE`; a kulcsban az IP egyirányú lenyomata van). Sikertelen küldés nem számít bele.
 - **Azonos eredet, méretkorlát (24 KB), szigorú mezőellenőrzés** (hossz, e-mail, platform, kötelező ígéretek, az adatkezelési tájékoztató elolvasásának ideje).

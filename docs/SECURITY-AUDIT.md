@@ -57,3 +57,51 @@ A `DEVVIT_SECRET` és a `STATS_TOKEN` összehasonlítása időzítés-biztos, de
 - **Kliens:** a megosztott linkekből (`#r=`, `#f=`) érkező adat `textContent`-tel jelenik meg, a rajzolt SVG-ben nincs felhasználói szöveg; nincs `eval`/`new Function`; nincs `javascript:` hivatkozás; a külső linkek `noopener`-nel nyílnak.
 - **Titkok:** a teljes git-előzményben nincs webhook-URL, privát kulcs, token vagy API-kulcs; a `.dev.vars` a `.gitignore`-ban van.
 - **CORS:** a Worker sehol nem ad `Access-Control-Allow-Origin` fejlécet; az írási végpontok azonos eredetet kérnek.
+
+
+---
+
+# 2. kör – teljes audit (2026. december, a Reddit-bot kivételével)
+
+Hatókör: a Worker (`src/*`), az űrlapok, az unban-követés és a képmoderáció, a közösségi galéria, a statisztika, az összes kliensoldali szkript és a konfiguráció. A `devvit/` mappa nem része. Módszer: kézi forráselemzés, egy független, a munkámat nem látó átvizsgálás (a megállapításokat egyenként ellenőriztem, nem mindet fogadtam el), és minden javításhoz regressziós teszt (`test/audit2.test.js`, 18 teszt; a teljes csomag 353 teszt, mind zöld).
+
+Nem kipróbálható volt: az éles Cloudflare-környezet (WAF, valódi Turnstile, Workers AI), az `npm audit` (nincs zárfájl, ezért nincs mit auditálni; a Worker futásidejű npm-függősége nincs).
+
+## Javított megállapítások
+
+| # | Súlyosság | Megállapítás | Állapot |
+|---|---|---|---|
+| R1 | Közepes | A képbeküldésnél az AI-előszűrés, a KV-olvasás és a képfeldolgozás a captcha **előtt** futott: captcha nélkül is lehetett költséget (AI-kvóta, KV) és CPU-t termelni | **Javítva**: sorrend: tiltás-ellenőrzés → olcsó ellenőrzések → sebességkorlát → captcha → szövegszűrés → kép/AI → Discord |
+| R2 | Közepes | A sebességkorlát és a tiltás IPv6-nál megkerülhető volt (a támadó a saját /64-ében címet vált) | **Javítva**: IPv6 → /64 kosár (`src/netutil.js`), IPv4-leképzett cím → IPv4 |
+| R3 | Közepes | A méretkorlát a `Content-Length`-re támaszkodott; darabolt (chunked) kéréssel megkerülhető | **Javítva**: folyamatos olvasás határral (`readCapped`) minden űrlap-, moderátor- és statisztika-végponton |
+| R4 | Közepes | A Discordra menő szövegben a Markdown és a hivatkozás nem volt semlegesítve (moderátor-félrevezetés, hamis gombok, rejtett linkek), a kétirányú (bidi) vezérlőkarakterek átjutottak | **Javítva**: `mdSafe`, az e-mail kódrészletként, bidi-karakterek törlése, szigorúbb e-mail-karakterkészlet |
+| R5 | Közepes | A galéria nyilvános azonosítója visszafejthető volt a belső hivatkozásból | **Javítva**: véletlen, nem levezethető azonosító (`publicId`) |
+| R6 | Közepes | A Turnstile-ellenőrzés a hiányzó `hostname`/`action` mezőt is elfogadta | **Javítva**: szigorú egyezés (hiány = elutasítás). **Figyelem:** a Cloudflare próbakulcsai (`1x000…`) próbatokenje ezt az ellenőrzést nem feltétlenül teljesíti, ezért élesben/stagingben valódi widget kell |
+| R7 | Közepes | Képfeldolgozás: óriási felbontású/kamu fejlécű (dekompressziós bomba), sok chunkos PNG, több SOF-os JPEG, rejtett APP-adatok | **Javítva** (`src/image.js`): 16 megapixel, 4096 chunk, több SOF elutasítva, csak JFIF/Adobe APP0/APP14 |
+| R8 | Közepes | A statisztika Durable Object-je korlátlanul írhatott (ingyenes sor-írási keret kimerítése) | **Javítva**: napi írási keret (`writesPerDay`), 30/perc beacon-korlát, `Object.hasOwn` (`__proto__` kulcs nem lehet) |
+| R9 | Alacsony | A Discordra menő linkek a `Host` fejlécből épültek | **Javítva**: rögzített `SITE_ORIGIN` (`wrangler.jsonc`) |
+| R10 | Alacsony | A szűrő nem normalizálta a Unicode-ot (teljes szélességű, kombinált karakterekkel megkerülhető) | **Javítva**: NFKC |
+| R11 | Alacsony | A Reddit-lista végpontok minden kérésnél KV-t olvastak (ingyenes olvasási keret) | **Javítva**: Cache API (`cachedGet`), nincs hitelesítés nélküli KV-írás |
+| R12 | Alacsony | A galéria-index írása versenyhelyzetben elveszthetett bejegyzést | **Javítva**: ellenőrzött újraírás ciklus |
+| R13 | Alacsony | Az Életút-mentés betöltése (`E.deserialize`) a színek/minták/változatok értékeit szűretlenül átvette, amik SVG-attribútumba kerülnek: egy átírt mentésfájl (vagy megosztott fájl) tetszőleges szöveget vihetett az SVG-be | **Javítva**: csak rövid azonosító-szerű szöveg, szám, logikai érték és (legfeljebb 3 szint mély) objektum/tömb marad. Közben kiderült, hogy az első változat a `vars` tömbjeit is eldobta volna (a mentett ruhaváltozatokat): ezt a teszt kapta el, javítva |
+
+## Nyitott / ajánlott teendők (neked)
+
+| # | Súlyosság | Teendő |
+|---|---|---|
+| T1 | Közepes | **Cloudflare WAF rate limiting** szabályok: `/api/form/*` és `/api/gallery/*` (pl. 20 kérés/perc/IP), `/api/stats/*`, `/api/reddit/ingest`. A Worker saját KV-korlátja nem atomi és csak sikeres küldésre számol, a WAF a hálózat szélén állít meg, ingyen |
+| T2 | Közepes | Állítsd be a **`MOD_SECRET`** titkot (`npx wrangler secret put MOD_SECRET`, `openssl rand -base64 32`). Nélküle a kódban lévő nyilvános tartalék kulcs védi az IP-lenyomatokat és a moderátori linkeket |
+| T3 | Alacsony | `workers_dev: false` és `preview_urls: false` a `wrangler.jsonc`-ban, ha a `*.workers.dev` cím nem kell (a Turnstile hostname-ellenőrzés amúgy is blokkolja az űrlapokat ott) |
+| T4 | Alacsony | A preview/staging környezet kapjon **külön KV namespace-t** és külön titkokat, hogy a tesztelés ne érintse az éles adatot |
+| T5 | Info | A moderátori linkek (HMAC) nem járnak le, a Discord-csatornában maradnak. A csatorna legyen privát; kompromittálódáskor a `MOD_SECRET` cseréje az összes linket érvényteleníti |
+| T6 | Info | A KV-s sebességkorlát nem atomi (olvasás-módosítás-írás): párhuzamos kérések 1–2 többletet átcsúsztathatnak. Elfogadott, a WAF-szabály (T1) lefedi |
+| T7 | Info | Nagy (>2 MB) képnél érdemes kihagyni az AI-előszűrést (költség); jelenleg a 16 MP- és bájtkorlát védi |
+| T8 | Info | `fovi.html`: a Tailwind futás közbeni CDN-fordítója továbbra is `unsafe-eval`-t és SRI nélküli szkriptet jelent (lásd 2. pont az 1. körben); tartós megoldás a statikus CSS-fordítás |
+
+## Ami rendben volt (2. kör, ellenőrizve)
+
+- **Titkok:** a git-előzményben és a fájlokban nincs valódi webhook-URL, kulcs vagy token (a tesztekben lévő URL-ek kitaláltak). Nincs `.github/workflows`, így CI-titok sincs.
+- **Kliens:** az `innerHTML` helyei csak statikus vagy saját SVG-szövegeket kapnak; a megosztási link (`#r=`) szigorúan ellenőrzött; minden `target="_blank"` link `noopener`-es; a szolgáltatás-munkás (`sw.js`) csak azonos eredetű, 200-as, nem `no-store` választ tárol, az `/api/*`-hoz és a nem-GET kérésekhez nem nyúl.
+- **Adatvédelem:** az IP-cím nyersen sehol nem tárolódik (csak kulcsolt lenyomat, IPv6-nál /64); a rekordok TTL-lel lejárnak; az azonosítók véletlenek.
+- **Költség:** nincs hitelesítés nélküli KV-írás; a nyilvános listák Cache API-ból szolgálódnak; a Durable Object írásai korlátozottak. A projekt továbbra is az ingyenes kereten belül működik.
+- **Fejlécek / CSP:** változatlanul rendben (1. kör); az `/fovi` kivételén kívül nincs `unsafe-eval`.

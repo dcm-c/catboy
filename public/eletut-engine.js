@@ -1564,6 +1564,24 @@
         ['steps', 'items', 'equipped', 'colors', 'pats', 'vars', 'beautyCols', 'games', 'hideout', 'decor', 'pets', 'beauty', 'look', 'skills', 'skillProg', 'flags', 'seen', 'lastSeen', 'ach', 'stats', 'expCd'].forEach(function (k) {
             if (raw[k] && typeof raw[k] === 'object' && !Array.isArray(raw[k])) s[k] = Object.assign(s[k] && typeof s[k] === 'object' ? s[k] : {}, raw[k]);
         });
+        // A színek / minták / változatok értékei SVG-attribútumokba kerülhetnek: egy átírt mentésfájl ne vihessen be tetszőleges szöveget.
+        // Csak rövid azonosító-szerű szöveg (betű, szám, _ # -), szám és null maradhat (legfeljebb két szint mélyen); a többi eldobódik.
+        function plain(v, depth) {
+            if (v === null || typeof v === 'number' || typeof v === 'boolean') return v;
+            if (typeof v === 'string') return /^[A-Za-z0-9_#-]{0,24}$/.test(v) ? v : undefined;
+            if (Array.isArray(v) && depth > 0) return v.slice(0, 24).map(function (x) { return plain(x, depth - 1); }).filter(function (x) { return x !== undefined; });
+            if (v && typeof v === 'object' && !Array.isArray(v) && depth > 0) {
+                var o = {};
+                Object.keys(v).slice(0, 40).forEach(function (k) { if (/^[A-Za-z0-9_-]{1,24}$/.test(k)) { var x = plain(v[k], depth - 1); if (x !== undefined) o[k] = x; } });
+                return o;
+            }
+            return undefined;
+        }
+        ['colors', 'pats', 'vars', 'beautyCols'].forEach(function (k) {
+            var clean = {};
+            Object.keys(s[k] || {}).forEach(function (id) { if (/^[A-Za-z0-9_-]{1,24}$/.test(id)) { var x = plain(s[k][id], 3); if (x !== undefined) clean[id] = x; } });
+            s[k] = clean;
+        });
         if (Array.isArray(raw.mods)) s.mods = raw.mods.filter(function (m) { return m && typeof m.id === 'string'; }).slice(-40).map(function (m) { var o = { id: m.id, label: String(m.label || m.id).slice(0, 40) }; if (num(m.en, 0)) o.en = num(m.en, 0); if (num(m.regen, 0)) o.regen = num(m.regen, 0); if (m.st && typeof m.st === 'object') { o.st = {}; for (var k in m.st) if (find(D.STATS, k)) o.st[k] = num(m.st[k], 0); } if (m.until !== undefined && m.until !== null) o.until = num(m.until, 0); return o; });
         if (raw.gamble && typeof raw.gamble === 'object') s.gamble = Object.assign(s.gamble, raw.gamble);
         if (raw.social && typeof raw.social === 'object') {
