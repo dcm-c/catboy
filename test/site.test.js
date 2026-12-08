@@ -312,3 +312,11 @@ test('a 404 és az offline oldalon a dinós minijáték fut (külső fájlból, 
     // az ugrás csúcsa a vászon magasságából számolódik, így a fiú feje nem lóghat ki a keretből
     assert.match(game, /JUMP_V = Math\.sqrt\(2 \* GRAVITY \* \(GROUND - ROWS \* PX - \d+\)\)/);
 });
+
+test('galéria: minden kártyatípuson ott van a forráscímke (Reddit, közösségi beküldés, Instagram / saját), és a stílusa megvan', () => {
+    const js = read('script.js'), css = read('style.css');
+    assert.ok(/addSourceBadge\(wrapper, 'reddit'/.test(js) && /addSourceBadge\(wrapper, 'community'/.test(js), 'a dinamikus kártyák kapnak címkét');
+    assert.ok(/addSourceBadge\(w, 'instagram'/.test(js) && /addSourceBadge\(w, 'own'/.test(js), 'a statikus kártyák is');
+    assert.ok(/\.source-badge\s*\{/.test(css));
+    assert.ok(!/innerHTML[^\n]*source/i.test(js), 'a forrás szövege nem kerülhet innerHTML-be');
+});

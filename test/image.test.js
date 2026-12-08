@@ -151,7 +151,7 @@ function net() {
     globalThis.fetch = async (url, init) => {
         const u = String(url);
         calls.push({ url: u, init });
-        if (u.startsWith('https://challenges.cloudflare.com/')) return new Response(JSON.stringify({ success: new URLSearchParams(init.body).get('response') === 'jo-token-1234567890' }), { status: 200 });
+        if (u.startsWith('https://challenges.cloudflare.com/')) return new Response(JSON.stringify({ success: new URLSearchParams(init.body).get('response') === 'jo-token-1234567890', hostname: 'femboy.hu', action: 'image' }), { status: 200 });
         if (u.startsWith('https://discord.com/')) return new Response(JSON.stringify({ id: '999000111222333444' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
         throw new Error('váratlan hívás: ' + u);
     };

@@ -10,6 +10,7 @@
 // Tárolás: egyetlen SQLite-alapú Durable Object ("Stats", az "global" példány).
 
 import { verifyCaptcha, captchaReady } from './forms.js';
+import { ipBucket, readCapped } from './netutil.js';
 
 export const ROUTES = {
     beacon: '/api/an',
@@ -37,7 +38,8 @@ export const LIMITS = {
     rowsPerDay: 3000,         // új szakasz/esemény-sor napi plafonja (a címkék burjánzása ellen)
     subsMax: 50000,           // tárolt teszt-beküldések maximuma
     retentionDays: 400,       // a használati sorok megőrzési ideje
-    rateBeacon: { n: 90, ms: 60000 },
+    rateBeacon: { n: 30, ms: 60000 },   // egy rendes oldalmegtekintés 1–3 jelzést küld; a korlát az írási keretet (DO: napi 100 000 sor) védi
+    writesPerDay: 30000,      // a használati táblák napi összes sor-írási plafonja (a többi beküldéstől is megmarad a keret); felette a jelzések eldobódnak
     rateSubmit: { n: 6, ms: 3600000 },
     kMin: 20,                 // ennyi beküldés alatt a közösségi összesítő nem látszik
     kType: 5,                 // ennyi alatt a típus-darabszám rejtett
@@ -289,6 +291,7 @@ export class Stats {
         this.lastPurge = 0;
         this.testCache = null;       // a nyilvános teszt-összesítő rövid ideig tartó gyorsítótára (memóriában)
         this.dayRows = { day: '', n: 0 };
+        this.dayWrites = { day: '', n: 0 };
         if (state.blockConcurrencyWhile) state.blockConcurrencyWhile(async () => { this.init(); });
         else this.init();
     }
@@ -333,8 +336,18 @@ export class Stats {
         return true;
     }
 
+    // Egy jelzés sor-írásainak becsült költsége (1 oldal + szakaszok és események, mindegyik legfeljebb INSERT + UPDATE)
+    writeBudget(day, b) {
+        if (this.dayWrites.day !== day) this.dayWrites = { day, n: 0 };
+        const cost = 2 + 2 * (new Set([...b.sn, ...Object.keys(b.s)]).size + b.e.length);
+        if (this.dayWrites.n + cost > LIMITS.writesPerDay) return false;
+        this.dayWrites.n += cost;
+        return true;
+    }
+
     recordBeacon(b, now) {
         const day = today(now);
+        if (!this.writeBudget(day, b)) return;
         const hasPage = this.q('SELECT 1 AS x FROM usage_page WHERE day = ? AND path = ? AND dev = ? AND ref = ?', day, b.p, b.d, b.r).length > 0;
         if (!hasPage) this.q('INSERT INTO usage_page (day, path, dev, ref) VALUES (?, ?, ?, ?)', day, b.p, b.d, b.r);
         const bucket = b.fin ? 'd' + durBucket(b.tot) : null;
@@ -346,7 +359,7 @@ export class Stats {
             const ex = this.q('SELECT 1 AS x FROM usage_section WHERE day = ? AND path = ? AND sec = ?', day, b.p, k).length > 0;
             if (!this.rowBudget(day, ex)) continue;
             if (!ex) this.q('INSERT INTO usage_section (day, path, sec) VALUES (?, ?, ?)', day, b.p, k);
-            this.q('UPDATE usage_section SET seen = seen + ?, secs = secs + ? WHERE day = ? AND path = ? AND sec = ?', b.sn.includes(k) ? 1 : 0, b.s[k] || 0, day, b.p, k);
+            this.q('UPDATE usage_section SET seen = seen + ?, secs = secs + ? WHERE day = ? AND path = ? AND sec = ?', b.sn.includes(k) ? 1 : 0, Object.hasOwn(b.s, k) ? b.s[k] : 0, day, b.p, k);
         }
         for (const [name, label, n] of b.e) {
             const ex = this.q('SELECT 1 AS x FROM usage_event WHERE day = ? AND path = ? AND name = ? AND label = ?', day, b.p, name, label).length > 0;
@@ -383,7 +396,7 @@ export class Stats {
     async fetch(request) {
         const url = new URL(request.url);
         const now = Date.now();
-        const ip = request.headers.get('CF-Connecting-IP') || 'x';
+        const ip = ipBucket(request.headers.get('CF-Connecting-IP') || 'x');   // IPv6-nál a /64-es előtag (a cím szerinti korlát forgatással kijátszható lenne)
         const key = await sha(ip + '|' + today(now) + '|' + (this.env.STATS_SALT || 'mfsz'));
         try {
             if (url.pathname === ROUTES.beacon && request.method === 'POST') {
@@ -422,8 +435,9 @@ export class Stats {
 }
 
 async function readJson(request) {
-    const text = await request.text();
-    if (new TextEncoder().encode(text).length > LIMITS.bodyMax) { const e = new Error('Túl nagy kérés.'); e.status = 413; throw e; }
+    const bytes = await readCapped(request, LIMITS.bodyMax);   // számlált olvasás: chunked kérés sem tölthet be tetszőleges mennyiséget
+    if (!bytes) { const e = new Error('Túl nagy kérés.'); e.status = 413; throw e; }
+    const text = new TextDecoder().decode(bytes);
     try { return JSON.parse(text); } catch (e) { const er = new Error('Hibás JSON.'); er.status = 400; throw er; }
 }
 

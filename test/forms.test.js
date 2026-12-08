@@ -12,6 +12,7 @@ test.before(async () => {
 });
 
 // Hálózat-utánzat: Turnstile és Discord. A hívásokat naplózza.
+let curKind = '';   // a Turnstile-mock ezt adja vissza „action”-ként (valódi kulccsal a Cloudflare a widget data-action értékét adja)
 function net(opt) {
     opt = opt || {};
     const calls = [];
@@ -22,9 +23,9 @@ function net(opt) {
         if (u.startsWith('https://challenges.cloudflare.com/')) {
             if (opt.turnstileDown) throw new Error('hálózati hiba');
             const ok = new URLSearchParams(init.body).get('response') === 'jo-token-1234567890';
-            return new Response(JSON.stringify({ success: ok, 'error-codes': ok ? [] : ['invalid-input-response'], hostname: opt.hostname, action: opt.action }), { status: 200 });
+            return new Response(JSON.stringify({ success: ok, 'error-codes': ok ? [] : ['invalid-input-response'], hostname: opt.hostname === undefined ? 'femboy.hu' : opt.hostname, action: opt.action === undefined ? curKind : opt.action }), { status: 200 });
         }
-        if (u.startsWith('https://discord.com/')) return new Response(null, { status: opt.discordStatus || 204 });
+        if (u.startsWith('https://discord.com/')) return opt.discordJson ? new Response(JSON.stringify(opt.discordJson), { status: 200, headers: { 'Content-Type': 'application/json' } }) : new Response(null, { status: opt.discordStatus || 204 });
         throw new Error('váratlan hívás: ' + u);
     };
     return { calls, restore: () => { globalThis.fetch = orig; } };
@@ -44,6 +45,7 @@ const contact = (over) => Object.assign({ name: 'Cuki Cica', email: 'cica@pelda.
 const unban = (over) => Object.assign({ platform: 'discord', username: 'catboy#1234', short_reason: 'Spam', appeal_essay: 'Megbántam, és többet nem teszem. Ígérem!', pledge1: true, pledge2: true, privacy_read: READ(), captcha: 'jo-token-1234567890', website: '', fill_ms: 9000 }, over || {});
 
 async function post(kind, body, e, headers) {
+    curKind = kind;
     const req = new Request('https://femboy.hu/api/form/' + kind, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.7' }, headers || {}), body: JSON.stringify(body) });
     const res = await worker.fetch(req, e || env());
     return { status: res.status, body: await res.json(), headers: res.headers };
@@ -83,7 +85,7 @@ test('sikeres kapcsolatfelvétel: a Discordra megy, említés nélkül, IP nélk
         assert.ok(!/@everyone/.test(emb.description) && /@\u200beveryone/.test(emb.description), 'a @everyone nincs semlegesítve');
         assert.ok(!/<@1/.test(emb.description));
         assert.equal(emb.fields[0].value, 'Cuki Cica');
-        assert.equal(emb.fields[1].value, 'cica@pelda.hu');
+        assert.equal(emb.fields[1].value, '`cica@pelda.hu`');
         assert.ok(!JSON.stringify(sent).includes('203.0.113.7'), 'az IP nem mehet a Discordra');
         // a captchát a szerver ellenőrizte, a titokkal
         const ts = n.calls.find((c) => c.url.includes('turnstile'));
@@ -289,7 +291,7 @@ test('UNBAN_THREADS=on, de a webhook nem fórumra mutat (400): szál nélkül ú
     const orig = globalThis.fetch;
     globalThis.fetch = async (url, init) => {
         const u = String(url);
-        if (u.startsWith('https://challenges.cloudflare.com/')) return new Response(JSON.stringify({ success: true }), { status: 200 });
+        if (u.startsWith('https://challenges.cloudflare.com/')) return new Response(JSON.stringify({ success: true, hostname: 'femboy.hu', action: 'unban' }), { status: 200 });
         calls.push(JSON.parse(init.body));
         return new Response(null, { status: calls.length === 1 ? 400 : 204 });
     };
@@ -353,5 +355,24 @@ test('unban-status: captcha kell, az azonosító formátuma ellenőrzött, a vá
         assert.equal((await statusPost({ ref: 'UB-7K3M9QXD', captcha: 'jo-token-1234567890' }, e, { Origin: 'https://evil.example' })).status, 403);
         const other = net({ hostname: 'femboy.hu', action: 'unban' });
         try { assert.equal((await statusPost({ ref: 'UB-7K3M9QXD', captcha: 'jo-token-1234567890' }, e)).status, 403, 'más űrlap tokenje nem jó'); } finally { other.restore(); }
+    } finally { n.restore(); }
+});
+
+test('az unban-üzenet azonosítója (és fórumszál esetén a szálé) a követési rekordba kerül, az üzenet az aktuális állapotot mutatja', async () => {
+    const n = net({ discordJson: { id: '1234567890123456', channel_id: '55555555555555' } });
+    try {
+        const e = MODENV();
+        const r = await post('unban', unban(), e);
+        assert.equal(r.status, 200);
+        const call = n.calls.find((c) => c.url.startsWith('https://discord.com/'));
+        assert.match(call.url, /\?wait=true$/, 'az üzenetazonosítóhoz wait=true kell');
+        assert.match(JSON.parse(call.init.body).content, /Állapot: Folyamatban/);
+        const rec = JSON.parse(e.REDDIT_CACHE.m.get('unban:' + r.body.ref));
+        assert.deepEqual([rec.mid, rec.tid], ['1234567890123456', undefined], 'szál nélkül nincs thread_id');
+
+        const t = MODENV({ UNBAN_THREADS: 'on' });
+        const r2 = await post('unban', unban(), t);
+        const rec2 = JSON.parse(t.REDDIT_CACHE.m.get('unban:' + r2.body.ref));
+        assert.deepEqual([rec2.mid, rec2.tid], ['1234567890123456', '55555555555555'], 'fórumszálnál a szál azonosítója is kell a szerkesztéshez');
     } finally { n.restore(); }
 });

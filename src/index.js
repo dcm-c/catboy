@@ -274,6 +274,18 @@ async function loadMergedPosts(env) {
     return { posts, archivePosts: archive.posts.length };
 }
 
+// A nyilvános listák a Cloudflare gyorsítótárából (Cache API) szolgálódnak ki, így a kérések nagy része nem olvas KV-t és nem kér le statikus fájlokat
+// (ingyenes keret: napi 100 000 KV-olvasás). A válasz Cache-Control fejléce adja a lejáratot.
+async function cachedGet(request, produce) {
+    const cache = typeof caches !== 'undefined' ? caches.default : null;
+    if (!cache || request.method !== 'GET') return produce();
+    const key = new Request(new URL(request.url).origin + new URL(request.url).pathname, { method: 'GET' });
+    try { const hit = await cache.match(key); if (hit) return hit; } catch { /* nem baj */ }
+    const res = await produce();
+    if (res.status === 200) { try { await cache.put(key, res.clone()); } catch { /* nem baj */ } }
+    return res;
+}
+
 async function handleGet(env) {
     const { posts, archivePosts } = await loadMergedPosts(env);
     return json(posts, 200, {
@@ -434,13 +446,13 @@ async function route(request, env) {
             if (request.method !== 'GET' && request.method !== 'HEAD') {
                 return json({ error: 'Csak GET engedélyezett.' }, 405, { Allow: 'GET, HEAD' });
             }
-            return handleGet(env);
+            return cachedGet(request, () => handleGet(env));
         }
         if (url.pathname === '/api/reddit/featured') {
             if (request.method !== 'GET' && request.method !== 'HEAD') {
                 return json({ error: 'Csak GET engedélyezett.' }, 405, { Allow: 'GET, HEAD' });
             }
-            return handleFeatured(env);
+            return cachedGet(request, () => handleFeatured(env));
         }
         if (url.pathname === '/api/reddit/ingest') {
             if (request.method !== 'POST') return json({ error: 'Csak POST engedélyezett.' }, 405, { Allow: 'POST' });

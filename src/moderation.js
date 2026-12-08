@@ -25,7 +25,7 @@ const NSFW_TOKENS = new Set(['nsfw', 'porn', 'porno', 'pornhub', 'xvideos', 'hen
 const SQUASHED = [['onlyfans', 'nsfw'], ['hentai', 'nsfw'], ['pornhub', 'nsfw'], ['xvideos', 'nsfw'], ['rule34', 'nsfw'], ['lolicon', 'child'], ['shotacon', 'child'], ['pedofil', 'child'], ['jailbait', 'child'], ['childporn', 'child'], ['kiskoruporn', 'child']];
 
 function normalize(raw) {
-    return String(raw || '').normalize('NFD').replace(COMBINING, '').replace(INVISIBLE, '').toLowerCase();
+    return String(raw || '').normalize('NFKC').normalize('NFD').replace(COMBINING, '').replace(INVISIBLE, '').toLowerCase();
 }
 
 function tokensOf(s) {
@@ -114,7 +114,7 @@ export async function aiScreen(env, bytes) {
     if (!bytes || bytes.length > AI_MAX_BYTES) return 'skipped';
     try {
         const out = await env.AI.run(AI_MODEL, {
-            image: [...bytes],
+            image: Array.from(bytes),
             prompt: 'Answer with exactly one word, SAFE or UNSAFE. Answer UNSAFE if the image contains nudity, sexual content, graphic violence, or a child in a sexualized context. Otherwise answer SAFE.',
             max_tokens: 8,
         });
