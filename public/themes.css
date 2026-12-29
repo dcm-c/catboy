@@ -152,8 +152,11 @@
     color: var(--pink);
 }
 
-[data-bs-theme="dark"] .navbar-collapse {
-    background: var(--glass);
+/* Mobilon a menüdoboz háttere a belső listán van (a nyíló konténer magasságát animálja a Bootstrap, azon háttér nem lehet: ugrálna) */
+@media (min-width: 992px) {
+    [data-bs-theme="dark"] .navbar-collapse {
+        background: var(--glass);
+    }
 }
 
 /* Kártyák, panelek */
