@@ -1,8 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /data/
-Disallow: /fovi.html
-Disallow: /fovi
+# A /data/ JSON-jai (vélemények, kiemelt posztok, igék) az oldalak tartalmát adják: a keresőnek le kell tudnia tölteni őket a megjelenítéshez.
+# Az indexelésüket az X-Robots-Tag: noindex fejléc tiltja (public/_headers). A letiltott (Disallow) cím indexbe kerülhet tartalom nélkül, a noindex-et viszont csak olvasható cím esetén látja a robot.
 # Moderátori és űrlap-végpontok: nem tartalom, csak aláírt linkek / POST-ok (a galéria listája és a Reddit-feed, /api/gallery és /api/reddit, szándékosan elérhető marad)
 Disallow: /api/mod/
 Disallow: /api/form/

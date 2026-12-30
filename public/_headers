@@ -10,11 +10,29 @@
 
 # A főváros-oldal futás közben fordított Tailwind CDN-t használ (az eval-t igényel): csak itt, szűkre szabva lazább az irányelv
 /fovi
+  X-Robots-Tag: noindex, nofollow
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-eval' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
 /fovi.html
+  X-Robots-Tag: noindex, nofollow
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-eval' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+
+# Nem keresőtalálatnak szánt tartalom: a robot letöltheti (az oldalak ebből jelennek meg), de nem kerülhet az indexbe
+/data/*
+  X-Robots-Tag: noindex
+
+# Rejtett húsvéti tojások: nincsenek belinkelve, nem kellenek a keresőbe
+/faxom
+  X-Robots-Tag: noindex, nofollow
+/faxom.html
+  X-Robots-Tag: noindex, nofollow
+
+# A *.workers.dev cím az oldal másolata: ne versenyezzen a femboy.hu-val a keresőben (a canonical is a femboy.hu-ra mutat)
+https://catboy.dcm-709.workers.dev/*
+  X-Robots-Tag: noindex
+https://:version.catboy.dcm-709.workers.dev/*
+  X-Robots-Tag: noindex
 
 /imgs/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
